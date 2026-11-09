@@ -33,3 +33,6 @@ audio-preview/
 # Google service account key files (keep them outside the repo anyway)
 *service-account*.json
 polycards-audio*.json
+
+# Private local notes (test accounts etc.). Never commit.
+private/
