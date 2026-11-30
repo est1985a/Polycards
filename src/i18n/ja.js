@@ -119,6 +119,8 @@ export default {
   "review.questionJp2en": "この単語は英語で何と言いますか？",
   "review.progress": "覚えた: {cleared} ・ 残り: {left}", // top right: cards done and cards left
   "review.defaultName": "復習", // review title when it isn't one deck
+  "review.launchCount": "{n}枚", // review deal-in: this session's cards, shown during the shuffle
+  "review.launchCheer": "がんばろう！", // review deal-in: the Polyavatar's speech bubble
   "review.tapToFlip": "タップしてめくる", // pulsing hint on the front of the card
   "speech.listen": "発音を聞く", // aria-label of the speaker button (cards and word list)
   "review.answerPill": "答え", // small label on the back of the card

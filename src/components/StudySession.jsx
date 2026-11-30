@@ -1,10 +1,13 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { colors, fontDisplay, fontBody, cardStyle, btnPrimary, btnGhost, btnDanger } from '../styles/theme';
 import { shuffle, reinsert } from '../lib/drill';
 import { srsAnswer, newSessionId, saveErrorReporter, answerTiming, DEFAULT_SESSION_SIZE } from '../lib/srs';
 import { checkSpelling, ignoreNextKey, isAlternateAnswer, needsOtherMeaningCheck, cardAnswerMode } from '../lib/spelling';
 import { reduceMotionOn } from '../lib/settings';
 import { speakWord } from '../lib/speech';
+import { launchMode } from '../lib/reviewLaunch';
+import ReviewLaunch from './ReviewLaunch';
 import {
   KEY_HINTS, ARIA_KEYS, backspaceUndoes, reviewPhase, reviewBlocked, targetKind, dispatchReviewKey,
   isPhysicalKey, initialKeyHints, rememberKeyHints, scheduleFocus,
@@ -298,7 +301,7 @@ export default function StudySession({
   activeSet, isAdded, saving, onAddDeck, onBack, answerMode = "off", onAnswerModeChange = null,
   countMoreDue = null, onContinue = null, continuing = false, sessionSize = DEFAULT_SESSION_SIZE,
   wide = false, sideChip = false, speech = null, onAutoPlayChange = null, fit = false, short = false, onTypingOpen = null,
-  onQuestionShowing = null,
+  onQuestionShowing = null, launch = null, launchAvatar = null,
 }) {
   const isSrs = activeSet.mode === 'srs';
   const [pile, setPile] = useState(() => shuffle(activeSet.cards.map((c) => c.id)));
@@ -333,6 +336,41 @@ export default function StudySession({
     timingRef.current = { shownAt: untimedTurnRef.current === turn ? null : performance.now(), revealAt: null };
   }, [turn]);
 
+  // Review launch (ReviewLaunch.jsx, src/lib/reviewLaunch.js): App asks for 'full' (a review first
+  // started) or 'short' (続けて復習する); reduce motion = a 150 ms fade of the whole review. While the
+  // deal plays, the real first card and the input are laid out but hidden (visibility), so the deal
+  // lands exactly on them and nothing can be tapped, focused or read aloud early; their keys change
+  // when it ends, so they mount then (auto-play and the typing box's focus happen as the card lands).
+  // Answer timing and the key guard start again at that moment.
+  // When the phase last changed (by a key, a tap or a click): keys wait PHASE_GUARD_MS after it
+  // (used by the keyboard shortcuts below; the end of the deal-in counts as a change too).
+  const phaseAtRef = useRef(0);
+  const [launchKind] = useState(() => (activeSet.cards.length > 0
+    ? launchMode({ isSrs, launch, reduceMotion: reduceMotionOn() }) : "none"));
+  const [launching, setLaunching] = useState(launchKind === "full" || launchKind === "short");
+  const launchingRef = useRef(launching);
+  const [launchRect, setLaunchRect] = useState(null);
+  const cardSlotRef = useRef(null);
+  const endLaunch = (fromTap = false) => {
+    if (!launchingRef.current) return;
+    launchingRef.current = false;
+    timingRef.current = { shownAt: performance.now(), revealAt: null };
+    phaseAtRef.current = performance.now();
+    // A skipping tap shows the card inside the tap, so a typing box can still open the iPad keyboard.
+    if (fromTap) flushSync(() => setLaunching(false));
+    else setLaunching(false);
+  };
+  useLayoutEffect(() => {
+    if (!launchingRef.current) return;
+    const r = cardSlotRef.current?.getBoundingClientRect?.();
+    if (!r || !r.width || !r.height) endLaunch();
+    else setLaunchRect({ left: r.left, top: r.top, width: r.width, height: r.height });
+    // Once, when the session starts.
+  }, []);
+  const ls = launching ? "-launch" : ""; // key suffix: remount the card and input when the deal ends
+  // visibility for layout + opacity (the 品詞 chip's own layer sets visibility: visible) + inert below.
+  const hideWhileLaunching = launching ? { visibility: "hidden", opacity: 0 } : null;
+
   // Leaving the review in any way sends the held answer. A layout-effect cleanup runs while React
   // is still updating the screen, before App's effects wait for pending saves and recount points.
   useLayoutEffect(() => () => { flushHeldAnswer(); }, []);
@@ -343,6 +381,7 @@ export default function StudySession({
       if (e.type === "visibilitychange" && document.visibilityState !== "hidden") return;
       flushHeldAnswer();
       setUndo(null);
+      endLaunch();
     };
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("pagehide", onHide);
@@ -710,8 +749,6 @@ export default function StudySession({
   const busy = checking || (handwritingCard && modeLock !== null && !typedResult);
   const phase = reviewPhase({ done, typingPhase, revealed, busy });
   const backspace = backspaceUndoes(phase);
-  // When the phase last changed (by a key, a tap or a click): keys wait PHASE_GUARD_MS after it.
-  const phaseAtRef = useRef(0);
   useEffect(() => { phaseAtRef.current = performance.now(); }, [phase, turn]);
   // The latest state and handlers, read by the one window listener below.
   const keyRef = useRef(null);
@@ -744,6 +781,13 @@ export default function StudySession({
         setKeyHints(true);
         rememberKeyHints();
       }
+      // Any key during the deal-in only skips it (never flips or answers too).
+      if (launchingRef.current) {
+        if (hidden || reviewBlocked() || event.repeat) return;
+        event.preventDefault();
+        endLaunch();
+        return;
+      }
       dispatchReviewKey(
         event,
         { phase: now.phase, canUndo: now.canUndo, canSpeak: now.canSpeak, sincePhaseChangeMs: performance.now() - phaseAtRef.current, target },
@@ -765,7 +809,7 @@ export default function StudySession({
   const gap = fit && short ? 10 : 20;
 
   return (
-    <div ref={rootRef} style={fit ? { flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column", gap } : { display: "grid", gap }}>
+    <div ref={rootRef} className={launchKind === "fade" ? "review-launch-fade" : undefined} style={fit ? { flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column", gap } : { display: "grid", gap }}>
       {/* Top row (.review-top in src/index.css): back, the session name and progress, the 自動再生 */}
       {/* switch (when the browser can speak) and (SRS) the 答え方 toggle. On phones the name and */}
       {/* progress go onto a second line, with the 自動再生 switch at its right. */}
@@ -794,6 +838,18 @@ export default function StudySession({
       {addDeckControl}
 
       {isSrs && <div role="status" style={srOnly}>{[levelUp?.label, spellBonus && t("review.spellBonus")].filter(Boolean).join(" ")}</div>}
+      {launchKind === "full" && (
+        <div role="status" style={srOnly}>{launching ? t("review.launchCount", { n: activeSet.cards.length, count: activeSet.cards.length }) : ""}</div>
+      )}
+      {launching && launchRect && (
+        <ReviewLaunch
+          mode={launchKind}
+          rect={launchRect}
+          levels={activeSet.cards.map((c) => c.level)}
+          avatar={launchAvatar}
+          onDone={endLaunch}
+        />
+      )}
 
       {/* No room beside the card: a row above the question. After the first answer it keeps its */}
       {/* height even when there is nothing to undo, so the card doesn't jump between cards. */}
@@ -808,7 +864,7 @@ export default function StudySession({
           <p ref={promptRef} style={{ fontSize: wide ? 17 : 14, color: colors.text, margin: 0, textAlign: "center" }}>
             {card.direction === "en2jp" ? t("review.questionEn2jp") : t("review.questionJp2en")}
           </p>
-          <div style={{ position: "relative", ...cardSlot }}>
+          <div ref={cardSlotRef} inert={launching || undefined} style={{ position: "relative", ...cardSlot, ...hideWhileLaunching }}>
             {/* Room beside the card: the chip is centered in the space between the screen edge and the */}
             {/* card, vertically centered on the card. The column is centered, so that space is */}
             {/* 50vw - half the card's width (% here = the card's width). */}
@@ -824,18 +880,18 @@ export default function StudySession({
             {/* the same turn would otherwise have the same key as the card, leaving the old card on screen. */}
             {/* compact while typing: a short card, so the box and buttons fit above the keyboard. */}
             <FlipCard
-              key={`card-${turn}`} card={card} showLevel={isSrs} revealed={revealed} onFlip={reveal}
-              compact={compactCard} wide={wide} speech={speech} fill={Boolean(cardSlot)} short={fit && short}
+              key={`card-${turn}${ls}`} card={card} showLevel={isSrs} revealed={revealed} onFlip={reveal}
+              compact={compactCard} wide={wide} speech={launching ? null : speech} fill={Boolean(cardSlot)} short={fit && short}
               onReport={reportCard}
             />
             {levelUpFloat}
             {spellBonusFloat}
           </div>
-          <div ref={actionsRef} style={{ display: "grid", gap }}>
+          <div ref={actionsRef} inert={launching || undefined} style={{ display: "grid", gap, ...hideWhileLaunching }}>
             {handwritingCard ? (
               <>
                 <HandwritingInput
-                  key={`hw-${turn}`}
+                  key={`hw-${turn}${ls}`}
                   answer={writtenAnswer(card.en)}
                   alternates={fittingAlternates(card.en, card.altAnswers)}
                   result={typedResult?.handwriting ?? null}
@@ -851,7 +907,7 @@ export default function StudySession({
                 />
                 {typingPhase === "next" && (
                   <TypingArea
-                    key={turn} phase="next" typed="" spelling={typedResult.spelling} answer={card.back}
+                    key={`${turn}${ls}`} phase="next" typed="" spelling={typedResult.spelling} answer={card.back}
                     textbookAnswer={typedResult.alternate ? card.en : null}
                     alternateAnswer={typedResult.alternate}
                     onNext={handleNext} answerSize={answerSize} wide={wide} hints={keyHints}
@@ -869,7 +925,7 @@ export default function StudySession({
                   </p>
                 )}
                 <TypingArea
-                  key={turn}
+                  key={`${turn}${ls}`}
                   phase={typingPhase}
                   typed={typed}
                   spelling={typedResult?.spelling ?? null}

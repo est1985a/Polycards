@@ -24,7 +24,7 @@ import { wrap, gutter, headerBand, tabBarHeight, wideLayout } from './styles/the
 import { useWide, useSideChip, useShort } from './lib/useWide';
 import BackButton from './components/BackButton';
 import { showTrainingTab, TRAINING_START, letterPracticeId, doneLettersFromProgress, claimRewardSteps } from './lib/training';
-import { speechAvailable } from './lib/speech';
+import { speechAvailable, unlockAudio } from './lib/speech';
 import { t } from './i18n';
 import Header from './components/Header';
 import LoginScreen from './components/LoginScreen';
@@ -216,6 +216,7 @@ function App() {
   // Study session
   const [activeSet, setActiveSet] = useState(null);
   const [sessionKey, setSessionKey] = useState(0); // bumps to start a fresh StudySession
+  const [sessionLaunch, setSessionLaunch] = useState(null); // review deal-in: 'full' | 'short' | null (ReviewLaunch)
   const [loadingDeck, setLoadingDeck] = useState(false);
 
   // My Cards
@@ -995,8 +996,11 @@ function App() {
     else goHome();
   }
 
-  function beginSession(set) {
+  // launch: the review's deal-in ('full' when a review is first started, 'short' for 続けて復習する,
+  // null for the drill). Set directly, never through navigate(): no screen transition on this path.
+  function beginSession(set, launch = null) {
     setActiveSet(set);
+    setSessionLaunch(launch);
     setSessionKey((k) => k + 1);
     setView("study");
   }
@@ -1065,6 +1069,8 @@ function App() {
   // My Cards: SRS review of due cards (all decks, or one deck)
   async function startReview(deck = null) {
     if (!session) return;
+    // Still inside the tap: lets iPad auto-play the first card later (after loading and the deal-in).
+    if (speech?.autoPlay) unlockAudio();
     setLoadingDeck(true);
     try {
       const rows = await api.fetchReviewRows(deck?.id, sessionSize);
@@ -1072,7 +1078,7 @@ function App() {
         alert(t("myCards.nothingDueAlert"));
         loadDueRows(); // the count was out of date (e.g. reviewed on another device): fix the button
       } else {
-        beginSession(reviewSet(deck, rows));
+        beginSession(reviewSet(deck, rows), "full");
       }
     } catch (e) {
       alert(e.message);
@@ -1098,6 +1104,7 @@ function App() {
     if (!session || !activeSet) return;
     const deck = activeSet.deck || null;
     const skip = sessionCardKeys(activeSet.cards);
+    if (speech?.autoPlay) unlockAudio(); // still inside the tap (see startReview)
     setLoadingDeck(true);
     try {
       api.flushHeldAnswer();
@@ -1106,7 +1113,7 @@ function App() {
       if (rows.length === 0) {
         alert(t("myCards.nothingDueAlert"));
       } else {
-        beginSession(reviewSet(deck, rows));
+        beginSession(reviewSet(deck, rows), "short");
         window.scrollTo(0, 0);
       }
     } catch (e) {
@@ -1733,6 +1740,8 @@ function App() {
                     short={short}
                     onTypingOpen={setStudyTyping}
                     onQuestionShowing={setQuestionShowing}
+                    launch={sessionLaunch}
+                    launchAvatar={gacha?.equipped_avatar ?? null}
                   />
                 )}
               </div>
