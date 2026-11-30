@@ -120,7 +120,7 @@ export default function WordList({ activeSet, isAdded, saving, onAddDeck, onStar
     // Bottom padding = about the bar's height, so the last word never hides behind it.
     <div style={{ display: "grid", gap: 16, textAlign: "left", paddingBottom: `calc(${wide ? 120 : 170}px + env(safe-area-inset-bottom))` }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-        <h2 style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 20, margin: 0, color: colors.text }}>{activeSet.name}</h2>
+        <h2 data-vt-pack-title="" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 20, margin: 0, color: colors.text }}>{activeSet.name}</h2>
         <span style={{ fontSize: 14, color: colors.muted, whiteSpace: "nowrap" }}>
           {tx("wordList.wordCount", { n: <span style={{ fontFamily: fontDisplay, fontWeight: 700 }}>{words.length}</span>, count: words.length })}
         </span>

@@ -32,7 +32,7 @@ function fakeDoc({ throws = false } = {}) {
 describe('navigate', () => {
   it('runs the update at once without View Transitions', async () => {
     const update = vi.fn();
-    await navigate('push', update, {});
+    await navigate('push', update, {}, {});
     expect(update).toHaveBeenCalledTimes(1);
     expect(canTransition({})).toBe(false);
     expect(canTransition(undefined)).toBe(false);
@@ -41,7 +41,7 @@ describe('navigate', () => {
   it('runs the update once inside a transition and marks <html> while it runs', async () => {
     const { doc, attrs, transitions } = fakeDoc();
     const update = vi.fn();
-    const done = navigate('tab-right', update, doc);
+    const done = navigate('tab-right', update, {}, doc);
     expect(attrs['data-nav']).toBe('tab-right');
     expect(update).not.toHaveBeenCalled(); // a frame later, like the browser
     await done;
@@ -56,8 +56,8 @@ describe('navigate', () => {
     const { doc, attrs, transitions } = fakeDoc();
     const first = vi.fn();
     const second = vi.fn();
-    const a = navigate('push', first, doc);
-    const b = navigate('pop', second, doc);
+    const a = navigate('push', first, {}, doc);
+    const b = navigate('pop', second, {}, doc);
     expect(transitions[0].skipped).toBe(true);
     await Promise.all([a, b]);
     expect(first).toHaveBeenCalledTimes(1);
@@ -70,7 +70,7 @@ describe('navigate', () => {
     const { doc, attrs } = fakeDoc({ throws: true });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const update = vi.fn();
-    await navigate('push', update, doc);
+    await navigate('push', update, {}, doc);
     expect(update).toHaveBeenCalledTimes(1);
     expect(attrs).not.toHaveProperty('data-nav');
     warn.mockRestore();

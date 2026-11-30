@@ -1011,12 +1011,14 @@ function App() {
       // Which words the student already has (所持済み tags and the add button's counts).
       // Checked before the list shows, so the tags never make rows jump; null = unknown.
       const ownedWordIds = await api.fetchOwnedWordIds(session?.user?.id, words.map((w) => w.id));
+      // The tapped pack row's title morphs into the word list's title.
+      const shared = { from: `[data-vt-pack="${CSS.escape(String(deck.id))}"]`, to: "[data-vt-pack-title]", name: "pack-title" };
       navigate("push", () => {
         setActiveSet({ id: deck.id, name: deck.name, cards: buildCards(words), ownedWordIds });
         setWordListFrom(from);
         setView("wordList");
         window.scrollTo(0, 0);
-      });
+      }, { shared });
     } catch {
       alert(t("cardSets.deckEmpty"));
     }
@@ -1231,7 +1233,11 @@ function App() {
   // Back buttons of the word list and Mastered, and leaving a review / drill: to the dashboard.
   // A review only crossfades (no slide), and only once it is closed, so it never meets the card flip.
   function backToDashboard() {
-    navigate(view === "study" ? "fade" : "pop", () => setView("dashboard"));
+    // From a word list back to its pack list: the title morphs back into the pack row.
+    const shared = view === "wordList" && activeSet
+      ? { from: "[data-vt-pack-title]", to: `[data-vt-pack="${CSS.escape(String(activeSet.id))}"]`, name: "pack-title" }
+      : null;
+    navigate(view === "study" ? "fade" : "pop", () => setView("dashboard"), { shared });
   }
 
   // Pack opening: 今すぐ復習する reviews this pack's due cards (its new words are due at once).

@@ -3,7 +3,8 @@ import { colors } from '../styles/theme';
 // One tappable row in the Card Sets lists (textbooks, units, decks).
 // Same look as the deck rows in マイデッキ: small subtitle, bold title, a pill on the right, then ›.
 // badge: optional extra pill before it (e.g. 追加済み); on a narrow screen the two stack.
-export default function NavRow({ title, subtitle, pill, badge, onClick, disabled }) {
+// packId: a pack row's deck id; its title morphs into the word list's title (transitions.js).
+export default function NavRow({ title, subtitle, pill, badge, onClick, disabled, packId = null }) {
   return (
     <button
       onClick={onClick}
@@ -17,7 +18,9 @@ export default function NavRow({ title, subtitle, pill, badge, onClick, disabled
     >
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
         {subtitle && <span style={{ display: "block", fontSize: 12, color: colors.muted }}>{subtitle}</span>}
-        <span style={{ display: "block", fontSize: 17, fontWeight: 700 }}>{title}</span>
+        <span style={{ display: "block", fontSize: 17, fontWeight: 700 }}>
+          {packId ? <span data-vt-pack={packId} style={{ display: "inline-block" }}>{title}</span> : title}
+        </span>
       </span>
       {(pill != null || badge) && (
         <span style={{ flexShrink: 0, maxWidth: "50%", display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 6 }}>

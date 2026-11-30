@@ -546,6 +546,10 @@ html[data-nav="push"]::view-transition-old(root) { animation: polycards-vt-to-le
 html[data-nav="push"]::view-transition-new(root) { animation: polycards-vt-from-right 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 html[data-nav="pop"]::view-transition-old(root) { animation: polycards-vt-to-right 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both; z-index: 1; }
 html[data-nav="pop"]::view-transition-new(root) { animation: polycards-vt-from-left-dim 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Shared element: a pack row's title morphs into the word list's title (and back), named only for
+   that transition (navigate()'s shared option; never with reduce motion). */
+::view-transition-group(pack-title) { animation-duration: 250ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(pack-title), ::view-transition-new(pack-title) { animation-duration: 250ms; height: 100%; object-fit: contain; }
 /* A pop-up closing (closeSheet()): only the pop-up moves; the page stays as it is. */
 html[data-nav="sheet-close"]::view-transition-old(root),
 html[data-nav="sheet-close"]::view-transition-new(root) { animation: none; }
