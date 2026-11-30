@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  liveCodeFromPath, liveUrl, saveLiveCode, takeLiveCode, LIVE_CODE_KEY, hostTopic, statusTopic, goalLine,
+  liveCodeFromPath, liveUrl, saveLiveCode, takeLiveCode, peekLiveCode, clearLiveCode, LIVE_CODE_KEY, hostTopic, statusTopic, goalLine,
   applyPlayerEvent, sortRace, raceRows, podium, notEnoughWordsInfo, canCreateLive, createArgs, playPhase,
   LIVE_GOALS, LIVE_MIN_WORDS, LIVE_MAX_PACKS,
 } from './liveQuiz';
@@ -32,6 +32,14 @@ describe('the /live/CODE link', () => {
     expect(s.m.get(LIVE_CODE_KEY)).toBe('ABC234');
     expect(takeLiveCode(s)).toBe('ABC234');
     expect(takeLiveCode(s)).toBe(null);
+  });
+  it('keeps the code while the student signs in (peek), then forgets it (clear)', () => {
+    const s = memoryStorage();
+    saveLiveCode(s, 'abc234');
+    expect(peekLiveCode(s)).toBe('ABC234');
+    expect(peekLiveCode(s)).toBe('ABC234');
+    clearLiveCode(s);
+    expect(peekLiveCode(s)).toBe(null);
   });
   it('never throws when storage is blocked', () => {
     const blocked = { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); }, removeItem() { throw new Error('no'); } };

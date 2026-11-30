@@ -37,6 +37,19 @@ export function liveUrl(code, origin) {
 export function saveLiveCode(storage, code) {
   try { if (code) storage?.setItem(LIVE_CODE_KEY, code); } catch { /* storage blocked */ }
 }
+// The kept code without forgetting it (the sign-in page reloads the app before the student is in),
+// and forgetting it once the join pop-up has used it.
+export function peekLiveCode(storage) {
+  try {
+    const code = storage?.getItem(LIVE_CODE_KEY) ?? null;
+    return code && isJoinCodeShaped(code) ? normalizeJoinCode(code) : null;
+  } catch {
+    return null;
+  }
+}
+export function clearLiveCode(storage) {
+  try { storage?.removeItem(LIVE_CODE_KEY); } catch { /* storage blocked */ }
+}
 export function takeLiveCode(storage) {
   try {
     const code = storage?.getItem(LIVE_CODE_KEY) ?? null;

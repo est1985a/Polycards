@@ -6,6 +6,7 @@ import { applyTheme, getTheme } from './themes.js'
 import { loadThemeCache, loadReduceMotion, applyReduceMotion, loadLang, applyLang, devThemeOverride } from './lib/settings.js'
 import { isHwLettersPath, isHwTestPath } from './handwriting/config.js'
 import HwTestRoot from './handwriting/HwTestRoot.jsx'
+import { liveCodeFromPath, saveLiveCode } from './lib/liveQuiz.js'
 
 // Before the first screen draws: the theme saved on this device (a copy of the account's theme,
 // so it doesn't flash Midnight first; App applies the account's theme once gacha_status arrives)
@@ -16,6 +17,16 @@ try { storage = window.localStorage } catch { /* blocked site data */ }
 applyTheme(getTheme(devThemeOverride() || loadThemeCache(storage)))
 applyReduceMotion(loadReduceMotion(storage))
 applyLang(loadLang(storage))
+
+// /live/ABC234 (the QR code on the teacher's screen): keep the code for this tab and show the
+// normal address, so signing in (which comes back to the front page) still lands in the quiz.
+const liveCode = liveCodeFromPath(location.pathname)
+if (liveCode) {
+  let tabStorage = null
+  try { tabStorage = window.sessionStorage } catch { /* blocked site data */ }
+  saveLiveCode(tabStorage, liveCode)
+  history.replaceState(history.state, '', '/')
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

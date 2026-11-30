@@ -13,6 +13,8 @@ vi.mock('../../lib/api', () => ({
 const { Lobby, LobbyPlayer } = await import('./LiveHost');
 const { default: LiveQuizSetup } = await import('./LiveQuizSetup');
 const { default: LiveQr } = await import('./LiveQr');
+const { LiveJoinSteps } = await import('./LiveJoinSheet');
+const { LobbyWait } = await import('./LivePlay');
 
 const board = (status, players, extra = {}) => ({
   quiz: { id: 'q1', code: 'ABC234', class_id: 'c1', class_name: '1年A組', status, goal_mode: 'points', goal_points: 10, total: 10 },
@@ -76,5 +78,31 @@ describe('the setup screen', () => {
     );
     expect(html).toContain('進行中のライブクイズを開く');
     expect(html).toContain('クラスがありません');
+  });
+});
+
+describe('joining (students)', () => {
+  it('asks for the code; 次へ only when it has the right shape (any case or width)', () => {
+    const off = renderToStaticMarkup(<LiveJoinSteps step="code" code="ab" onCode={() => {}} busy={false} error={null} onSubmitCode={() => {}} />);
+    expect(off).toContain('コードを入力');
+    expect(off).toMatch(/<button[^>]*disabled=""[^>]*>次へ<\/button>/);
+    const on = renderToStaticMarkup(<LiveJoinSteps step="code" code="ａｂｃ２３４" onCode={() => {}} busy={false} error={null} onSubmitCode={() => {}} />);
+    expect(on).not.toMatch(/<button[^>]*disabled=""[^>]*>次へ<\/button>/);
+  });
+  it('shows the error from the database (e.g. not in this class)', () => {
+    const html = renderToStaticMarkup(<LiveJoinSteps step="code" code="ABC234" onCode={() => {}} busy={false} error="このクラスのメンバーではありません。先生にクラスのコードを聞いてね。" onSubmitCode={() => {}} />);
+    expect(html).toContain('このクラスのメンバーではありません');
+  });
+  it('asks for a class nickname first when there is none', () => {
+    const html = renderToStaticMarkup(<LiveJoinSteps step="nickname" className="1年A組" onSaveNickname={async () => {}} />);
+    expect(html).toContain('1年A組');
+    expect(html).toContain('クラスのニックネームが表示されます');
+    expect(html).toContain('参加する');
+  });
+  it('waits for the teacher in the lobby, with my nickname and the goal', () => {
+    const html = renderToStaticMarkup(<LobbyWait state={{ status: 'lobby', goal_mode: 'points', goal_points: 15, total: 15, me: { nickname: 'Kenta', avatar: null } }} />);
+    expect(html).toContain('Kenta');
+    expect(html).toContain('先生がスタートするまで待ってね');
+    expect(html).toContain('先に 15 点取った人の勝ち！');
   });
 });

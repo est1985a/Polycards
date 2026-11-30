@@ -73,7 +73,7 @@ const confirmBtn = { flex: 1, minHeight: 44, padding: "0 12px", whiteSpace: "now
 //   'teacher' | 'hidden', schoolMenuState()), pendingName, isPlatformAdmin }.
 // cancelConfirming: the リクエストを取り消しますか？ step is showing; cancelBusy / cancelError for it.
 export function AccountMenu({
-  user, rank = null, confirming = false, onStats, onJoinClass, onSettings, onHelp, onAskSignOut, onSignOut, onCancelSignOut,
+  user, rank = null, confirming = false, onStats, onJoinLive = null, onJoinClass, onSettings, onHelp, onAskSignOut, onSignOut, onCancelSignOut,
   school = null, cancelConfirming = false, cancelBusy = false, cancelError = null,
   onRegisterTeacher, onAskCancelRequest, onCancelRequest, onBackFromCancel, onAdmin,
 }) {
@@ -118,6 +118,7 @@ export function AccountMenu({
       ) : (
         <>
           <button role="menuitem" onClick={onStats} style={menuItem}>{t("menu.stats")}</button>
+          {onJoinLive && <button role="menuitem" onClick={onJoinLive} style={menuItem}>{t("live.join")}</button>}
           <button role="menuitem" onClick={onJoinClass} style={menuItem}>{t("menu.joinClass")}</button>
           {school?.state === "register" && (
             <button role="menuitem" onClick={onRegisterTeacher} style={menuItem}>{t("menu.registerTeacher")}</button>
@@ -148,7 +149,7 @@ export function AccountMenu({
 // Round button with the user's initial; opens the account menu.
 // dot: a small accent dot when a newly unlocked theme hasn't been seen in settings yet.
 // school: see AccountMenu, plus onRegister(), onCancel() (a promise) and onAdmin().
-export function AccountButton({ user, rank = null, dot = false, onSignOut, onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, school = null }) {
+export function AccountButton({ user, rank = null, dot = false, onSignOut, onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, onOpenLiveJoin = null, school = null }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [cancelConfirming, setCancelConfirming] = useState(false);
@@ -204,6 +205,7 @@ export function AccountButton({ user, rank = null, dot = false, onSignOut, onOpe
             confirming={confirming}
             onStats={() => { close(); onOpenStats?.(); }}
             onSettings={() => { close(); onOpenSettings?.(); }}
+            onJoinLive={onOpenLiveJoin ? () => { close(); onOpenLiveJoin(); } : null}
             onJoinClass={() => { close(); onOpenJoinClass?.(); }}
             onHelp={() => { close(); onOpenHelp?.(); }}
             school={school}
@@ -262,14 +264,15 @@ export function GachaButton({ tickets = 0, pulse = false, onOpen }) {
 // user: the Supabase user, or null when signed out (then no account button).
 // onHome: called when the logo is tapped. wide: wide-screen side padding.
 // gacha: the gacha status (null while loading); pulseGacha / onOpenGacha: for the gacha button.
-// rank, newTheme (the dot), onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass: for the account menu.
+// rank, newTheme (the dot), onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, onOpenLiveJoin
+// (ライブクイズに参加): for the account menu.
 // tight: the review on a short screen (landscape iPad): less space above and below the row.
 // school: the account menu's school items (see AccountButton), or null.
 // search: the dictionary search (DictionarySearch), signed in only: between the logo and the buttons
 // on wide screens, a magnifier before the gacha button on phones (its box drops down under the row).
 export default function Header({
   variant = "compact", user, onSignOut, onHome, wide = false, gacha = null, pulseGacha = false, onOpenGacha,
-  rank = null, newTheme = false, onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, tight = false,
+  rank = null, newTheme = false, onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, onOpenLiveJoin = null, tight = false,
   search = null, school = null,
 }) {
   const side = wide ? wideLayout.gutter : gutter;
@@ -285,7 +288,7 @@ export default function Header({
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {search && !wide && search}
           <GachaButton tickets={gacha?.tickets ?? 0} pulse={pulseGacha} onOpen={onOpenGacha} />
-          <AccountButton user={user} rank={rank} dot={newTheme} onSignOut={onSignOut} onOpenStats={onOpenStats} onOpenSettings={onOpenSettings} onOpenHelp={onOpenHelp} onOpenJoinClass={onOpenJoinClass} school={school} />
+          <AccountButton user={user} rank={rank} dot={newTheme} onSignOut={onSignOut} onOpenStats={onOpenStats} onOpenSettings={onOpenSettings} onOpenHelp={onOpenHelp} onOpenJoinClass={onOpenJoinClass} onOpenLiveJoin={onOpenLiveJoin} school={school} />
         </div>
       )}
     </div>

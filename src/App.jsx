@@ -57,6 +57,9 @@ import TeacherArea from './components/TeacherArea';
 import { TEACHER_START } from './lib/classes';
 import { loadLastClass, saveLastClass } from './lib/classTab';
 import JoinClassSheet from './components/JoinClassSheet';
+import LiveJoinSheet from './components/live/LiveJoinSheet';
+import LivePlay from './components/live/LivePlay';
+import { peekLiveCode, clearLiveCode } from './lib/liveQuiz';
 import TeacherSignupSheet from './components/TeacherSignupSheet';
 import AdminScreen from './components/AdminScreen';
 import { schoolMenuState, pendingSchoolName } from './lib/schools';
@@ -81,6 +84,11 @@ const TABS = [
 // 先生: only for teacher accounts (is_teacher()). Hiding it is only convenience: the database
 // checks every teacher action itself.
 const TEACHER_TABS = [...TABS, { id: 'teacher', label: 'tabs.teacher' }];
+
+// sessionStorage for this tab, or null when the browser blocks it.
+function tabStorage() {
+  try { return window.sessionStorage; } catch { return null; }
+}
 
 function App() {
   const [session, setSession] = useState(null);
@@ -131,6 +139,13 @@ function App() {
   const [isTeacher, setIsTeacher] = useState(false);
   const [teacherPath, setTeacherPath] = useState(TEACHER_START);
   const [joinOpen, setJoinOpen] = useState(false);
+  // ライブクイズ: the join pop-up ({ code }; a /live/CODE link opens it once signed in) and the
+  // quiz being played ({ quizId, state, key }, App view 'live').
+  const [liveJoin, setLiveJoin] = useState(() => {
+    const code = peekLiveCode(tabStorage());
+    return code ? { code } : null;
+  });
+  const [livePlay, setLivePlay] = useState(null);
   // Schools (supabase/polyvo-schools-phase1.sql): my_school_status() for the account menu, and 先生として登録.
   const [schoolStatus, setSchoolStatus] = useState(null);
   const [signupOpen, setSignupOpen] = useState(false);
@@ -300,6 +315,7 @@ function App() {
         setThemeRows(null); setThemesFailed(false); setSeenSaved(null);
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
         setRosterJoin(null); rosterClaimedFor.current = null;
+        setLivePlay(null);
         setGameChoice({ ticked: [] }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
       }
       // Log-out: forget this account's theme and settings on the device and go back to Midnight
@@ -1352,7 +1368,7 @@ function App() {
   const reviewBehind = tabbedView && !gachaView && reviewKept(screens, !!activeSet);
   // The review fills exactly one screen (.study-page in index.css), so its buttons always fit; while
   // the typing box is open the page may grow, for the on-screen keyboard.
-  const studyFit = !!session && (view === "study" || view === "game");
+  const studyFit = !!session && (view === "study" || view === "game" || view === "live");
   const fill = studyFit ? "study-fill" : undefined;
   const tabs = isTeacher ? TEACHER_TABS : TABS;
   const tabDots = { class: pendingAssignments > 0 }; // an assigned pack not in My Deck yet
@@ -1361,7 +1377,7 @@ function App() {
   const contentWidth = !wide || bandHeader || teacherTab ? "none"
     : view === "stats" ? wideLayout.readWidth
     : tabbedView ? "none"
-    : view === "study" ? wideLayout.studyWidth
+    : view === "study" || view === "live" ? wideLayout.studyWidth
     : view === "game" ? "none" : wideLayout.readWidth;
 
   return (
@@ -1379,6 +1395,7 @@ function App() {
           gacha={gacha} pulseGacha={gachaPulse} onOpenGacha={openGacha}
           rank={rank} newTheme={hasNewTheme} onOpenStats={openStats} onOpenSettings={openSettings} onOpenHelp={() => setAboutOpen(true)}
           onOpenJoinClass={() => setJoinOpen(true)}
+          onOpenLiveJoin={session ? () => setLiveJoin({ code: "" }) : null}
           school={session ? {
             state: schoolMenuState(schoolStatus),
             pendingName: pendingSchoolName(schoolStatus),
@@ -1576,7 +1593,7 @@ function App() {
             {session && (!tabbedView || reviewBehind) && view !== "dashboard" && (
               <div className={fill} style={reviewBehind ? { display: "none" } : undefined}>
                 {/* The review and the games have their back button in their own top row. */}
-                {view !== "study" && view !== "game" && (
+                {view !== "study" && view !== "game" && view !== "live" && (
                   <div style={{ marginBottom: 14, textAlign: "left" }}>
                     <BackButton
                       label={view === "wordList" && wordListFrom === "class" ? t("common.backToClass")
@@ -1602,6 +1619,16 @@ function App() {
                     speech={speech}
                     showDrill={wordListFrom !== "class"}
                     onGames={GAMES_ENABLED ? () => openGamePicker(activeSet) : null}
+                  />
+                )}
+                {view === "live" && livePlay && (
+                  <LivePlay
+                    key={livePlay.key}
+                    quizId={livePlay.quizId}
+                    initial={livePlay.state}
+                    wide={wide}
+                    short={short}
+                    onLeave={() => { setLivePlay(null); setView("dashboard"); }}
                   />
                 )}
                 {view === "game" && gamePlay && (
@@ -1664,6 +1691,19 @@ function App() {
       )}
       {session && joinOpen && (
         <JoinClassSheet onClose={() => setJoinOpen(false)} onJoined={(joined) => { if (joined?.id) chooseClass(joined.id); loadMyClasses(); }} />
+      )}
+      {session && liveJoin && (
+        <LiveJoinSheet
+          initialCode={liveJoin.code}
+          onClose={() => { clearLiveCode(tabStorage()); setLiveJoin(null); }}
+          onJoined={({ quizId, state }) => {
+            clearLiveCode(tabStorage());
+            setLiveJoin(null);
+            setLivePlay({ quizId, state, key: Date.now() });
+            setView("live");
+            window.scrollTo(0, 0);
+          }}
+        />
       )}
       {showRosterJoin && <RosterJoinPopup state={rosterJoinState} onNext={nextRosterJoin} onSaveNickname={saveRosterNickname} />}
       {showAwards && <AwardPopup awards={awardRows} onGacha={() => closeAwards(true)} onClose={() => closeAwards(false)} />}
