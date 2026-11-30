@@ -1077,6 +1077,20 @@ export default {
   "errors.schoolNotVerified": "This school has no verified domain, so pasting a roster isn't available. Students can join with the class code.", // DRAFT
   "errors.studentNotInSchool": "You can only add students who are already in a class at this school. New students can join with the class code.", // DRAFT
   "errors.outsideSchoolDomain": "This isn't an email address on the school's domain.", // DRAFT
+  // ライブクイズ / Live Quiz errors (errors.notInClass is Andre's; the rest DRAFT)
+  "errors.notInClass": "You're not in this class. Ask your teacher for the class code.",
+  "errors.liveQuizNotFound": "There's no Live Quiz with this code. Check the code again.", // DRAFT
+  "errors.liveQuizFinished": "This Live Quiz is already over.", // DRAFT
+  "errors.liveRemoved": "You can't join this Live Quiz.", // DRAFT
+  "errors.liveNeedsNickname": "Choose your class nickname first.", // DRAFT
+  "errors.liveNotPlaying": "You can't answer right now.", // DRAFT
+  "errors.liveNotInQuiz": "You haven't joined this Live Quiz.", // DRAFT
+  "errors.liveAlreadyStarted": "This Live Quiz has already started.", // DRAFT
+  "errors.liveNoPlayers": "Nobody has joined yet.", // DRAFT
+  "errors.livePlayerNotFound": "This student isn't in the Live Quiz anymore.", // DRAFT
+  "errors.liveBadPacks": "Choose 1 to 5 packs.", // DRAFT
+  "errors.liveNotEnoughWords": "Not enough words. You need at least 8.", // DRAFT
+  "errors.liveFailed": "Something went wrong. Please try again.", // DRAFT
   "assignment.overdue": "Past due",
   "assignment.dueToday": "Due today",
   "assignment.dueIn": plural("{n} day left", "{n} days left"),

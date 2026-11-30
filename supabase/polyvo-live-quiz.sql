@@ -662,8 +662,8 @@ $$;
 -- 5. Student RPCs
 -- ---------------------------------------------------------------------
 
--- The code typed (any case, full-width, spaces / hyphens) → { quiz_id, class_name, status,
--- needs_nickname, joined }. Errors: quiz_not_found, not_in_class, removed_from_quiz,
+-- The code typed (any case, full-width, spaces / hyphens) → { quiz_id, class_id, class_name, status,
+-- needs_nickname, joined } (class_id: the class I'm a member of, for set_my_nickname). Errors: quiz_not_found, not_in_class, removed_from_quiz,
 -- quiz_finished (a student who played still gets the answer, to see their result).
 create or replace function public.live_quiz_check(p_code text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -684,7 +684,8 @@ begin
   select p.* into v_player from public.live_quiz_players p where p.quiz_id = v_id and p.user_id = v_me;
   if found and v_player.removed then raise exception 'removed_from_quiz'; end if;
   if v_quiz.status = 'finished' and v_player.id is null then raise exception 'quiz_finished'; end if;
-  return jsonb_build_object('quiz_id', v_quiz.id, 'class_name', (select c.name from public.classes c where c.id = v_quiz.class_id),
+  return jsonb_build_object('quiz_id', v_quiz.id, 'class_id', v_quiz.class_id,   -- class_id: for set_my_nickname
+                            'class_name', (select c.name from public.classes c where c.id = v_quiz.class_id),
                             'status', v_quiz.status, 'needs_nickname', v_member.nickname is null,
                             'joined', v_player.id is not null);
 end;

@@ -176,6 +176,7 @@ begin
       (v_s1, 'check: full-width code with a hyphen works', format('select x->>''status'' from (select public.live_quiz_check(%L) x) s',
          translate(left(v_codeA, 3), 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', 'ＡＢＣＤＥＦＧＨＪＫＭＮＰＱＲＳＴＵＶＷＸＹＺ２３４５６７８９') || '－'
          || translate(right(v_codeA, 3), 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', 'ＡＢＣＤＥＦＧＨＪＫＭＮＰＱＲＳＴＵＶＷＸＹＺ２３４５６７８９')), 'val:lobby', null),
+      (v_s3, 'check: gives the class id (for choosing a nickname)', format('select (x->>''class_id'' = %L)::text from (select public.live_quiz_check(%L) x) s', v_cA, v_codeA), 'val:true', null),
       (v_s3, 'check: no class nickname yet → needs_nickname true', format('select x->>''needs_nickname'' from (select public.live_quiz_check(%L) x) s', v_codeA), 'val:true', null),
       (v_s3, 'join: no class nickname yet → needs_nickname', format('select public.live_quiz_join(%L)', v_codeA), 'err:needs_nickname', null),
       (v_s1, 'state before joining → not_in_quiz', format('select public.live_quiz_state(%L)', v_qA), 'err:not_in_quiz', null),

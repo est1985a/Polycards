@@ -1075,6 +1075,20 @@ export default {
   "errors.schoolNotVerified": "この学校には確認済みのドメインがないため、名簿の貼り付けは使えません。生徒には参加コードで参加してもらってください。",
   "errors.studentNotInSchool": "追加できるのは、この学校のクラスにいる生徒だけです。新しい生徒には参加コードで参加してもらってください。",
   "errors.outsideSchoolDomain": "学校のドメインのメールアドレスではありません。",
+  // ライブクイズ / Live Quiz errors (errors.notInClass is Andre's; the rest DRAFT)
+  "errors.notInClass": "このクラスのメンバーではありません。先生にクラスのコードを聞いてね。",
+  "errors.liveQuizNotFound": "このコードのライブクイズは見つかりませんでした。コードをもう一度確かめてね。", // DRAFT
+  "errors.liveQuizFinished": "このライブクイズはもう終わりました。", // DRAFT
+  "errors.liveRemoved": "このライブクイズには参加できません。", // DRAFT
+  "errors.liveNeedsNickname": "先にクラスのニックネームを決めてね。", // DRAFT
+  "errors.liveNotPlaying": "今は答えられません。", // DRAFT
+  "errors.liveNotInQuiz": "このライブクイズに参加していません。", // DRAFT
+  "errors.liveAlreadyStarted": "このライブクイズはもう始まっています。", // DRAFT
+  "errors.liveNoPlayers": "まだだれも参加していません。", // DRAFT
+  "errors.livePlayerNotFound": "この生徒はもうライブクイズにいません。", // DRAFT
+  "errors.liveBadPacks": "パックを1〜5つえらんでください。", // DRAFT
+  "errors.liveNotEnoughWords": "単語が足りません。8語以上必要です。", // DRAFT
+  "errors.liveFailed": "うまくいきませんでした。もう一度ためしてね。", // DRAFT
   // Due dates and status (teacher and student)
   "assignment.overdue": "期限すぎ",
   "assignment.dueToday": "今日まで",

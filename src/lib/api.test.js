@@ -1257,3 +1257,39 @@ describe('practice games', () => {
     warn.mockRestore();
   });
 });
+
+describe('live quiz', () => {
+  it('calls only live_quiz_* database functions, with the right arguments', async () => {
+    await api.liveQuizCreate('c1', ['d1', 'd2'], 'mixed', 'points', 15);
+    await api.liveQuizHostBoard('q1');
+    await api.liveQuizStart('q1');
+    await api.liveQuizEnd('q1');
+    await api.liveQuizRemovePlayer('q1', 'p1');
+    await api.liveQuizWinners('q1');
+    await api.liveQuizCheck('abc234');
+    await api.liveQuizJoin('abc234');
+    await api.liveQuizState('q1');
+    await api.liveQuizAnswer('q1', 2, 7);
+    expect(calls.every((c) => c[0] === 'rpc' && c[1].startsWith('live_quiz_'))).toBe(true);
+    expect(calls).toContainEqual(['rpc', 'live_quiz_create', { p_class_id: 'c1', p_deck_ids: ['d1', 'd2'], p_direction: 'mixed', p_goal_mode: 'points', p_goal_points: 15 }]);
+    expect(calls).toContainEqual(['rpc', 'live_quiz_remove_player', { p_quiz: 'q1', p_player_id: 'p1' }]);
+    expect(calls).toContainEqual(['rpc', 'live_quiz_answer', { p_quiz: 'q1', p_option: 2, p_seq: 7 }]);
+    expect(calls).toContainEqual(['rpc', 'live_quiz_check', { p_code: 'abc234' }]);
+  });
+
+  it('turns the errors into messages, with the code and the word list', async () => {
+    rpcImpl = async () => ({ data: null, error: { message: 'not_in_class' } });
+    await expect(api.liveQuizCheck('ABC234')).rejects.toMatchObject({ code: 'not_in_class', message: 'このクラスのメンバーではありません。先生にクラスのコードを聞いてね。' });
+    rpcImpl = async () => ({ data: null, error: { message: 'not_enough_words', details: '{"count": 8, "words": ["big"]}' } });
+    await expect(api.liveQuizCreate('c1', ['d1'], 'jp2en', 'clear')).rejects.toMatchObject({ code: 'not_enough_words', details: '{"count": 8, "words": ["big"]}' });
+    rpcImpl = async () => ({ data: null, error: { message: 'not_class_teacher' } });
+    await expect(api.liveQuizStart('q1')).rejects.toMatchObject({ code: 'not_class_teacher' });
+    rpcImpl = async () => ({ data: null, error: { message: 'quiz_not_playing' } });
+    await expect(api.liveQuizAnswer('q1', 0)).rejects.toMatchObject({ code: 'quiz_not_playing' });
+  });
+
+  it('winners is [] when nothing comes back', async () => {
+    result = { data: null, error: null };
+    expect(await api.liveQuizWinners('q1')).toEqual([]);
+  });
+});
