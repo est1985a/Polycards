@@ -7,7 +7,6 @@ vi.mock('../../lib/api', () => ({
 }));
 
 const GameWordChooser = (await import('./GameWordChooser')).default;
-const GameBrowse = (await import('./GameBrowse')).default;
 const { ReadyPanel, GameResult } = await import('./GameScreen');
 const { MatchBoard } = await import('./MatchRush');
 const { AnswerRow } = await import('./Scramble');
@@ -21,37 +20,41 @@ const { seededRandom } = await import('../../lib/games/random');
 const cache = { pack: () => new Promise(() => {}), myDeck: () => new Promise(() => {}) };
 const decks = [{ id: 'd1', name: 'Unit 1', units: { name: 'Unit 1', textbooks: { name: 'New Horizon 1' } } }, { id: 'd2', name: 'Unit 2' }];
 const chooser = (props = {}) => renderToStaticMarkup(
-  <GameWordChooser game="match" myDecks={decks} choice={{ ticked: [], random: false }} cache={cache}
-    onToggle={() => {}} onRandom={() => {}} onBrowse={() => {}} onStart={() => {}} onBack={() => {}} {...props} />,
+  <GameWordChooser game="match" myDecks={decks} ticked={[]} cache={cache} tab="mine" libPath={{ screen: 'hub', level: 'JHS' }}
+    onToggle={() => {}} onTab={() => {}} onLibNavigate={() => {}} onStart={() => {}} onBack={() => {}} {...props} />,
 );
 
 describe('単語をえらぶ', () => {
-  it('My Packs first, then other packs and Random from My Deck, with N/5', () => {
+  it('header with N/5 and スタート, then Random from My Deck, then the 追加したパック | 他のパック switch', () => {
     const h = chooser();
     expect(h).toContain('単語をえらぶ');
-    expect(h).toContain('パックは5つまで');
     expect(h).toContain('0/5');
-    expect(h.indexOf('追加したパック')).toBeLessThan(h.indexOf('他のパックから選ぶ'));
-    expect(h.indexOf('他のパックから選ぶ')).toBeLessThan(h.indexOf('マイデッキからランダム'));
+    expect(h).toMatch(/<button type="button" disabled=""[^>]*>スタート</);
+    expect(h.indexOf('スタート')).toBeLessThan(h.indexOf('マイデッキからランダムで遊ぶ'));
+    expect(h.indexOf('マイデッキからランダムで遊ぶ')).toBeLessThan(h.indexOf('aria-pressed="true"'));
+    expect(h).toMatch(/aria-pressed="true"[^>]*>追加したパック</);
+    expect(h).toMatch(/aria-pressed="false"[^>]*>他のパック</);
     expect(h).toContain('New Horizon 1 · Unit 1');
+    expect(h.match(/position:sticky/g)).toHaveLength(2);
   });
 
-  it('スタート is disabled until something is chosen', () => {
-    expect(chooser()).toMatch(/<button type="button" disabled=""[^>]*>スタート</);
-  });
-
-  it('counts every ticked pack, also ones found while browsing (shown in their own list)', () => {
-    const h = chooser({ choice: { ticked: [{ id: 'd1', name: 'Unit 1' }, { id: 'x9', name: 'Beginner 3' }], random: false } });
+  it('ticked packs show as chips with ×, also ones from the other tab; a mix says bests aren\'t saved', () => {
+    const h = chooser({ ticked: [{ id: 'd1', name: 'Unit 1' }, { id: 'x9', name: 'Beginner 3', source: 'コア単語 / Core · 基本の単語 / Beginner' }] });
+    expect(h).toContain('基本の単語 / Beginner </span>Beginner 3');
     expect(h).toContain('2/5');
-    expect(h).toContain('Beginner 3');
-    expect(h.match(/aria-checked="true"/g)).toHaveLength(2);
-    // two packs = a mix: bests are not saved
+    expect(h).toContain('aria-label="Beginner 3をはずす"');
+    expect(h).toContain('aria-label="Unit 1をはずす"');
+    expect(h.match(/aria-checked="true"/g)).toHaveLength(1); // Unit 1 in 追加したパック (Beginner 3 isn't in this tab)
     expect(h).toContain('ベストは1つのパックで遊んだときだけ記録されます');
+  });
+
+  it('no chips when nothing is ticked', () => {
+    expect(chooser()).not.toContain('をはずす');
   });
 
   it('at 5 packs the others can\'t be ticked', () => {
     const ticked = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, name: `P${id}` }));
-    const h = chooser({ choice: { ticked, random: false } });
+    const h = chooser({ ticked });
     expect(h).toContain('5/5');
     expect(h).toMatch(/aria-checked="false" aria-label="Unit 1をえらぶ" disabled=""/);
   });
@@ -64,26 +67,15 @@ describe('単語をえらぶ', () => {
     expect(l).toContain('ベスト 正解 8');
   });
 
-  it('Random from My Deck unticks the packs on screen and says bests aren\'t saved', () => {
-    const h = chooser({ choice: { ticked: [{ id: 'd1', name: 'Unit 1' }], random: true } });
-    expect(h).toMatch(/role="checkbox" aria-checked="true"[^>]*>.*マイデッキからランダム/);
-    expect(h).toContain('ベストは1つのパックで遊んだときだけ記録されます');
+  it('the 他のパック tab shows the Word Packs library', () => {
+    const h = chooser({ tab: 'other', textbooks: [], collections: [] });
+    expect(h).toMatch(/aria-pressed="true"[^>]*>他のパック</);
+    expect(h).toContain('教科書パック');
+    expect(h).not.toContain('New Horizon 1 · Unit 1');
   });
 
   it('always says games don\'t change My Deck levels', () => {
     expect(chooser()).toContain('ゲームの結果はマイデッキのレベルに影響しません');
-  });
-});
-
-describe('他のパックから選ぶ', () => {
-  it('shows ticked packs as 選択中 and the N/5 count', () => {
-    const h = renderToStaticMarkup(
-      <GameBrowse textbooks={[]} collections={[]} loading={false} path={{ screen: 'hub', level: 'JHS' }} onNavigate={() => {}}
-        ticked={[{ id: 'd1', name: 'Unit 1' }]} onToggle={() => {}} onDone={() => {}} />,
-    );
-    expect(h).toContain('1/5');
-    expect(h).toContain('えらびおわる');
-    expect(h).toContain('教科書パック');
   });
 });
 

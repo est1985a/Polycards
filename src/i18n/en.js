@@ -212,11 +212,11 @@ export default {
   "games.choose.limit": "Up to 5 packs",
   "games.choose.count": "{n}/5",
   "games.choose.myPacks": "My Packs",
-  "games.choose.other": "Other packs",
-  "games.choose.random": "Random from My Deck",
-  "games.choose.otherTicked": "Other packs", // DRAFT
+  "games.otherPacksTab": "Other Packs",
+  "games.choose.randomPlay": "Play with random words from My Deck",
+  "games.choose.tabsLabel": "Which packs", // DRAFT
+  "games.choose.untickAria": "Remove {name}", // DRAFT
   "games.choose.selected": "Selected", // DRAFT
-  "games.choose.done": "Done", // DRAFT
   "games.choose.noPacks": "You haven't added any packs yet.", // DRAFT
   "games.choose.tickAria": "Choose {name}", // DRAFT
   "games.start": "Start",

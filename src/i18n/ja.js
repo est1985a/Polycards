@@ -206,11 +206,11 @@ export default {
   "games.choose.limit": "パックは5つまで",
   "games.choose.count": "{n}/5",
   "games.choose.myPacks": "追加したパック",
-  "games.choose.other": "他のパックから選ぶ",
-  "games.choose.random": "マイデッキからランダム",
-  "games.choose.otherTicked": "他のパック", // DRAFT: heading of packs ticked while browsing
+  "games.otherPacksTab": "他のパック",
+  "games.choose.randomPlay": "マイデッキからランダムで遊ぶ",
+  "games.choose.tabsLabel": "パックの種類", // DRAFT: read aloud for the 追加したパック | 他のパック switch
+  "games.choose.untickAria": "{name}をはずす", // DRAFT: × on a ticked-pack chip
   "games.choose.selected": "選択中", // DRAFT: badge on a ticked pack while browsing
-  "games.choose.done": "えらびおわる", // DRAFT: leave the library and go back to the list
   "games.choose.noPacks": "まだパックを追加していません", // DRAFT
   "games.choose.tickAria": "{name}をえらぶ", // DRAFT: checkbox label
   "games.start": "スタート",

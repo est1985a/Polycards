@@ -30,7 +30,6 @@ import LoginScreen from './components/LoginScreen';
 import Tabs from './components/Tabs';
 import TrainingTab from './components/TrainingTab';
 import GameWordChooser from './components/games/GameWordChooser';
-import GameBrowse from './components/games/GameBrowse';
 import GameScreen from './components/games/GameScreen';
 import GamePickerSheet from './components/games/GamePickerSheet';
 import { wordCache } from './lib/games/load';
@@ -121,7 +120,7 @@ function App() {
   // at most 5 in all) or Random from My Deck; the saved bests (rows of user_game_bests, null until
   // loaded); the game being played (view "game"); the game picker pop-up for one pack; loaded word
   // lists (cleared when My Deck changes). Games save nothing but a best (see src/lib/games/).
-  const [gameChoice, setGameChoice] = useState({ ticked: [], random: false });
+  const [gameChoice, setGameChoice] = useState({ ticked: [] });
   const [gameBests, setGameBests] = useState(null);
   const [gamePlay, setGamePlay] = useState(null);
   const [gamePicker, setGamePicker] = useState(null);
@@ -301,7 +300,7 @@ function App() {
         setThemeRows(null); setThemesFailed(false); setSeenSaved(null);
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
         setRosterJoin(null); rosterClaimedFor.current = null;
-        setGameChoice({ ticked: [], random: false }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
+        setGameChoice({ ticked: [] }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
       }
       // Log-out: forget this account's theme and settings on the device and go back to Midnight
       // and the default settings.
@@ -1276,15 +1275,15 @@ function App() {
 
   function openGameChooser(game) {
     loadGameBests();
-    navigateTraining({ ...TRAINING_START, screen: "games-choose", game });
+    navigateTraining({ ...TRAINING_START, screen: "games-choose", game, tab: "mine", libPath: { screen: "hub", level: cardSetsPath.level } });
   }
 
   // Tick or untick a pack (My Packs, 追加した単語 or one found while browsing): 5 at most in all.
   function toggleGamePack(pack) {
     setGameChoice((c) => {
-      if (c.ticked.some((p) => p.id === pack.id)) return { random: false, ticked: c.ticked.filter((p) => p.id !== pack.id) };
-      if (c.ticked.length >= MAX_PACKS) return { ...c, random: false };
-      return { random: false, ticked: [...c.ticked, { id: pack.id, name: pack.name, source: pack.source ?? null }] };
+      if (c.ticked.some((p) => p.id === pack.id)) return { ticked: c.ticked.filter((p) => p.id !== pack.id) };
+      if (c.ticked.length >= MAX_PACKS) return c;
+      return { ticked: [...c.ticked, { id: pack.id, name: pack.name, source: pack.source ?? null }] };
     });
   }
 
@@ -1456,26 +1455,20 @@ function App() {
                       game={trainingPath.game}
                       myDecks={myDecks}
                       singleWordCount={singleWordCount}
-                      choice={gameChoice}
+                      ticked={gameChoice.ticked}
                       bests={bestsByDeck(gameBests, trainingPath.game)}
                       cache={gameCache}
                       onToggle={toggleGamePack}
-                      onRandom={() => setGameChoice((c) => ({ ...c, random: !c.random }))}
-                      onBrowse={() => navigateTraining({ ...trainingPath, screen: "games-browse", libPath: { screen: "hub", level: cardSetsPath.level } })}
+                      tab={trainingPath.tab}
+                      onTab={(tab) => navigateTraining({ ...trainingPath, tab })}
+                      libPath={trainingPath.libPath}
+                      onLibNavigate={(libPath) => navigateTraining({ ...trainingPath, libPath })}
+                      textbooks={libraryData}
+                      collections={collectionsData}
+                      loadingLibrary={loadingLibrary}
                       onStart={(picked) => startGameFromChooser(trainingPath.game, picked)}
                       onBack={() => navigateTraining(TRAINING_START)}
                       wide={wide}
-                    />
-                  ) : trainingPath.screen === "games-browse" ? (
-                    <GameBrowse
-                      textbooks={libraryData}
-                      collections={collectionsData}
-                      loading={loadingLibrary}
-                      path={trainingPath.libPath}
-                      onNavigate={(libPath) => navigateTraining({ ...trainingPath, libPath })}
-                      ticked={gameChoice.ticked}
-                      onToggle={toggleGamePack}
-                      onDone={() => navigateTraining({ ...trainingPath, screen: "games-choose", libPath: null })}
                     />
                   ) : (
                     <AbcPractice path={trainingPath} onNavigate={navigateTraining} done={trainingDone} onComplete={completeLetter} rewards={trainingRewards} onClaimReward={claimAbcReward} onOpenGacha={openGacha} />

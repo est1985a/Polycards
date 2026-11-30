@@ -58,10 +58,9 @@ export function doneLettersFromProgress(rows) {
 export const TRAINING_START = { screen: "menu", lowercase: false, letter: null };
 
 // Where ← goes: letter page → the ABC grid (same case), ABC grid → the menu;
-// 他のパックから選ぶ → 単語をえらぶ (same game), 単語をえらぶ → the menu.
+// 単語をえらぶ → the menu.
 export function trainingParent(path) {
   if (path.screen === "letter") return { ...path, screen: "abc", letter: null };
-  if (path.screen === "games-browse") return { ...TRAINING_START, lowercase: path.lowercase, screen: "games-choose", game: path.game };
   return { ...TRAINING_START, lowercase: path.lowercase };
 }
 

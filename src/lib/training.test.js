@@ -45,7 +45,6 @@ describe('trainingParent', () => {
   it('letter → ABC grid in the same case, ABC grid → menu', () => {
     expect(trainingParent({ screen: 'letter', lowercase: true, letter: 'g' })).toEqual({ screen: 'abc', lowercase: true, letter: null });
     expect(trainingParent({ screen: 'abc', lowercase: true, letter: null })).toEqual({ ...TRAINING_START, lowercase: true });
-    expect(trainingParent({ ...TRAINING_START, screen: 'games-browse', game: 'match' })).toEqual({ ...TRAINING_START, screen: 'games-choose', game: 'match' });
     expect(trainingParent({ ...TRAINING_START, screen: 'games-choose', game: 'match' })).toEqual(TRAINING_START);
   });
 });
