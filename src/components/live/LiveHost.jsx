@@ -130,7 +130,7 @@ export default function LiveHost({ quizId, wide = false, onBack, onGiveTicket, o
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   return (
-    <div style={{ display: "grid", gap: 16, textAlign: "left", paddingTop: 8 }}>
+    <div style={{ display: "grid", gap: 12, textAlign: "left", paddingTop: 4 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <BackButton label={t("live.title")} onClick={onBack} />
         {quiz && (

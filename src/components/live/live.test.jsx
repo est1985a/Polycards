@@ -14,7 +14,8 @@ const { Lobby, LobbyPlayer } = await import('./LiveHost');
 const { default: LiveQuizSetup } = await import('./LiveQuizSetup');
 const { default: LiveQr } = await import('./LiveQr');
 const { LiveJoinSteps } = await import('./LiveJoinSheet');
-const { LobbyWait } = await import('./LivePlay');
+const { LobbyWait, QuestionView, ScoreBar } = await import('./LivePlay');
+const { default: RaceTrack } = await import('./RaceTrack');
 
 const board = (status, players, extra = {}) => ({
   quiz: { id: 'q1', code: 'ABC234', class_id: 'c1', class_name: '1年A組', status, goal_mode: 'points', goal_points: 10, total: 10 },
@@ -104,5 +105,47 @@ describe('joining (students)', () => {
     expect(html).toContain('Kenta');
     expect(html).toContain('先生がスタートするまで待ってね');
     expect(html).toContain('先に 15 点取った人の勝ち！');
+  });
+});
+
+const question = { seq: 3, direction: 'jp2en', prompt: '猫', pos: 'noun', options: [{ id: 0, text: 'dog' }, { id: 1, text: 'cat' }, { id: 2, text: 'bird' }, { id: 3, text: 'fish' }] };
+
+describe('playing (students)', () => {
+  it('shows the prompt and four English options to tap', () => {
+    const html = renderToStaticMarkup(<QuestionView question={question} onAnswer={() => {}} />);
+    expect(html).toContain('猫');
+    expect(html).toContain('日本語 → English');
+    for (const w of ['dog', 'cat', 'bird', 'fish']) expect(html).toContain(`>${w}</button>`);
+    expect(html).not.toContain('disabled=""');
+    expect(html).not.toContain('role="progressbar"');
+  });
+  it('after a wrong answer: ざんねん…, the lockout bar, every option off', () => {
+    const html = renderToStaticMarkup(<QuestionView question={question} feedback={{ chosen: 0, right: false, correct: 1 }} lockMs={2000} lockKey={1} onAnswer={() => {}} />);
+    expect(html).toContain('ざんねん…');
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('animation-duration:2000ms');
+    expect(html.match(/disabled=""/g)).toHaveLength(4);
+  });
+  it('after a right answer: 正解！ and no lockout', () => {
+    const html = renderToStaticMarkup(<QuestionView question={question} feedback={{ chosen: 1, right: true, correct: 1 }} onAnswer={() => {}} />);
+    expect(html).toContain('正解！');
+    expect(html).not.toContain('role="progressbar"');
+  });
+  it('shows progress toward the goal and the combo from 2 in a row', () => {
+    expect(renderToStaticMarkup(<ScoreBar me={{ progress: 7 }} total={10} combo={1} />)).toContain('7 / 10');
+    expect(renderToStaticMarkup(<ScoreBar me={{ progress: 7 }} total={10} combo={1} />)).not.toContain('コンボ');
+    expect(renderToStaticMarkup(<ScoreBar me={{ progress: 7 }} total={10} combo={3} />)).toContain('コンボ ×3');
+  });
+});
+
+describe('the race on the projector', () => {
+  it('shows the top 10 only, with places and scores, and how many more are playing', () => {
+    const players = Array.from({ length: 13 }, (_, i) => p(`p${i}`, `N${i}`, 13 - i));
+    const html = renderToStaticMarkup(<RaceTrack board={{ ...board('playing', players), player_count: 13 }} wide />);
+    expect(html).toContain('N0');
+    expect(html).toContain('N9');
+    expect(html).not.toContain('N10');
+    expect(html).toContain('13 / 10');
+    expect(html).toContain('ほか3人');
   });
 });
