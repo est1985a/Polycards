@@ -469,3 +469,30 @@ p {
 :root[data-reduce-motion="true"] .game-shake { animation: none; }
 :root[data-reduce-motion="true"] .game-float { animation-name: polycards-game-float-fade; }
 :root[data-reduce-motion="true"] .game-best { animation-name: polycards-practice-fade; }
+
+/* Live quiz (src/components/live/): a student pops into the lobby or onto the podium, the race
+   bars slide toward the goal, the combo pops. The lockout bar (2 s after a wrong answer) empties
+   in every mode, because it tells the student when they can answer again.
+   With reduce motion: fades only, the bars jump. */
+@keyframes polycards-live-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes polycards-live-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes polycards-live-lock {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.live-pop { animation: polycards-live-pop 0.4s ease-out; }
+.live-bar { transition: width 0.5s ease-out; }
+.live-lock { transform-origin: left center; animation-name: polycards-live-lock; animation-timing-function: linear; animation-fill-mode: forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .live-pop { animation-name: polycards-live-fade-in; }
+  .live-bar { transition: none; }
+}
+:root[data-reduce-motion="true"] .live-pop { animation-name: polycards-live-fade-in; }
+:root[data-reduce-motion="true"] .live-bar { transition: none; }

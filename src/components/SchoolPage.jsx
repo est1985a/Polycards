@@ -182,7 +182,7 @@ export default function SchoolPage({ data, error = null, wide = false, onDecide,
 // shown as 学校（2）.
 export function TeacherAreaSwitch({ value, onChange, requests = 0 }) {
   return (
-    <div style={{ maxWidth: 360 }}>
+    <div style={{ maxWidth: 480 }}>
       <SegmentedSwitch
         label={t("school.switchLabel")}
         value={value}
@@ -190,6 +190,7 @@ export function TeacherAreaSwitch({ value, onChange, requests = 0 }) {
         options={[
           { value: "classes", label: t("school.tabClasses") },
           { value: "school", label: requests > 0 ? t("school.tabSchoolRequests", { n: requests, count: requests }) : t("school.tabSchool") },
+          { value: "live", label: t("live.title") },
         ]}
       />
     </div>

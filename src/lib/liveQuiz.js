@@ -137,3 +137,35 @@ export function playPhase(state) {
   if (state.status === 'playing' && state.question) return 'question';
   return 'lobby';
 }
+
+// The quiz this teacher is running in this tab (sessionStorage), so the setup screen can offer
+// 進行中のライブクイズを開く after the 先生 tab was left. Never throws.
+export const LIVE_HOST_KEY = 'polycards.liveHost';
+export function saveHostedQuiz(storage, quizId) {
+  try { if (quizId) storage?.setItem(LIVE_HOST_KEY, quizId); else storage?.removeItem(LIVE_HOST_KEY); } catch { /* storage blocked */ }
+}
+export function loadHostedQuiz(storage) {
+  try { return storage?.getItem(LIVE_HOST_KEY) || null; } catch { return null; }
+}
+
+// The lobby list: a join adds the player at the end, a removal takes them out, other messages
+// only update the row (the lobby keeps join order).
+export function applyLobbyEvent(players, payload) {
+  const list = Array.isArray(players) ? players : [];
+  if (!payload?.player_id) return list;
+  if (payload.removed) return list.filter((p) => p.player_id !== payload.player_id);
+  const row = { player_id: payload.player_id, nickname: payload.nickname, avatar: payload.avatar ?? null, score: payload.score ?? 0 };
+  return list.some((p) => p.player_id === payload.player_id)
+    ? list.map((p) => (p.player_id === payload.player_id ? { ...p, ...row } : p))
+    : [...list, row];
+}
+
+// The host's player count after a Realtime 'player' message (the board's count is the server's;
+// this keeps it right between refreshes).
+export function playerCountAfter(board, payload) {
+  const n = board?.player_count ?? 0;
+  const known = (board?.players ?? []).some((p) => p.player_id === payload?.player_id);
+  if (payload?.removed) return known ? Math.max(0, n - 1) : n;
+  if (payload?.joined && !known) return n + 1;
+  return n;
+}

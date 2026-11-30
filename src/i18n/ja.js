@@ -1364,4 +1364,79 @@ export default {
   "admin.save": "保存",
   "admin.noAdmin": "管理者がいません",
   "teacher.searchSchoolOnly": "この学校のクラスにいる生徒だけが見つかります。新しい生徒には参加コードで参加してもらってください。",
+  // ライブクイズ / Live Quiz (Andre's wording: title, create, start, end, join, enterCode, waiting, joined,
+  // goalPoints, goalClear, right, wrong, combo, winner, place, giveTicket, awardMessage; the rest DRAFT)
+  "live.title": "ライブクイズ",
+  "live.create": "ライブクイズを作る",
+  "live.start": "スタート",
+  "live.end": "終了する",
+  "live.join": "ライブクイズに参加",
+  "live.enterCode": "コードを入力",
+  "live.waiting": "先生がスタートするまで待ってね",
+  "live.joined": "{n}人参加中",
+  "live.goalPoints": "先に {n} 点取った人の勝ち！",
+  "live.goalClear": "全部のカードをクリアした人の勝ち！",
+  "live.right": "正解！",
+  "live.wrong": "ざんねん…",
+  "live.combo": "コンボ",
+  "live.winner": "優勝！",
+  "live.place": "あなたは {n} 位",
+  "live.giveTicket": "優勝者にチケットを贈る",
+  "live.awardMessage": "ライブクイズ優勝おめでとう！",
+  "live.intro": "クラスで早押しレース！パックをえらんでコードを出すと、生徒がiPadで参加します。", // DRAFT
+  "live.noStudy": "ライブクイズはゲームです。カードのレベルや学習の記録は変わりません。", // DRAFT
+  "live.setup.class": "クラス", // DRAFT
+  "live.setup.classOption": "{name}（{year}）", // DRAFT
+  "live.setup.noClasses": "クラスがありません。先にクラスを作ってください。", // DRAFT
+  "live.setup.packs": "パック（{n}/5）", // DRAFT
+  "live.setup.packsHint": "下のパックをタップしてえらびます（5つまで）。", // DRAFT
+  "live.setup.direction": "出題", // DRAFT
+  "live.direction.jp2en": "日本語 → English", // DRAFT
+  "live.direction.en2jp": "English → 日本語", // DRAFT
+  "live.direction.mixed": "ミックス", // DRAFT
+  "live.setup.goal": "ゴール", // DRAFT
+  "live.goal.points": "{n}点", // DRAFT
+  "live.goal.clear": "全部クリア", // DRAFT
+  "live.setup.wordCount": "{n}語", // DRAFT
+  "live.setup.counting": "単語を数えています…", // DRAFT
+  "live.setup.countFailed": "単語を数えられませんでした。", // DRAFT
+  "live.setup.tooFew": "8語以上必要です（いま{n}語）。", // DRAFT
+  "live.setup.shortWords": "次の単語には、まぎらわしくない選択肢を3つ作れません：{list}。パックを足すか、変えてください。", // DRAFT
+  "live.setup.untickAria": "{name}をはずす", // DRAFT
+  "live.setup.selected": "選択中", // DRAFT
+  "live.creating": "作っています…", // DRAFT
+  "live.resume": "進行中のライブクイズを開く", // DRAFT
+  "live.scanOrType": "QRコードを読むか、アカウントメニューの「ライブクイズに参加」でコードを入力してね", // DRAFT
+  "live.qrLabel": "ライブクイズに参加するQRコード", // DRAFT
+  "live.codeLabel": "コード", // DRAFT
+  "live.noPlayersYet": "参加を待っています…", // DRAFT
+  "live.removeAria": "{name}を外す", // DRAFT
+  "live.removeConfirm": "外す", // DRAFT
+  "live.starting": "スタート中…", // DRAFT
+  "live.endConfirm": "ライブクイズを終了しますか？今いちばん点数が高い人が優勝です。", // DRAFT
+  "live.ending": "終了中…", // DRAFT
+  "live.finished": "終了！", // DRAFT
+  "live.endedTimeout": "時間切れで終わりました。", // DRAFT
+  "live.endedTeacher": "先生が終了しました。", // DRAFT
+  "live.noWinner": "優勝者はいません。", // DRAFT
+  "live.newQuiz": "新しいライブクイズ", // DRAFT
+  "live.polling": "接続が不安定なので、3秒ごとに更新しています。", // DRAFT
+  "live.points": "{n}点", // DRAFT
+  "live.progress": "{n} / {total}", // DRAFT
+  "live.morePlayers": "ほか{n}人", // DRAFT
+  "live.leave": "やめる", // DRAFT
+  "live.codeHint": "先生の画面に出ている6文字のコード", // DRAFT
+  "live.next": "次へ", // DRAFT
+  "live.checking": "確認中…", // DRAFT
+  "live.nicknameNote": "ライブクイズでは、クラスのニックネームが表示されます。", // DRAFT
+  "live.joinAs": "{name}として参加", // DRAFT
+  "live.joinButton": "参加する", // DRAFT
+  "live.lockedAria": "少し待ってね", // DRAFT
+  "live.score": "スコア", // DRAFT
+  "live.correctCount": "正解 {n}", // DRAFT
+  "live.yourAnswer": "答えをえらんでね", // DRAFT
+  "live.optionsLabel": "答えの選択肢", // DRAFT
+  "live.backToMyDeck": "マイデッキへ", // DRAFT
+  "live.podiumLabel": "表彰台", // DRAFT
+  "live.raceLabel": "レースの順位", // DRAFT
 };

@@ -82,10 +82,11 @@ export function AwardSteps({ step, students, amount, message, busy = false, erro
 
 // チケットを贈る (teacher): amount 1–10 and an optional message, then a confirm step.
 // students: [{ student_id, real_name }]. onAward(amount, message) → promise; onDone(): after OK.
-export default function AwardSheet({ students, onAward, onClose }) {
+// initialMessage: the message already filled in (the live quiz: ライブクイズ優勝おめでとう！).
+export default function AwardSheet({ students, onAward, onClose, initialMessage = "" }) {
   const [step, setStep] = useState("form");
   const [amount, setAmount] = useState(1);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialMessage);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
