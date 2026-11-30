@@ -4,7 +4,8 @@ import PlayerStats from './PlayerStats';
 import LevelChart from './LevelChart';
 import StarIcon from './StarIcon';
 import { ControllerIcon } from './games/GameTiles';
-import { t, tx } from '../i18n';
+import { t, tx, getLang } from '../i18n';
+import { collectionSourceFor } from '../lib/library';
 
 // Big "start review" button. The pill shows how many cards the session will have
 // (all due cards, up to sessionSize, the student's 1回の枚数); a small line under the label shows the full total when there are more.
@@ -91,9 +92,10 @@ export function AnswerModeSwitch({ mode = "off", onChange, handwritingEnabled = 
               onClick={() => onChange(o.mode)}
               aria-pressed={selected}
               style={{
-                flex: 1, minWidth: 0, minHeight: 44, padding: "0 8px", borderRadius: 999, border: "none",
+                flex: 1, minWidth: 0, minHeight: 44, padding: "0 4px", borderRadius: 999, border: "none",
                 background: selected ? colors.accent : "transparent", color: selected ? colors.accentInk : colors.muted,
-                fontFamily: fontBody, fontWeight: 700, fontSize: 15, whiteSpace: "nowrap", cursor: "pointer",
+                // Lexend is wide: "Handwriting" needs 12 px to fit a 320 px phone; 15 px from about 395 px.
+                fontFamily: fontBody, fontWeight: 700, fontSize: "clamp(12px, 3.8vw, 15px)", whiteSpace: "nowrap", cursor: "pointer",
               }}
             >
               {t(o.label)}
@@ -157,7 +159,7 @@ function MasteredButton({ count, loading, onOpen }) {
 function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = null }) {
   const source = deck.source ?? [deck.units?.textbooks?.name, deck.units?.name].filter(Boolean).join(" · ");
   return (
-    <div style={{ display: "flex", alignItems: "stretch", minHeight: 44, background: colors.surface, border: `2px solid ${colors.line}`, borderRadius: 16 }}>
+    <div style={{ display: "flex", alignItems: "stretch", minHeight: 60, background: colors.surface, border: `2px solid ${colors.line}`, borderRadius: 16 }}>
       {onGames && (
         <button
           type="button"
@@ -183,14 +185,14 @@ function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = n
       >
         <span style={{ minWidth: 0 }}>
           {source && <span style={{ display: "block", fontSize: 12, color: colors.muted }}>{source}</span>}
-          <span style={{ display: "block", fontSize: 17, fontWeight: 700 }}>{deck.name}</span>
+          <span style={{ display: "block", fontSize: 18, fontWeight: 700, overflowWrap: "normal", hyphens: "none" }}>{deck.name}</span>
         </span>
         {due > 0 ? (
-          <span style={{ flexShrink: 0, fontSize: 13, fontWeight: 700, padding: "4px 12px", borderRadius: 999, background: colors.surface2, whiteSpace: "nowrap" }}>
+          <span className="deck-due" style={{ flexShrink: 0, fontSize: 14, fontWeight: 700, padding: "4px 12px", borderRadius: 999, background: colors.surface2, whiteSpace: "nowrap" }}>
             {tx("myCards.deckDue", { n: <span style={{ fontFamily: fontDisplay }}>{due}</span>, count: due })}
           </span>
         ) : (
-          <span style={{ flexShrink: 0, fontSize: 12, color: colors.muted, whiteSpace: "nowrap" }}>{t("myCards.deckNothingDue")}</span>
+          <span className="deck-due" style={{ flexShrink: 0, fontSize: 12, color: colors.muted, whiteSpace: "nowrap" }}>{t("myCards.deckNothingDue")}</span>
         )}
       </button>
       <button
@@ -210,13 +212,16 @@ function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = n
 }
 
 // wide: two columns (player card, review button, chart, Mastered | マイデッキ in a 2-column grid).
-export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0, onGames = null }) {
+export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0, onGames = null, collections = null }) {
   // A word can be in several decks, so a due card counts toward each of them.
   const dueByDeck = countDueByDeck(dueRows);
   // Words added on their own from the dictionary: one more row after the packs, reviewed like a pack.
+  // Select Packs have no unit: their source line is the collection path (already loaded with the library).
+  const lang = getLang();
+  const packs = decks.map((deck) => (deck.units || deck.source ? deck : { ...deck, source: collectionSourceFor(deck.id, collections, lang) }));
   const rows = singleWordCount > 0
-    ? [...decks, { id: SINGLE_WORDS_DECK, name: t("myCards.singleWords"), source: t("myCards.singleWordsCount", { n: singleWordCount, count: singleWordCount }), wordCount: singleWordCount }]
-    : decks;
+    ? [...packs, { id: SINGLE_WORDS_DECK, name: t("myCards.singleWords"), source: t("myCards.singleWordsCount", { n: singleWordCount, count: singleWordCount }), wordCount: singleWordCount }]
+    : packs;
 
   const overview = (
     <>
@@ -229,7 +234,7 @@ export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar =
   );
 
   const myDecks = (
-    <div style={{ display: "grid", gap: 10, alignContent: "start", gridTemplateColumns: wide ? "repeat(2, minmax(0, 1fr))" : undefined }}>
+    <div style={{ display: "grid", gap: 10, alignContent: "start", }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, margin: wide ? 0 : "8px 0 0", color: colors.text, gridColumn: "1 / -1" }}>{t("myCards.myDecks")}</h2>
       {rows.length === 0 ? (
         <div style={{ ...panel, padding: 24, textAlign: "center", gridColumn: "1 / -1" }}>

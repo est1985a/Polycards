@@ -39,7 +39,7 @@ function LevelChip({ level }) {
   );
 }
 
-// Big word style: Chakra Petch for English, Zen Maru Gothic for Japanese; long text gets smaller.
+// Big word style: Chakra Petch for English, BIZ UDPGothic for Japanese; long text gets smaller.
 // Japanese letters are wider, so Japanese starts at 5/6 of the size (48 → 40 px) unless jaSize is given.
 // fill (the card shrinks to fit the screen): the size also follows the screen height, full size from
 // 800 px tall and down to 2/3 of it on a short screen (48 px → 39 px at 650 px).

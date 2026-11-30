@@ -1450,6 +1450,7 @@ function App() {
                     removingDeckId={removingDeckId}
                     wide={wide}
                     onGames={GAMES_ENABLED ? openGamePicker : null}
+                    collections={collectionsData}
                   />
                 )}
                 {activeTab === "cardSets" && (
