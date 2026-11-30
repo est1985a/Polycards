@@ -17,7 +17,7 @@ import { btnPrimary, colors, fontBody, fontDisplay, panel } from "../styles/them
 // reference data, then free practice with the letter boxes and what the model saw.
 
 const SCORE_LABEL = { correct: "正解", lenient: "おまけ正解", wrong: "ちがう" };
-const SCORE_COLOR = { correct: colors.accentText, lenient: HW_COLORS.lenient, wrong: colors.danger };
+const SCORE_COLOR = { correct: colors.right, lenient: HW_COLORS.lenient, wrong: colors.wrong };
 
 async function fetchJson(path) {
   const res = await fetch(TEST_DATA_URL + path);

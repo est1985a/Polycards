@@ -202,7 +202,7 @@ export function TypingArea({
     return (
       <div style={{ display: "grid", gap: 10 }}>
         {spelling === "exact" && (
-          <div style={{ textAlign: "center", fontSize: wide ? 22 : 19, fontWeight: 700, color: colors.accentText }}>
+          <div style={{ textAlign: "center", fontSize: wide ? 22 : 19, fontWeight: 700, color: colors.right }}>
             {alternateAnswer && <><span lang="en" style={{ fontWeight: 400 }}>{alternateAnswer}</span>{" "}</>}
             {t("review.correct")}
           </div>
@@ -232,7 +232,7 @@ export function TypingArea({
       <div style={{ display: "grid", gap: 4, textAlign: "center", fontSize: wide ? 17 : 15, color: colors.text }}>
         {spelling === "close" && <div style={{ fontSize: wide ? 22 : 19, fontWeight: 700, color: colors.gold }}>{t("review.close")}</div>}
         <div>{tx("review.yourAnswer", { answer: <span lang="en" style={{ fontWeight: 700 }}>{typed}</span> })}</div>
-        <div>{tx("review.rightAnswer", { answer: <span lang="en" style={{ fontWeight: 700, color: colors.accentText }}>{answer}</span> })}</div>
+        <div>{tx("review.rightAnswer", { answer: <span lang="en" style={{ fontWeight: 700, color: colors.right }}>{answer}</span> })}</div>
       </div>
       <AnswerArea revealed onReveal={() => {}} onAnswer={onAnswer} answerSize={answerSize} wide={wide} hints={hints} />
     </div>

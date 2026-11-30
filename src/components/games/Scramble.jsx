@@ -19,9 +19,9 @@ function LetterTile({ ch, onTap, placed = false, locked = false, size, solved = 
       style={{
         width: size, height: size + 6, flex: "none", padding: 0, borderRadius: 12, cursor: onTap && !locked ? "pointer" : "default",
         fontFamily: fontDisplay, fontWeight: 700, fontSize: Math.round(size * 0.55), lineHeight: 1,
-        color: solved ? colors.accentInk : locked ? colors.gold : colors.text,
-        background: solved ? colors.accent : placed ? colors.surface2 : colors.surface,
-        border: `2px solid ${solved ? colors.accent : locked ? colors.gold : placed ? colors.accent : colors.line}`,
+        color: solved ? colors.rightInk : locked ? colors.gold : colors.text,
+        background: solved ? colors.right : placed ? colors.surface2 : colors.surface,
+        border: `2px solid ${solved ? colors.right : locked ? colors.gold : placed ? colors.accent : colors.line}`,
       }}
     >
       {ch}
@@ -92,7 +92,7 @@ export default function Scramble({ words, slow = false, wide = false, onPenalty,
         <span lang="ja" style={{ fontWeight: 700, fontSize: wide ? 34 : 26, lineHeight: 1.3, color: colors.text, overflowWrap: "anywhere" }}>{word.jp}</span>
       </div>
       <AnswerRow state={state} size={size} solved={solved} onReturn={(slot) => setState((s) => returnTile(s, slot))} />
-      <div role="status" aria-live="polite" style={{ minHeight: 24, fontWeight: 700, color: solved ? colors.accentText : colors.gold }}>
+      <div role="status" aria-live="polite" style={{ minHeight: 24, fontWeight: 700, color: solved ? colors.right : colors.gold }}>
         {solved ? `✓ ${t("games.right")}` : fullWrong ? t("games.scrambleWrong") : ""}
       </div>
       <div style={{ display: "grid", gap: 16, justifyItems: "center", alignContent: "start" }}>

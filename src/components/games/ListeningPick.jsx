@@ -22,9 +22,9 @@ export function OptionButton({ text, state, disabled, onPick }) {
       style={{
         minHeight: 64, padding: "8px 14px", borderRadius: 16, cursor: disabled ? "default" : "pointer",
         fontFamily: fontBody, fontWeight: 700, fontSize: "clamp(17px, 2.8vh, 22px)", lineHeight: 1.25, overflowWrap: "anywhere",
-        color: right ? colors.accentText : wrong ? colors.danger : colors.text,
-        background: right ? mix(colors.accent, colors.surface, 22) : colors.surface,
-        border: `2px solid ${right ? colors.accent : wrong ? colors.danger : colors.line}`,
+        color: right ? colors.right : wrong ? colors.wrong : colors.text,
+        background: right ? mix(colors.right, colors.surface, 14) : wrong ? mix(colors.wrong, colors.surface, 10) : colors.surface,
+        border: `2px solid ${right ? colors.right : wrong ? colors.wrong : colors.line}`,
         opacity: state === "dim" ? 0.55 : 1,
       }}
     >
@@ -78,7 +78,7 @@ export default function ListeningPick({ rounds, slow = false, wide = false, onPr
         <div role="status" aria-live="polite" style={{ minHeight: 40, display: "flex", alignItems: "center", gap: 12 }}>
           {answered && (
             <>
-              <span style={{ fontWeight: 700, fontSize: 18, color: right ? colors.accentText : colors.danger }}>{right ? t("games.right") : t("games.wrong")}</span>
+              <span style={{ fontWeight: 700, fontSize: 18, color: right ? colors.right : colors.wrong }}>{right ? t("games.right") : t("games.wrong")}</span>
               <span lang="en" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 28, color: colors.text }}>{round.word.en}</span>
             </>
           )}

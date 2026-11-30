@@ -53,6 +53,9 @@ describe.each(Object.entries(themes))('theme "%s"', (id, theme) => {
       ['danger', 'surface'],
       ['accentInk', 'accent'],
       ['dangerInk', 'danger'],
+      ['right', 'bg'], ['right', 'surface'],
+      ['wrong', 'bg'], ['wrong', 'surface'],
+      ['rightInk', 'right'],
     ];
     for (const [fg, bg] of pairs) {
       expect(contrast(c[fg], c[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(MIN);

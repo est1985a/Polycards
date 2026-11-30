@@ -20,9 +20,9 @@ export function MatchTile({ text, lang, state, wrongKey, onTap }) {
         minHeight: 56, height: "100%", width: "100%", padding: "6px 10px", borderRadius: 14, cursor: "pointer",
         display: "grid", placeItems: "center", textAlign: "center", overflowWrap: "anywhere",
         fontFamily: lang === "en" ? fontDisplay : fontBody, fontWeight: 700, fontSize: "clamp(15px, 2.4vh, 20px)", lineHeight: 1.2,
-        color: state === "wrong" ? colors.danger : colors.text,
-        background: selected ? mix(colors.accent, colors.surface, 28) : colors.surface,
-        border: `2px solid ${selected ? colors.accent : state === "wrong" ? colors.danger : colors.line}`,
+        color: state === "wrong" ? colors.wrong : state === "matched" ? colors.right : colors.text,
+        background: selected ? mix(colors.accent, colors.surface, 28) : state === "matched" ? mix(colors.right, colors.surface, 14) : colors.surface,
+        border: `2px solid ${selected ? colors.accent : state === "matched" ? colors.right : state === "wrong" ? colors.wrong : colors.line}`,
         boxShadow: selected ? `0 0 0 3px ${mix(colors.accent, "transparent", 35)}` : "none",
       }}
     >
@@ -79,7 +79,7 @@ export default function MatchRush({ start, wide = false, onPenalty, onProgress, 
     <div style={{ flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column", position: "relative" }}>
       {state.wrong && (
         <span key={state.mistakes} className="game-float" aria-hidden="true"
-          style={{ position: "absolute", top: -6, left: "50%", transform: "translateX(-50%)", zIndex: 2, fontFamily: fontDisplay, fontWeight: 700, fontSize: 22, color: colors.danger }}>
+          style={{ position: "absolute", top: -6, left: "50%", transform: "translateX(-50%)", zIndex: 2, fontFamily: fontDisplay, fontWeight: 700, fontSize: 22, color: colors.wrong }}>
           {t("games.penalty", { n: MATCH_PENALTY_MS / 1000 })}
         </span>
       )}

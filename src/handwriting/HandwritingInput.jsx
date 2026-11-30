@@ -105,13 +105,13 @@ export default function HandwritingInput({ answer, alternates = [], result = nul
                   if (s.type === "gap") return <span key={i}> </span>;
                   if (s.type === "print") return <span key={i}>{s.text}</span>;
                   const score = result.scores[s.index];
-                  const color = score === "wrong" ? colors.danger : score === "lenient" ? HW_COLORS.lenient : colors.text;
+                  const color = score === "wrong" ? colors.wrong : score === "lenient" ? HW_COLORS.lenient : colors.text;
                   return <span key={i} style={{ color }}>{result.reads[s.index] ?? "?"}</span>;
                 })}
               </span>
             ) })}
           </div>
-          <div>{tx("review.rightAnswer", { answer: <span lang="en" style={{ fontWeight: 700, color: colors.accentText }}>{answer}</span> })}</div>
+          <div>{tx("review.rightAnswer", { answer: <span lang="en" style={{ fontWeight: 700, color: colors.right }}>{answer}</span> })}</div>
         </div>
       )}
 

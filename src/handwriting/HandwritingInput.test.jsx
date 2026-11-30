@@ -45,8 +45,8 @@ describe('HandwritingInput', () => {
   it('a wrong answer shows 読み取り with the wrong letters in red, and the right answer', () => {
     const h = render({ answered: true, result: result(['f', 'o', 's', null]) });
     expect(h).toContain('読み取り');
-    expect(h).toContain('<span style="color:var(--danger)">o</span>');
-    expect(h).toContain('<span style="color:var(--danger)">?</span>');
+    expect(h).toContain('<span style="color:var(--wrong)">o</span>');
+    expect(h).toContain('<span style="color:var(--wrong)">?</span>');
     expect(h).toContain('正しい答え');
     expect(h).not.toContain('こたえる');
     expect(h).not.toContain('わからない');

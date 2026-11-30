@@ -17,6 +17,9 @@ export const colors = {
   danger: v("danger"),
   dangerInk: v("dangerInk"),
   gold: v("gold"),           // points, levels, big numbers
+  right: v("right"),         // correct answer: a green in every theme (not accent)
+  rightInk: v("rightInk"),   // text on right
+  wrong: v("wrong"),         // wrong answer: a red in every theme (not danger)
   level: (n) => v(`lv${n}`), // Lv0 to Lv7 chart colors
 };
 

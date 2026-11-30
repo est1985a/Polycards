@@ -5,9 +5,9 @@ import { boxPosition, eventDelay, penLog, registerBox } from "./penDebug.js";
 
 // Border and background for a checked box.
 const STATE_STYLE = {
-  correct: { border: colors.accent, background: HW_COLORS.paper },
+  correct: { border: colors.right, background: HW_COLORS.paper },
   lenient: { border: HW_COLORS.lenient, background: HW_COLORS.lenientBg },
-  wrong: { border: colors.danger, background: HW_COLORS.paper },
+  wrong: { border: colors.wrong, background: HW_COLORS.paper },
   pass: { border: HW_COLORS.pass, background: HW_COLORS.passBg }, // letter practice: always green
   checking: { border: colors.muted, background: HW_COLORS.paper }, // letter practice: being read (with …)
   retry: { border: colors.muted, background: HW_COLORS.paper }, // letter practice: couldn't be read, write again

@@ -18,6 +18,9 @@ export const COLOR_ROLES = [
   "accentText", // accent as readable text (rank); same as accent unless accent is too light
   "danger",    // "Still learning" button, error text
   "dangerInk", // text on danger
+  "right",     // correct answer (games, typing / handwriting results): always a green
+  "rightInk",  // text on right
+  "wrong",     // wrong answer: always a red, the same meaning in every theme
   "gold",      // points, levels, big numbers
 ];
 
@@ -30,6 +33,7 @@ export const themes = {
       text: "#f4f1ff", muted: "#b3add9",
       accent: "#3df2c0", accentInk: "#15122b", accentText: "#3df2c0",
       danger: "#ff4f9a", dangerInk: "#15122b",
+      right: "#4ade80", rightInk: "#15122b", wrong: "#ff7a7a",
       gold: "#ffd35a",
     },
     levels: ["#8e87bd", "#a78bfa", "#8fa8ff", "#5ccff2", "#3df2c0", "#8ef59a", "#d4ee6b", "#ffd35a"],
@@ -42,6 +46,7 @@ export const themes = {
       text: "#2a1b14", muted: "#6e5a4c",
       accent: "#d4341f", accentInk: "#ffffff", accentText: "#d4341f",
       danger: "#277a4d", dangerInk: "#ffffff",
+      right: "#1b7340", rightInk: "#ffffff", wrong: "#c0262d",
       gold: "#9a5b00",
     },
     levels: ["#7a6a5e", "#8a5a9e", "#5a5fb0", "#1f6f8b", "#2e7d4f", "#6b7a12", "#a35a00", "#b0281a"],
@@ -54,6 +59,7 @@ export const themes = {
       text: "#0b2b33", muted: "#3f6670",
       accent: "#ff6a4d", accentInk: "#0b2b33", accentText: "#c43f24",
       danger: "#0e7c86", dangerInk: "#ffffff",
+      right: "#1b7340", rightInk: "#ffffff", wrong: "#c0262d",
       gold: "#8a5a00",
     },
     levels: ["#4f6f78", "#6a4fa0", "#3b5fb0", "#0f6f90", "#0e7c6a", "#4f7a14", "#8a5a00", "#b8401f"],
@@ -66,6 +72,7 @@ export const themes = {
       text: "#ffffff", muted: "#e4e3ff",
       accent: "#ab951d", accentInk: "#1e1d4a", accentText: "#f0d864",
       danger: "#ffffff", dangerInk: "#2b2a63",
+      right: "#8af5b4", rightInk: "#2b2a63", wrong: "#ffb8b8",
       gold: "#f0d864",
     },
     levels: ["#c8c6dd", "#d4c6f1", "#c6c9f1", "#b1caec", "#89cbe1", "#6ecfbe", "#9ccd6a", "#e8c22c"],
@@ -79,6 +86,7 @@ export const themes = {
       text: "#132034", muted: "#4a5b76",
       accent: "#2d6bd8", accentInk: "#ffffff", accentText: "#2a61c2",
       danger: "#bf3557", dangerInk: "#ffffff",
+      right: "#1b7340", rightInk: "#ffffff", wrong: "#c0262d",
       gold: "#8a5800",
     },
     levels: ["#677383", "#855eba", "#6666cc", "#3b6cce", "#2379a4", "#217a83", "#257e70", "#8a6b0f"],
@@ -91,6 +99,7 @@ export const themes = {
       text: "#3b1626", muted: "#7d4a5f",
       accent: "#c43c6e", accentInk: "#ffffff", accentText: "#b8336a",
       danger: "#4f7d3a", dangerInk: "#ffffff",
+      right: "#1b7340", rightInk: "#ffffff", wrong: "#c0262d",
       gold: "#9a5800",
     },
     levels: ["#8a6678", "#b143b1", "#8c59c0", "#6666cc", "#2e799e", "#2a7e54", "#467e2a", "#936710"],
@@ -103,6 +112,7 @@ export const themes = {
       text: "#1d2913", muted: "#52603c",
       accent: "#4f7a23", accentInk: "#ffffff", accentText: "#45691f",
       danger: "#94403a", dangerInk: "#ffffff",
+      right: "#1b7340", rightInk: "#ffffff", wrong: "#c0262d",
       gold: "#8a5d00",
     },
     levels: ["#6a725a", "#8d6944", "#ba4a5d", "#aa5a31", "#327785", "#307e4a", "#477e20", "#89690b"],
@@ -115,6 +125,7 @@ export const themes = {
       text: "#fff1e4", muted: "#d8b89c",
       accent: "#ff8a3a", accentInk: "#1f120c", accentText: "#ff9a55",
       danger: "#ff5e6c", dangerInk: "#1f120c",
+      right: "#4ade80", rightInk: "#1f120c", wrong: "#ff7a7a",
       gold: "#ffc94a",
     },
     levels: ["#ad9c90", "#e18990", "#d788b0", "#ea816c", "#ef793e", "#f38212", "#df980c", "#ebbc00"],
@@ -127,6 +138,7 @@ export const themes = {
       text: "#ffffff", muted: "#d4b8ff",
       accent: "#1ff2ff", accentInk: "#0b0220", accentText: "#1ff2ff",
       danger: "#ff2fb3", dangerInk: "#0b0220",
+      right: "#4ade80", rightInk: "#0b0220", wrong: "#ff7a7a",
       gold: "#fff23d",
     },
     levels: ["#ad85d6", "#ff05ff", "#ff14b1", "#00b0eb", "#00ebeb", "#00eb75", "#75eb00", "#ebd700"],
@@ -140,6 +152,7 @@ export const themes = {
       text: "#f3f5ff", muted: "#b3c0ff",
       accent: "#ffa53d", accentInk: "#060826", accentText: "#ffb35c",
       danger: "#ff5fa8", dangerInk: "#060826",
+      right: "#4ade80", rightInk: "#060826", wrong: "#ff7a7a",
       gold: "#ffe27a",
     },
     levels: ["#909bd0", "#c47cf8", "#ab8fff", "#529aff", "#00c3eb", "#0cdfaa", "#ff2eb9", "#eb9c00"],
