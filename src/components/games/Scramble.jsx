@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { colors, fontDisplay, btnGhost, mix } from '../../styles/theme';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { colors, fontDisplay, btnGhost, btnPrimary, mix } from '../../styles/theme';
 import { scrambleStart, placeTile, returnTile, hint, isSolved, isFullWrong } from '../../lib/games/scramble';
 import { SCRAMBLE_HINT_MS } from '../../lib/games/config';
 import { speakWord, stopSpeaking } from '../../lib/speech';
@@ -67,17 +67,33 @@ export default function Scramble({ words, slow = false, wide = false, onPenalty,
   useEffect(() => { onProgress(t("games.question", { n: index + 1, total: words.length })); }, [index, words.length, onProgress]);
   useEffect(() => { onPenalty(hints * SCRAMBLE_HINT_MS); }, [hints, onPenalty]);
   useEffect(() => () => { clearTimeout(timer.current); stopSpeaking(); }, []);
+
+  // The latest props, read by the timer. The solved effect below depends only on [solved, index]:
+  // GameScreen re-renders every 100 ms (the clock), and a dependency that changes then would
+  // clear the timeout before it fires (the game never moved on).
+  const latest = useRef({ words, slow, onDone });
+  useEffect(() => { latest.current = { words, slow, onDone }; });
+
+  // Next word (or the result after the last). Shared by the timeout and 次へ; runs once per word.
+  const advanced = useRef(-1);
+  const goNext = useCallback(() => {
+    clearTimeout(timer.current);
+    if (advanced.current === index) return;
+    advanced.current = index;
+    const { words: list, onDone: done } = latest.current;
+    const n = index + 1;
+    if (n >= list.length) { done({ score: 0 }); return; }
+    setIndex(n);
+    setState(scrambleStart(list[n].en));
+  }, [index]);
+
   useEffect(() => {
     if (!solved) return undefined;
-    speakWord(word.en, { slow, audioPath: word.audioPath });
-    timer.current = setTimeout(() => {
-      const n = index + 1;
-      if (n >= words.length) { onDone({ score: 0 }); return; }
-      setIndex(n);
-      setState(scrambleStart(words[n].en));
-    }, NEXT_AFTER_MS);
+    const { words: list, slow: slowNow } = latest.current;
+    speakWord(list[index].en, { slow: slowNow, audioPath: list[index].audioPath });
+    timer.current = setTimeout(goNext, NEXT_AFTER_MS);
     return () => clearTimeout(timer.current);
-  }, [solved, index, words, word, slow, onDone]);
+  }, [solved, index, goNext]);
 
   function giveHint() {
     if (solved) return;
@@ -101,10 +117,16 @@ export default function Scramble({ words, slow = false, wide = false, onPenalty,
             ? <span key={tile.id} aria-hidden="true" style={{ width: size, height: size + 6, flex: "none" }} />
             : <LetterTile key={tile.id} ch={tile.ch} size={size} label={tile.ch} onTap={() => setState((s) => placeTile(s, tile.id))} />)}
         </div>
-        <button type="button" onClick={giveHint} disabled={solved}
-          style={{ ...btnGhost, minHeight: 48, padding: "6px 22px", fontWeight: 700, color: colors.gold, borderColor: colors.gold, opacity: solved ? 0.5 : 1 }}>
-          {t("games.hint")} <span style={{ fontSize: 13 }}>{t("games.penalty", { n: SCRAMBLE_HINT_MS / 1000 })}</span>
-        </button>
+        {solved ? (
+          <button type="button" onClick={goNext} style={{ ...btnPrimary, minHeight: 52, minWidth: 200 }}>
+            {t("games.next")}
+          </button>
+        ) : (
+          <button type="button" onClick={giveHint}
+            style={{ ...btnGhost, minHeight: 48, padding: "6px 22px", fontWeight: 700, color: colors.gold, borderColor: colors.gold }}>
+            {t("games.hint")} <span style={{ fontSize: 13 }}>{t("games.penalty", { n: SCRAMBLE_HINT_MS / 1000 })}</span>
+          </button>
+        )}
       </div>
     </div>
   );

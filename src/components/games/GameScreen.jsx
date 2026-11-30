@@ -90,8 +90,11 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
   }
 
   const onPenalty = useCallback((ms) => { penaltyRef.current = ms; setPenalty(ms); }, []);
+  // stopClock is stable (the clock object itself is new on every tick), so onDone stays the same
+  // function for the whole game and never restarts a child's timers.
+  const stopClock = clock.stop;
   const onDone = useCallback(({ score }) => {
-    const ms = clock.stop() + penaltyRef.current;
+    const ms = stopClock() + penaltyRef.current;
     const res = { score, ms };
     setResult(res);
     setPhase("result");
@@ -102,7 +105,7 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
         onSaved({ deck_id: deckId, game, best_ms: row.best_ms, best_score: row.best_score, plays: row.plays });
       });
     }
-  }, [clock, singlePack, deckId, game, onSaved]);
+  }, [stopClock, singlePack, deckId, game, onSaved]);
 
   const time = clock.elapsed + penalty;
   return (
