@@ -1444,4 +1444,6 @@ export default {
   "live.backToMyDeck": "Go to My Deck", // DRAFT
   "live.podiumLabel": "Podium", // DRAFT
   "live.raceLabel": "Race standings", // DRAFT
+  "live.correctLabel": "Correct", // DRAFT: end screen
+  "live.bestCombo": "Best combo", // DRAFT: end screen
 };

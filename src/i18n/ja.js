@@ -1439,4 +1439,6 @@ export default {
   "live.backToMyDeck": "マイデッキへ", // DRAFT
   "live.podiumLabel": "表彰台", // DRAFT
   "live.raceLabel": "レースの順位", // DRAFT
+  "live.correctLabel": "正解", // DRAFT: end screen
+  "live.bestCombo": "ベストコンボ", // DRAFT: end screen
 };

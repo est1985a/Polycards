@@ -16,6 +16,8 @@ const { default: LiveQr } = await import('./LiveQr');
 const { LiveJoinSteps } = await import('./LiveJoinSheet');
 const { LobbyWait, QuestionView, ScoreBar } = await import('./LivePlay');
 const { default: RaceTrack } = await import('./RaceTrack');
+const { default: Podium } = await import('./Podium');
+const { default: LiveResult } = await import('./LiveResult');
 
 const board = (status, players, extra = {}) => ({
   quiz: { id: 'q1', code: 'ABC234', class_id: 'c1', class_name: '1年A組', status, goal_mode: 'points', goal_points: 10, total: 10 },
@@ -147,5 +149,38 @@ describe('the race on the projector', () => {
     expect(html).not.toContain('N10');
     expect(html).toContain('13 / 10');
     expect(html).toContain('ほか3人');
+  });
+});
+
+describe('the end', () => {
+  it('projector: the winner, the podium with shared steps, and the ticket button', () => {
+    const players = [p('a', 'Kenta', 10), p('b', 'Yui', 7), p('c', 'Sora', 7), p('d', 'Rin', 2), p('e', 'Mio', 0)];
+    const html = renderToStaticMarkup(<Podium board={board('finished', players, { winners: [players[0]] })} wide onGiveTicket={() => {}} onNewQuiz={() => {}} />);
+    expect(html).toContain('優勝！ Kenta');
+    expect(html).toContain('Yui');
+    expect(html).toContain('Sora');
+    expect(html).not.toContain('Rin');
+    expect(html).not.toContain('Mio');
+    expect(html).toContain('優勝者にチケットを贈る');
+    expect(html).toContain('新しいライブクイズ');
+  });
+  it('projector: tied winners share the title; no ticket button without a winner', () => {
+    const players = [p('a', 'Kenta', 4), p('b', 'Yui', 4)];
+    expect(renderToStaticMarkup(<Podium board={board('finished', players, { winners: players })} onGiveTicket={() => {}} />)).toContain('優勝！ Kenta、Yui');
+    const none = renderToStaticMarkup(<Podium board={board('finished', [p('a', 'Kenta', 0)], { quiz: { ...board('finished', []).quiz, end_reason: 'timeout' } })} onGiveTicket={() => {}} />);
+    expect(none).toContain('優勝者はいません');
+    expect(none).toContain('時間切れ');
+    expect(none).not.toContain('優勝者にチケットを贈る');
+  });
+  it('student: 優勝！ for the winner, the place for the others, never a place with 0 points', () => {
+    const base = { status: 'finished', total: 10, end_reason: 'goal' };
+    expect(renderToStaticMarkup(<LiveResult state={{ ...base, me: { winner: true, place: 1, score: 10, progress: 10, correct: 10, best_combo: 6 } }} onLeave={() => {}} />)).toContain('優勝！');
+    const second = renderToStaticMarkup(<LiveResult state={{ ...base, me: { winner: false, place: 2, score: 7, progress: 7, correct: 7, best_combo: 3 } }} onLeave={() => {}} />);
+    expect(second).toContain('あなたは');
+    expect(second).toContain('7 / 10');
+    expect(second).not.toContain('優勝！');
+    const zero = renderToStaticMarkup(<LiveResult state={{ ...base, end_reason: 'teacher', me: { winner: false, place: 3, score: 0, progress: 0, correct: 0, best_combo: 0 } }} onLeave={() => {}} />);
+    expect(zero).not.toContain('あなたは');
+    expect(zero).toContain('先生が終了しました');
   });
 });
