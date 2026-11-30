@@ -504,6 +504,12 @@ p {
   .deck-due { white-space: normal !important; flex-shrink: 1 !important; text-align: center; padding-left: 8px !important; padding-right: 8px !important; }
 }
 
+/* Review launch with reduce motion (StudySession, src/lib/reviewLaunch.js): instead of the deal-in,
+   the review fades in over 150 ms. Only ever applied when motion is reduced, so it needs no
+   reduce-motion copy. The deal-in itself is Web Animations in ReviewLaunch.jsx. */
+@keyframes polycards-review-launch-fade { from { opacity: 0; } to { opacity: 1; } }
+.review-launch-fade { animation: polycards-review-launch-fade 150ms ease-out both; }
+
 /* ---- Screen transitions (src/lib/transitions.js) --------------------------------------------
    navigate() sets <html data-nav="…"> while a View Transition runs (Safari / iPadOS 18+, Chrome).
    The whole screen moves (the root picture is always one viewport tall, so a long list costs the

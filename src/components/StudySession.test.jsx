@@ -404,3 +404,59 @@ describe('keyboard shortcuts on the buttons (src/lib/reviewKeys.js)', () => {
     expect(hintCount(typing({ phase: 'typing', hints: true }))).toBe(0);
   });
 });
+
+// The card / input wrappers while the deal plays (not backface-visibility).
+const HIDDEN = /[";]visibility:hidden/;
+
+describe('review launch (deal-in)', () => {
+  const cards = [
+    { id: 'w1-jp2en', wordId: 'w1', direction: 'jp2en', front: '犬', back: 'dog', en: 'dog', level: 1, altAnswers: [] },
+    { id: 'w2-en2jp', wordId: 'w2', direction: 'en2jp', front: 'cat', back: '猫', en: 'cat', level: 4, altAnswers: [] },
+  ];
+  const srs = (props) => renderToStaticMarkup(
+    <StudySession activeSet={{ id: 'review', name: '復習', cards, mode: 'srs' }} onBack={() => {}} {...props} />
+  );
+
+  it('full: the card and input wait hidden, the count is read out', () => {
+    const html = srs({ launch: 'full' });
+    expect(html).toMatch(HIDDEN);
+    expect(html).toContain('role="status"');
+    expect(html).toContain('2枚');
+  });
+
+  it('short (続けて復習する): hidden too, but no count', () => {
+    const html = srs({ launch: 'short' });
+    expect(html).toMatch(HIDDEN);
+    expect(html).not.toContain('2枚');
+  });
+
+  it('no launch: the drill and a review App did not ask for', () => {
+    expect(srs()).not.toMatch(HIDDEN);
+    const drill = renderToStaticMarkup(
+      <StudySession activeSet={{ id: 'd1', name: 'Unit 1', cards, ownedWordIds: null }} onBack={() => {}} launch="full" />
+    );
+    expect(drill).not.toMatch(HIDDEN);
+    expect(drill).not.toContain('review-launch-fade');
+  });
+
+  it('auto-play waits for the deal: no speaker on the hidden English front', () => {
+    const speech = { autoPlay: true, slow: false };
+    const withLaunch = renderToStaticMarkup(
+      <StudySession activeSet={{ id: 'review', name: '復習', cards: [cards[1]], mode: 'srs' }} onBack={() => {}} speech={speech} launch="full" />
+    );
+    expect(withLaunch).not.toContain('data-front-speaker');
+    const without = renderToStaticMarkup(
+      <StudySession activeSet={{ id: 'review', name: '復習', cards: [cards[1]], mode: 'srs' }} onBack={() => {}} speech={speech} />
+    );
+    expect(without).toContain('data-front-speaker');
+  });
+
+  it('English: the count uses a plural', () => {
+    setLang('en');
+    try {
+      expect(srs({ launch: 'full' })).toContain('2 cards');
+    } finally {
+      setLang('ja');
+    }
+  });
+});

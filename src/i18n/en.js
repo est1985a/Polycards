@@ -131,6 +131,8 @@ export default {
   "review.questionJp2en": "What is this word in English?",
   "review.progress": "Learned: {cleared} · Left: {left}",
   "review.defaultName": "Review",
+  "review.launchCount": plural("{n} card", "{n} cards"),
+  "review.launchCheer": "Let's go!",
   "review.tapToFlip": "Tap to flip",
   "speech.listen": "Listen",
   "review.answerPill": "Answer",

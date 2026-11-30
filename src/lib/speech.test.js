@@ -1,6 +1,6 @@
 // Tests for pronunciation (speech.js). Run with: npm test
 import { describe, it, expect, vi } from 'vitest';
-import { speechText, speechAvailable, speakWord, stopSpeaking, wordAudioUrl, SLOW_RATE } from './speech';
+import { speechText, speechAvailable, speakWord, stopSpeaking, wordAudioUrl, SLOW_RATE, unlockAudio, silentWavUrl } from './speech';
 
 // A fake browser: records what was cancelled and spoken.
 function fakeWindow(voices = []) {
@@ -206,3 +206,25 @@ describe('recorded audio', () => {
   });
 });
 
+
+describe('unlockAudio (during the start tap)', () => {
+  it('plays silence on the shared element and speaks a silent empty utterance', async () => {
+    const { win, calls, audios } = audioWindow();
+    unlockAudio(win);
+    await Promise.resolve();
+    expect(audios).toHaveLength(1);
+    expect(calls).toContain(`play ${silentWavUrl()}`);
+    const utterance = calls.find((c) => typeof c === 'object');
+    expect(utterance.text).toBe('');
+    expect(utterance.volume).toBe(0);
+    // the same element then plays the word
+    speakWord('already', { audioPath: 'a.mp3' }, win);
+    expect(audios).toHaveLength(1);
+  });
+
+  it('is a real WAV and never throws', () => {
+    expect(atob(silentWavUrl().split(',')[1]).slice(0, 4)).toBe('RIFF');
+    expect(() => unlockAudio({})).not.toThrow();
+    expect(() => unlockAudio(undefined)).not.toThrow();
+  });
+});

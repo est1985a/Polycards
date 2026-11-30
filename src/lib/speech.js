@@ -136,6 +136,54 @@ export function speakWord(text, { slow = false, audioPath = null } = {}, win = t
   }
 }
 
+// A tiny silent WAV (8 kHz, 8-bit mono, 80 samples = 10 ms), built once.
+let silentWav = null;
+export function silentWavUrl() {
+  if (silentWav) return silentWav;
+  const samples = 80;
+  const bytes = new Uint8Array(44 + samples);
+  const view = new DataView(bytes.buffer);
+  const text = (at, s) => { for (let i = 0; i < s.length; i++) bytes[at + i] = s.charCodeAt(i); };
+  text(0, "RIFF"); view.setUint32(4, 36 + samples, true); text(8, "WAVE");
+  text(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+  text(36, "data"); view.setUint32(40, samples, true);
+  bytes.fill(128, 44); // 8-bit silence
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  silentWav = `data:audio/wav;base64,${btoa(binary)}`;
+  return silentWav;
+}
+
+// Call during a tap (e.g. 復習を始める) when a word will be auto-played a little later, outside the
+// tap (after loading, or after the review's deal-in animation). iOS lets an audio element / the
+// built-in voice play later without a tap once it has played from one, so this plays a moment of
+// silence on the shared element and speaks an empty, silent utterance. Never throws.
+export function unlockAudio(win = typeof window !== "undefined" ? window : undefined) {
+  playToken++; // a late error from an earlier word is ignored
+  const audio = player(win);
+  if (audio) {
+    try {
+      audio.onerror = null;
+      audio.src = silentWavUrl();
+      const playing = audio.play();
+      playing?.catch?.(() => {});
+    } catch {
+      // ignore
+    }
+  }
+  const speech = synth(win);
+  if (speech && win?.SpeechSynthesisUtterance) {
+    try {
+      const utterance = new win.SpeechSynthesisUtterance("");
+      utterance.volume = 0;
+      speech.speak(utterance);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 // Stops playing (a card left the screen).
 export function stopSpeaking(win = typeof window !== "undefined" ? window : undefined) {
   playToken++;
