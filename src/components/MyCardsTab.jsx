@@ -3,6 +3,7 @@ import { DEFAULT_SESSION_SIZE, MASTERED, SINGLE_WORDS_DECK, extraDueTotal, dueBy
 import PlayerStats from './PlayerStats';
 import LevelChart from './LevelChart';
 import StarIcon from './StarIcon';
+import { ControllerIcon } from './games/GameTiles';
 import { t, tx } from '../i18n';
 
 // Big "start review" button. The pill shows how many cards the session will have
@@ -151,10 +152,26 @@ function MasteredButton({ count, loading, onOpen }) {
 }
 
 // One deck in マイデッキ. Tapping the row reviews this deck's due cards; × removes it.
-function DeckRow({ deck, due, loading, removing, onReview, onRemove }) {
+// onGames: the game-controller button (the game picker for this pack). It sits at the LEFT of the
+// row, far from ×, so it can't be mis-tapped as remove. null = no button (追加した単語).
+function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = null }) {
   const source = deck.source ?? [deck.units?.textbooks?.name, deck.units?.name].filter(Boolean).join(" · ");
   return (
     <div style={{ display: "flex", alignItems: "stretch", minHeight: 44, background: colors.surface, border: `2px solid ${colors.line}`, borderRadius: 16 }}>
+      {onGames && (
+        <button
+          type="button"
+          onClick={() => onGames(deck)}
+          aria-label={t("games.openFor", { name: deck.name })}
+          title={t("games.button")}
+          style={{
+            width: 48, flexShrink: 0, marginLeft: 4, display: "grid", placeItems: "center", background: "transparent",
+            border: "none", borderRight: `2px solid ${colors.line}`, borderRadius: 0, color: colors.gold, cursor: "pointer",
+          }}
+        >
+          <ControllerIcon size={24} />
+        </button>
+      )}
       <button
         onClick={() => onReview(deck)}
         disabled={loading || due === 0}
@@ -193,7 +210,7 @@ function DeckRow({ deck, due, loading, removing, onReview, onRemove }) {
 }
 
 // wide: two columns (player card, review button, chart, Mastered | マイデッキ in a 2-column grid).
-export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0 }) {
+export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0, onGames = null }) {
   // A word can be in several decks, so a due card counts toward each of them.
   const dueByDeck = countDueByDeck(dueRows);
   // Words added on their own from the dictionary: one more row after the packs, reviewed like a pack.
@@ -232,6 +249,7 @@ export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar =
             removing={removingDeckId === deck.id}
             onReview={onReview}
             onRemove={onRemove}
+            onGames={onGames && deck.id !== SINGLE_WORDS_DECK ? onGames : null}
           />
         ))
       )}

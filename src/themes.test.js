@@ -125,6 +125,8 @@ describe('screens', () => {
   const files = [
     ['App.jsx', new URL('./App.jsx', import.meta.url)],
     ...readdirSync(dir).filter((f) => f.endsWith('.jsx') && !f.includes('.test.')).map((f) => [f, new URL(f, dir)]),
+    // sub-folders of components (the practice games)
+    ...['games/'].flatMap((sub) => readdirSync(new URL(sub, dir)).filter((f) => f.endsWith('.jsx') && !f.includes('.test.')).map((f) => [sub + f, new URL(sub + f, dir)])),
   ];
   const hardCoded = [
     /#[0-9a-f]{3,8}\b/i,

@@ -32,7 +32,7 @@ export default {
   // Bottom tab bar
   "tabs.myCards": "マイデッキ",
   "tabs.cardSets": "単語パック",
-  "tabs.training": "トレーニング",
+  "tabs.training": "練習＆ゲーム",
   "tabs.class": "クラス",
   "tabs.teacher": "先生", // only for teacher accounts
 
@@ -191,6 +191,56 @@ export default {
   "training.abc.doneAria": "{letter}（できた）", // read aloud for a completed letter
   "training.prev": "前の文字",
   "training.next": "次の文字",
+
+  // 練習＆ゲーム: the practice games (Andre's wording; lines marked DRAFT are Claude's)
+  "games.title": "ゲーム",
+  "games.subtitle": "ゲームで練習",
+  "games.button": "ゲーム", // small button on a pack's word list, next to おためしドリル
+  "games.match.name": "マッチラッシュ",
+  "games.match.description": "英語と日本語のペアをできるだけ速くタップしよう！",
+  "games.listening.name": "リスニング",
+  "games.listening.description": "音声を聞いて、正しい意味を選ぼう！",
+  "games.scramble.name": "並べかえ",
+  "games.scramble.description": "文字を並べかえて英単語をつくろう！",
+  "games.choose.title": "単語をえらぶ",
+  "games.choose.limit": "パックは5つまで",
+  "games.choose.count": "{n}/5",
+  "games.choose.myPacks": "追加したパック",
+  "games.choose.other": "他のパックから選ぶ",
+  "games.choose.random": "マイデッキからランダム",
+  "games.choose.otherTicked": "他のパック", // DRAFT: heading of packs ticked while browsing
+  "games.choose.selected": "選択中", // DRAFT: badge on a ticked pack while browsing
+  "games.choose.done": "えらびおわる", // DRAFT: leave the library and go back to the list
+  "games.choose.noPacks": "まだパックを追加していません", // DRAFT
+  "games.choose.tickAria": "{name}をえらぶ", // DRAFT: checkbox label
+  "games.start": "スタート",
+  "games.notEnough": "単語が足りません",
+  "games.bestNote": "ベストは1つのパックで遊んだときだけ記録されます",
+  "games.noLevels": "ゲームの結果はマイデッキのレベルに影響しません",
+  "games.time": "タイム",
+  "games.correct": "正解",
+  "games.hint": "ヒント",
+  "games.best": "ベスト",
+  "games.newBest": "ベスト更新！",
+  "games.again": "もう一度",
+  "games.back": "もどる",
+  "games.seconds": "{n}秒", // DRAFT: a time, e.g. 42.3秒
+  "games.penalty": "+{n}秒", // DRAFT: Match Rush wrong pair / Scramble hint
+  "games.score": "{n} / {total}", // correct answers out of the questions
+  "games.wordCount": "{n}語", // DRAFT: how many words the game uses
+  "games.board": "ボード {n} / {total}", // DRAFT: Match Rush board number
+  "games.question": "{n} / {total}", // question number
+  "games.replay": "もう一度聞く", // DRAFT: Listening Pick replay button
+  "games.right": "正解！", // DRAFT
+  "games.wrong": "ざんねん…", // DRAFT
+  "games.next": "次へ", // DRAFT
+  "games.scrambleWrong": "ちがうみたい。タイルをタップしてもどそう", // DRAFT
+  "games.loadFailed": "単語を読み込めませんでした。もう一度おしてね", // DRAFT
+  "games.openFor": "{name}でゲーム", // DRAFT: aria-label of the game button on a My Deck pack row
+  "games.pickerTitle": "ゲームで練習",
+  "games.quit": "やめる", // DRAFT: leave a game before it ends
+  "games.source.random": "マイデッキからランダム",
+  "games.source.mix": "{n}つのパック", // DRAFT: a mix of packs
   // ABC ticket rewards (supabase/polycards-training-rewards.sql): one for A–Z, one for a–z
   "training.reward.locked": "26文字ぜんぶできたら ガチャ券1枚！",
   "training.reward.ready": "26文字ぜんぶできた！",

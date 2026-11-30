@@ -1393,3 +1393,62 @@ function chunks(list, size) {
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Practice games (練習＆ゲーム). Games are practice only: these are the ONLY api functions the game
+// screens may use (src/lib/games/gamesGuard.test.js checks it). They never write user_cards,
+// answer_log or anything that counts for tickets, EXP or the weekly ranking.
+const GAME_WORD_FIELDS = 'id, english, japanese, alt_answers, audio_path, pos';
+
+// Random from My Deck: every card the student has with its word ({ word_id, level, words }).
+// Read in pages (two cards per word).
+export async function fetchGameWordsMyDeck() {
+  return fetchAllPages(
+    (withCount) => supabase
+      .from('user_cards')
+      .select(`word_id, level, words ( ${GAME_WORD_FIELDS} )`, withCount ? { count: 'exact' } : undefined)
+      .order('word_id', { ascending: true })
+      .order('direction', { ascending: true }),
+    "Could not load your words: ",
+  );
+}
+
+// The words the student added on their own from the dictionary (追加した単語), as word rows.
+export async function fetchGameWordsSingle() {
+  const rows = await fetchAllPages(
+    (withCount) => supabase
+      .from('user_words')
+      .select(`word_id, words ( ${GAME_WORD_FIELDS} )`, withCount ? { count: 'exact' } : undefined)
+      .order('word_id', { ascending: true }),
+    "Could not load your added words: ",
+  );
+  return rows.map((r) => r.words).filter(Boolean);
+}
+
+// The student's saved bests (user_game_bests, supabase/polyvo-game-bests.sql): rows
+// { deck_id, game, best_ms, best_score, plays }. Never throws: [] when they can't be read
+// (e.g. before the SQL is run).
+export async function fetchGameBests() {
+  const { data, error } = await supabase.from('user_game_bests').select('deck_id, game, best_ms, best_score, plays');
+  if (error) {
+    console.warn("Could not load game bests: " + error.message);
+    return [];
+  }
+  return data || [];
+}
+
+// Save a finished game on a single pack: { best_ms, best_score, plays, is_new_best }.
+// Never throws: null when it couldn't be saved (offline, before the SQL is run, ...), so the game
+// just finishes without a New best.
+export async function saveGameResult(deckId, game, score, ms) {
+  try {
+    const { data, error } = await supabase.rpc('save_game_result', {
+      p_deck_id: deckId, p_game: game, p_score: Math.round(score), p_ms: Math.round(ms),
+    });
+    if (error) throw error;
+    return data ?? null;
+  } catch (e) {
+    console.warn("Could not save the game result: " + (e?.message ?? e));
+    return null;
+  }
+}

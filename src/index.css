@@ -426,3 +426,46 @@ p {
 }
 :root[data-reduce-motion="true"] :is(.pack-shake, .pack-shine, .pack-strip-off, .pack-fade-out, .pack-deck-bump, .pack-plus-float) { animation: none; }
 :root[data-reduce-motion="true"] .pack-card { transition: none; }
+
+/* Practice games (src/components/games/): a matched pair pops away, a wrong pair shakes, "+2秒"
+   floats up, ベスト更新！ pops in. With reduce motion: fades only, no shake. */
+@keyframes polycards-game-pop {
+  0% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(0.6); opacity: 0; }
+}
+@keyframes polycards-game-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes polycards-game-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes polycards-game-float {
+  0% { transform: translateY(6px); opacity: 0; }
+  20% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
+@keyframes polycards-game-float-fade {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.game-pop { animation: polycards-game-pop 0.35s ease-out forwards; pointer-events: none; }
+.game-shake { animation: polycards-game-shake 0.4s ease-in-out; }
+.game-float { animation: polycards-game-float 1s ease-out forwards; pointer-events: none; }
+.game-best { animation: polycards-practice-pop 0.5s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .game-pop { animation-name: polycards-game-fade-out; }
+  .game-shake { animation: none; }
+  .game-float { animation-name: polycards-game-float-fade; }
+  .game-best { animation-name: polycards-practice-fade; }
+}
+:root[data-reduce-motion="true"] .game-pop { animation-name: polycards-game-fade-out; }
+:root[data-reduce-motion="true"] .game-shake { animation: none; }
+:root[data-reduce-motion="true"] .game-float { animation-name: polycards-game-float-fade; }
+:root[data-reduce-motion="true"] .game-best { animation-name: polycards-practice-fade; }

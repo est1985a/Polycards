@@ -15,12 +15,12 @@ const abc = (path, done = new Set(), rewards = null) => renderToStaticMarkup(
 );
 
 describe('Tabs', () => {
-  it('shows トレーニング as a tab', () => {
+  it('shows 練習＆ゲーム as a tab (was トレーニング)', () => {
     const h = renderToStaticMarkup(
       <Tabs tabs={[{ id: 'myCards', label: 'tabs.myCards' }, { id: 'cardSets', label: 'tabs.cardSets' }, { id: 'training', label: 'tabs.training' }]} active="training" onChange={() => {}} />,
     );
-    expect(h).toContain('トレーニング');
-    expect(h).toMatch(/aria-current="page"[^]*トレーニング/);
+    expect(h).toContain('練習＆ゲーム');
+    expect(h).toMatch(/aria-current="page"[^]*練習＆ゲーム/);
   });
 });
 
@@ -34,6 +34,22 @@ describe('TrainingTab', () => {
   it('shows no cards when no activity is available', () => {
     const h = renderToStaticMarkup(<TrainingTab onOpen={() => {}} activities={[]} />);
     expect(h).not.toContain('ABCを書こう');
+    // …and then no トレーニング heading either, only the games
+    expect(h).not.toContain('>トレーニング</h2>');
+    expect(h).toContain('>ゲーム</h2>');
+  });
+
+  it('has a ゲーム section with the three games (name and one-line description)', () => {
+    const h = renderToStaticMarkup(<TrainingTab onOpen={() => {}} />);
+    expect(h).toContain('ゲームで練習');
+    for (const text of ['マッチラッシュ', 'リスニング', '並べかえ', '英語と日本語のペアをできるだけ速くタップしよう！', '音声を聞いて、正しい意味を選ぼう！', '文字を並べかえて英単語をつくろう！']) {
+      expect(h).toContain(text);
+    }
+    expect(h.indexOf('ABCを書こう')).toBeLessThan(h.indexOf('マッチラッシュ'));
+  });
+
+  it('the games can be switched off', () => {
+    expect(renderToStaticMarkup(<TrainingTab onOpen={() => {}} games={false} />)).not.toContain('マッチラッシュ');
   });
 });
 

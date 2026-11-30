@@ -186,6 +186,15 @@ describe('品詞 chip in the word list', () => {
 });
 
 describe('word list opened from a 課題 (単語を見る)', () => {
+  it('ゲーム sits next to おためしドリル in the same small style, and hides with it', () => {
+    const props = { activeSet: SET, isAdded: false, saving: false, onAddDeck: () => {}, onStart: () => {}, onGames: () => {} };
+    const h = renderToStaticMarkup(<WordList {...props} />);
+    expect(h).toContain('>ゲーム</button>');
+    expect(h.indexOf('>ゲーム</button>')).toBeLessThan(h.indexOf('おためしドリル'));
+    expect(renderToStaticMarkup(<WordList {...props} showDrill={false} />)).not.toContain('>ゲーム</button>');
+    expect(renderToStaticMarkup(<WordList {...props} onGames={null} />)).not.toContain('>ゲーム</button>');
+  });
+
   it('showDrill={false} hides おためしドリル but keeps ＋ マイデッキに追加; the default still has the drill', () => {
     const fromClass = renderToStaticMarkup(
       <WordList activeSet={SET} isAdded={false} saving={false} onAddDeck={() => {}} onStart={() => {}} showDrill={false} />,

@@ -1,0 +1,134 @@
+import { useCallback, useRef, useState } from 'react';
+import { colors, fontDisplay, panel, btnPrimary, btnGhost } from '../../styles/theme';
+import { gameWords } from '../../lib/games/words';
+import { setupGame, playRound, bestText } from '../../lib/games/play';
+import { seconds } from '../../lib/games/scoring';
+import { useGameClock } from '../../lib/games/useGameClock';
+import { saveGameResult } from '../../lib/api';
+import BackButton from '../BackButton';
+import { GameIcon } from './GameTiles';
+import MatchRush from './MatchRush';
+import ListeningPick from './ListeningPick';
+import Scramble from './Scramble';
+import { t } from '../../i18n';
+
+
+// The ready screen (every way into a game ends here): the game, the words, the best, スタート.
+export function ReadyPanel({ game, title, count, best, singlePack, onStart }) {
+  const line = singlePack ? bestText(game, best) : null;
+  return (
+    <div style={{ ...panel, display: "grid", gap: 14, justifyItems: "center", textAlign: "center", padding: 28, width: "100%", maxWidth: 560, margin: "auto", boxSizing: "border-box" }}>
+      <span style={{ color: colors.gold }}><GameIcon game={game} size={64} /></span>
+      <h2 style={{ margin: 0, fontFamily: fontDisplay, fontSize: 30, fontWeight: 700, color: colors.text }}>{t(`games.${game}.name`)}</h2>
+      <p style={{ margin: 0, fontSize: 16, color: colors.text }}>{t(`games.${game}.description`)}</p>
+      <p style={{ margin: 0, fontSize: 14, color: colors.muted }}>{title} · {t("games.wordCount", { n: count, count })}</p>
+      {line && <p style={{ margin: 0, fontWeight: 700, color: colors.gold }}>{line}</p>}
+      <button type="button" onClick={onStart} style={{ ...btnPrimary, minHeight: 64, minWidth: 240, fontSize: 24, fontFamily: fontDisplay }}>
+        {t("games.start")}
+      </button>
+      {!singlePack && <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.bestNote")}</p>}
+      <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.noLevels")}</p>
+    </div>
+  );
+}
+
+// The result: the time (or correct count), and for a single pack the best and ベスト更新！.
+// saved: what save_game_result answered (null = not saved / still saving / a mix).
+export function GameResult({ game, result, total, singlePack, best, saved, onAgain, onBack }) {
+  const isListening = game === "listening";
+  const newBest = !!saved?.is_new_best;
+  const shownBest = saved ? { score: saved.best_score, ms: saved.best_ms } : best;
+  return (
+    <div style={{ ...panel, display: "grid", gap: 14, justifyItems: "center", textAlign: "center", padding: 28, width: "100%", maxWidth: 560, margin: "auto", boxSizing: "border-box" }}>
+      <span style={{ color: colors.gold }}><GameIcon game={game} size={48} /></span>
+      <div style={{ fontSize: 15, color: colors.muted }}>{isListening ? t("games.correct") : t("games.time")}</div>
+      <div style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 56, lineHeight: 1, color: colors.gold }}>
+        {isListening ? t("games.score", { n: result.score, total }) : t("games.seconds", { n: seconds(result.ms) })}
+      </div>
+      {isListening && <div style={{ fontSize: 15, color: colors.muted }}>{t("games.time")} {t("games.seconds", { n: seconds(result.ms) })}</div>}
+      {newBest && <div className="game-best" role="status" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 28, color: colors.gold }}>{t("games.newBest")}</div>}
+      {singlePack && shownBest && !newBest && <div style={{ fontWeight: 700, color: colors.text }}>{bestText(game, shownBest)}</div>}
+      {!singlePack && <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.bestNote")}</p>}
+      <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.noLevels")}</p>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
+        <button type="button" onClick={onBack} style={{ ...btnGhost, minHeight: 52, minWidth: 140, fontWeight: 700 }}>{t("games.back")}</button>
+        <button type="button" onClick={onAgain} style={{ ...btnPrimary, minHeight: 52, minWidth: 160, fontWeight: 700 }}>{t("games.again")}</button>
+      </div>
+    </div>
+  );
+}
+
+// A whole game: ready (スタート) → play → result → もう一度 (ready again, new random words) / もどる.
+// baseWords: every word of the chosen source; deckId: the single pack (bests saved), else null.
+// best: the saved best for this pack ({ score, ms } or null). onSaved(row): a result was saved.
+export default function GameScreen({ game, title, baseWords, deckId = null, best = null, speech = null, wide = false, onBack, onSaved = () => {} }) {
+  const singlePack = deckId != null;
+  const [phase, setPhase] = useState("ready");
+  const [setup, setSetup] = useState(null);
+  const [round, setRound] = useState(0);
+  const [progress, setProgress] = useState("");
+  const [penalty, setPenalty] = useState(0);
+  const [result, setResult] = useState(null);
+  const [saved, setSaved] = useState(null);
+  const clock = useGameClock();
+  const penaltyRef = useRef(0);
+  const slow = !!speech?.slow;
+  const preview = gameWords(game, baseWords, { singlePack }).length;
+
+  function start() {
+    const s = setupGame(game, baseWords, singlePack);
+    // The first recording plays inside this tap, so iPad Safari allows it (and the ones after).
+    if (game === "listening") playRound(s.rounds[0], slow);
+    penaltyRef.current = 0;
+    setPenalty(0);
+    setSetup(s);
+    setResult(null);
+    setSaved(null);
+    setRound((r) => r + 1);
+    setPhase("play");
+    clock.start();
+  }
+
+  const onPenalty = useCallback((ms) => { penaltyRef.current = ms; setPenalty(ms); }, []);
+  const onDone = useCallback(({ score }) => {
+    const ms = clock.stop() + penaltyRef.current;
+    const res = { score, ms };
+    setResult(res);
+    setPhase("result");
+    if (singlePack) {
+      saveGameResult(deckId, game, score, ms).then((row) => {
+        if (!row) return;
+        setSaved(row);
+        onSaved({ deck_id: deckId, game, best_ms: row.best_ms, best_score: row.best_score, plays: row.plays });
+      });
+    }
+  }, [clock, singlePack, deckId, game, onSaved]);
+
+  const time = clock.elapsed + penalty;
+  return (
+    <div style={{ flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <BackButton label={phase === "play" ? t("games.quit") : t("games.back")} onClick={onBack} />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 18, color: colors.text }}>{t(`games.${game}.name`)}</div>
+          <div style={{ fontSize: 13, color: colors.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {title}{phase === "play" && progress ? ` · ${progress}` : ""}
+          </div>
+        </div>
+        {phase === "play" && (
+          <div aria-label={t("games.time")} style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 28, color: colors.gold, fontVariantNumeric: "tabular-nums" }}>
+            {t("games.seconds", { n: seconds(time) })}
+          </div>
+        )}
+      </div>
+      {phase === "ready" && <ReadyPanel game={game} title={title} count={preview} best={best} singlePack={singlePack} onStart={start} />}
+      {phase === "play" && setup?.game === "match" && <MatchRush key={round} start={setup.start} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
+      {phase === "play" && setup?.game === "listening" && <ListeningPick key={round} rounds={setup.rounds} slow={slow} wide={wide} onProgress={setProgress} onDone={onDone} />}
+      {phase === "play" && setup?.game === "scramble" && <Scramble key={round} words={setup.words} slow={slow} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
+      {phase === "result" && result && (
+        <GameResult game={game} result={result} total={setup?.count ?? 0} singlePack={singlePack} best={best} saved={saved}
+          onAgain={() => setPhase("ready")} onBack={onBack} />
+      )}
+    </div>
+  );
+}

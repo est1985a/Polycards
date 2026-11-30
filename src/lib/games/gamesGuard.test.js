@@ -1,0 +1,101 @@
+// The practice games are practice only: they must never save answers, card levels, the answer log,
+// tickets, EXP or weekly-ranking reviews. The only thing they may save is a personal best
+// (saveGameResult). This file checks the game code in two ways:
+//   1. by reading every game file: no forbidden names, no direct Supabase use, and api imports
+//      only from an allow-list;
+//   2. by playing every game with lib/api replaced by spies: the forbidden functions are never called.
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ALLOWED_API = ['fetchDeckWords', 'fetchGameWordsMyDeck', 'fetchGameWordsSingle', 'fetchGameBests', 'saveGameResult'];
+const FORBIDDEN_API = ['recordAnswer', 'holdAnswer', 'flushHeldAnswer', 'dropHeldAnswer', 'addDeckToMyCards', 'addWordToMyCards',
+  'restoreMasteredCard', 'claimTrainingReward', 'recordTrainingCompletion', 'pullGacha', 'awardTickets'];
+
+const root = new URL('../../', import.meta.url).pathname;
+const gameFiles = ['lib/games', 'components/games']
+  .flatMap((dir) => readdirSync(join(root, dir)).map((f) => join(dir, f)))
+  .filter((f) => /\.jsx?$/.test(f) && !f.includes('.test.'));
+
+// Code only: comments removed (they may say what the games never do).
+const code = (file) => readFileSync(join(root, file), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+
+describe('game code never reaches the SRS, the answer log or tickets', () => {
+  it('finds the game files', () => {
+    expect(gameFiles.length).toBeGreaterThan(10);
+  });
+
+  it.each(gameFiles)('%s uses no forbidden names', (file) => {
+    const src = code(file);
+    for (const name of [...FORBIDDEN_API, 'record_answer', 'answer_log', 'user_cards', 'user_gacha', 'ticket_gifts', 'supabaseClient', 'supabase.']) {
+      expect(src.includes(name), `${file} mentions ${name}`).toBe(false);
+    }
+  });
+
+  it.each(gameFiles)('%s imports only allowed api functions', (file) => {
+    const src = code(file);
+    const imports = [...src.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"][./]*\/?(?:lib\/)?api['"]/g)];
+    for (const m of imports) {
+      const names = m[1].split(',').map((n) => n.trim().split(/\s+as\s+/)[0]).filter(Boolean);
+      for (const n of names) expect(ALLOWED_API, `${file} imports ${n}`).toContain(n);
+    }
+    expect(/import\s+\*\s+as\s+\w+\s+from\s+['"][./]*\/?(?:lib\/)?api['"]/.test(src), `${file} imports all of api`).toBe(false);
+  });
+});
+
+// Every api function a game could reach, as a spy.
+const spies = Object.fromEntries([...ALLOWED_API, ...FORBIDDEN_API].map((n) => [n, vi.fn()]));
+vi.mock('../api', () => spies);
+vi.mock('../speech', () => ({ speakWord: vi.fn(), stopSpeaking: vi.fn() }));
+
+const word = (i, extra = {}) => ({ id: `w${i}`, english: `word${i}`, japanese: `ことば${i}`, alt_answers: [], audio_path: `w${i}.mp3`, pos: 'noun', ...extra });
+
+describe('playing every game calls nothing but the allowed api', () => {
+  beforeEach(() => {
+    for (const s of Object.values(spies)) s.mockReset();
+    spies.fetchDeckWords.mockResolvedValue(Array.from({ length: 12 }, (_, i) => word(i)));
+    spies.fetchGameWordsMyDeck.mockResolvedValue(Array.from({ length: 12 }, (_, i) => ({ word_id: `w${i}`, level: 1, words: word(i) })));
+    spies.fetchGameWordsSingle.mockResolvedValue([word(1), word(2)]);
+    spies.saveGameResult.mockResolvedValue({ best_ms: 1000, best_score: 0, plays: 1, is_new_best: true });
+  });
+
+  it('loads, sets up and plays Match Rush, Listening Pick and Scramble to the end', async () => {
+    const { wordCache } = await import('./load');
+    const { setupGame, playRound } = await import('./play');
+    const { matchTap } = await import('./match');
+    const { placeTile, isSolved, scrambleStart } = await import('./scramble');
+    const { myDeckWords } = await import('./words');
+    const cache = wordCache();
+    const words = await cache.pack('deck-1');
+    const random = myDeckWords('match', await cache.myDeck());
+    expect(random.length).toBe(12);
+
+    // Match Rush to the end, with a wrong pair
+    let m = setupGame('match', words, true).start;
+    const first = m.boards[0].words;
+    m = matchTap(matchTap(m, 'en', first[0].id), 'jp', first[1].id);
+    for (const b of m.boards) for (const w of b.words) m = matchTap(matchTap(m, 'en', w.id), 'jp', w.id);
+    expect(m.done).toBe(true);
+
+    // Listening Pick: every round played and answered
+    const l = setupGame('listening', words, true);
+    for (const r of l.rounds) playRound(r);
+    expect(l.rounds.length).toBe(10);
+
+    // Scramble: every word solved
+    const sc = setupGame('scramble', words, true);
+    for (const w of sc.words) {
+      let st = scrambleStart(w.en);
+      const used = new Set();
+      for (const ch of st.target) {
+        const tile = st.tiles.find((t) => t.ch === ch && !used.has(t.id));
+        used.add(tile.id);
+        st = placeTile(st, tile.id);
+      }
+      expect(isSolved(st)).toBe(true);
+    }
+
+    for (const name of FORBIDDEN_API) expect(spies[name], name).not.toHaveBeenCalled();
+    expect(spies.saveGameResult).not.toHaveBeenCalled(); // only GameScreen saves, at the end
+  });
+});

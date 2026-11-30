@@ -1216,3 +1216,44 @@ describe('training rewards', () => {
     err.mockRestore();
   });
 });
+
+describe('practice games', () => {
+  const writes = ['insert', 'upsert', 'update', 'delete'];
+
+  it('Random from My Deck reads user_cards with the word fields, never writes', async () => {
+    result = { data: [{ word_id: 'a', level: 1, words: { id: 'a' } }], error: null, count: 1 };
+    const rows = await api.fetchGameWordsMyDeck();
+    expect(rows).toHaveLength(1);
+    expect(calls[0]).toEqual(['from', 'user_cards']);
+    expect(calls.find((c) => c[0] === 'select')[1]).toContain('audio_path');
+    expect(calls.some((c) => writes.includes(c[0]))).toBe(false);
+  });
+
+  it('追加した単語 reads user_words and returns the words', async () => {
+    result = { data: [{ word_id: 'a', words: { id: 'a', english: 'dog' } }, { word_id: 'b', words: null }], error: null, count: 2 };
+    expect(await api.fetchGameWordsSingle()).toEqual([{ id: 'a', english: 'dog' }]);
+    expect(calls[0]).toEqual(['from', 'user_words']);
+  });
+
+  it('bests: own rows, [] on error', async () => {
+    result = { data: [{ deck_id: 'd', game: 'match', best_ms: 5000, best_score: 0, plays: 2 }], error: null };
+    expect(await api.fetchGameBests()).toHaveLength(1);
+    expect(calls[0]).toEqual(['from', 'user_game_bests']);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    result = { data: null, error: { message: 'relation "user_game_bests" does not exist' } };
+    expect(await api.fetchGameBests()).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it('saves only through save_game_result (rounded), null instead of throwing', async () => {
+    result = { data: { best_ms: 31500, best_score: 0, plays: 3, is_new_best: true }, error: null };
+    expect((await api.saveGameResult('d', 'match', 0, 31500.4)).is_new_best).toBe(true);
+    expect(calls).toEqual([['rpc', 'save_game_result', { p_deck_id: 'd', p_game: 'match', p_score: 0, p_ms: 31500 }]]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    result = { data: null, error: { message: 'network down' } };
+    expect(await api.saveGameResult('d', 'match', 0, 31500)).toBeNull();
+    rpcImpl = async () => { throw new Error('offline'); };
+    expect(await api.saveGameResult('d', 'match', 0, 31500)).toBeNull();
+    warn.mockRestore();
+  });
+});

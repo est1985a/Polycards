@@ -70,7 +70,7 @@ describe('tab bar icons', () => {
   it('uses the new names', () => {
     expect(html).toContain('マイデッキ');
     expect(html).toContain('単語パック');
-    expect(html).toContain('トレーニング');
+    expect(html).toContain('練習＆ゲーム');
   });
 
   it('draws a stack of cards, a pile of three packs, and keeps the pencil', () => {

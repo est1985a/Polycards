@@ -1,0 +1,27 @@
+// Starting a game and showing bests (shared by the game screens).
+import { gameWords, usableWords } from './words';
+import { buildBoards, matchStart } from './match';
+import { buildListening } from './listening';
+import { seconds } from './scoring';
+import { speakWord } from '../speech';
+import { t } from '../../i18n';
+
+// What one game will use, worked out at スタート (a new random pick each time).
+export function setupGame(game, baseWords, singlePack, rng = Math.random) {
+  const words = gameWords(game, baseWords, { singlePack }, rng);
+  if (game === "match") return { game, count: words.length, start: matchStart(buildBoards(words, rng)) };
+  if (game === "listening") return { game, count: words.length, rounds: buildListening(words, usableWords("listening", baseWords), rng) };
+  return { game, count: words.length, words };
+}
+
+// Plays a Listening round's word (its recording). Called from taps where possible, for iPad auto-play.
+export function playRound(round, slow = false) {
+  if (round) speakWord(round.word.en, { slow, audioPath: round.word.audioPath });
+}
+
+// A pack's best for this game, as a short line: "ベスト 42.3秒" or "ベスト 正解 8"; null = none.
+export function bestText(game, best) {
+  if (!best) return null;
+  const value = game === "listening" ? `${t("games.correct")} ${best.score}` : t("games.seconds", { n: seconds(best.ms) });
+  return `${t("games.best")} ${value}`;
+}

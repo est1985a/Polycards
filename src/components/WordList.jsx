@@ -98,8 +98,10 @@ export function WordRow({ word, hideJa, revealed, first, onToggle, speech = null
 // speech: { slow } for the speaker buttons, or null when the browser can't speak.
 // The bottom bar's main button is ＋ マイデッキに追加 (or ✓ added + マイデッキへ, onGoToMyDeck);
 // the drill (onStart) is the small おためしドリル button, because it saves nothing.
-// showDrill: false hides the drill (a pack opened with 単語を見る from the クラス tab's 課題).
-export default function WordList({ activeSet, isAdded, saving, onAddDeck, onStart, onGoToMyDeck = null, wide = false, speech = null, showDrill = true }) {
+// showDrill: false hides the drill (a pack opened with 単語を見る from the クラス tab's 課題), and the
+// ゲーム button with it. onGames: the small ゲーム button next to おためしドリル (the game picker for
+// this pack; null = no button).
+export default function WordList({ activeSet, isAdded, saving, onAddDeck, onStart, onGoToMyDeck = null, wide = false, speech = null, showDrill = true, onGames = null }) {
   const words = activeSet.cards.filter((c) => c.direction === "en2jp");
   // 所持済み tags only while the deck isn't added yet: once it is, every word is owned.
   const ownedIds = !isAdded && Array.isArray(activeSet.ownedWordIds) ? new Set(activeSet.ownedWordIds) : null;
@@ -180,12 +182,22 @@ export default function WordList({ activeSet, isAdded, saving, onAddDeck, onStar
             counts={ownedCounts(activeSet.cards, activeSet.ownedWordIds)}
           />
         </div>
-        {showDrill && <button
-          onClick={onStart}
-          style={{ ...btnGhost, flex: "0 0 auto", minHeight: wide ? 56 : 44, padding: "8px 18px", fontSize: 14, alignSelf: wide ? "auto" : "center" }}
-        >
-          {t("wordList.startDrill")}
-        </button>}
+        {showDrill && (
+          <div style={{ display: "flex", gap: 8, flex: "0 0 auto", justifyContent: "center", alignSelf: wide ? "auto" : "center" }}>
+            {onGames && <button
+              onClick={onGames}
+              style={{ ...btnGhost, flex: "0 0 auto", minHeight: wide ? 56 : 44, padding: "8px 18px", fontSize: 14 }}
+            >
+              {t("games.button")}
+            </button>}
+            <button
+              onClick={onStart}
+              style={{ ...btnGhost, flex: "0 0 auto", minHeight: wide ? 56 : 44, padding: "8px 18px", fontSize: 14 }}
+            >
+              {t("wordList.startDrill")}
+            </button>
+          </div>
+        )}
       </div>
       {reportUi}
     </div>

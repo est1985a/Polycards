@@ -1,0 +1,79 @@
+import { colors, fontDisplay, panel } from '../../styles/theme';
+import { GAME_IDS } from '../../lib/games/config';
+import { t } from '../../i18n';
+
+// Icons of the three games (current text color, decorative).
+export function GameIcon({ game, size = 40 }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true, style: { display: "block" } };
+  if (game === "match") {
+    return (
+      <svg {...common}>
+        <rect x="2.5" y="4" width="8" height="10" rx="2" fill="currentColor" opacity="0.9" />
+        <rect x="13.5" y="10" width="8" height="10" rx="2" fill="currentColor" opacity="0.55" />
+        <path d="M13 3.5l-2.2 5h3l-2 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (game === "listening") {
+    return (
+      <svg {...common}>
+        <path d="M5 13v-1a7 7 0 0 1 14 0v1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <rect x="3" y="13" width="5" height="7" rx="2" fill="currentColor" opacity="0.9" />
+        <rect x="16" y="13" width="5" height="7" rx="2" fill="currentColor" opacity="0.9" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <rect x="2" y="7" width="6" height="7" rx="1.5" fill="currentColor" opacity="0.9" transform="rotate(-8 5 10.5)" />
+      <rect x="9" y="6" width="6" height="7" rx="1.5" fill="currentColor" opacity="0.6" />
+      <rect x="16" y="7" width="6" height="7" rx="1.5" fill="currentColor" opacity="0.9" transform="rotate(8 19 10.5)" />
+      <path d="M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+    </svg>
+  );
+}
+
+// A small game-controller icon (My Deck pack rows).
+export function ControllerIcon({ size = 22 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: "block" }}>
+      <path d="M7 7h10a5 5 0 0 1 4.6 7l-1 2.3a2.5 2.5 0 0 1-4.2.6L14.6 15H9.4l-1.8 1.9a2.5 2.5 0 0 1-4.2-.6l-1-2.3A5 5 0 0 1 7 7z" fill="currentColor" opacity="0.9" />
+      <path d="M7.5 9.5v3M6 11h3" stroke={colors.surface} strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="16" cy="10" r="1.1" fill={colors.surface} />
+      <circle cx="17.6" cy="12.2" r="1.1" fill={colors.surface} />
+    </svg>
+  );
+}
+
+// One big tile per game: icon, name, one-line description. onPick(gameId).
+// compact: the smaller version used in the game picker pop-up.
+export function GameTile({ game, onPick, compact = false }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onPick(game)}
+      style={{
+        ...panel, display: "flex", alignItems: "center", gap: compact ? 12 : 16, minHeight: compact ? 76 : 96, width: "100%",
+        textAlign: "left", cursor: "pointer", color: colors.text, borderColor: colors.gold,
+      }}
+    >
+      <span style={{ flex: "none", width: compact ? 52 : 64, height: compact ? 52 : 64, borderRadius: 16, display: "grid", placeItems: "center", background: colors.surface2, color: colors.gold }}>
+        <GameIcon game={game} size={compact ? 32 : 40} />
+      </span>
+      <span style={{ display: "grid", gap: 4, minWidth: 0 }}>
+        <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: compact ? 18 : 20 }}>{t(`games.${game}.name`)}</span>
+        <span style={{ fontSize: 14, color: colors.muted }}>{t(`games.${game}.description`)}</span>
+      </span>
+      <span aria-hidden="true" style={{ marginLeft: "auto", fontSize: 24, color: colors.muted }}>›</span>
+    </button>
+  );
+}
+
+// The three tiles (1 column, or 3 / 2 columns when wide).
+export function GameTileList({ onPick, wide = false, compact = false }) {
+  return (
+    <div style={{ display: "grid", gap: 12, gridTemplateColumns: wide && !compact ? "repeat(3, minmax(0, 1fr))" : "1fr" }}>
+      {GAME_IDS.map((g) => <GameTile key={g} game={g} onPick={onPick} compact={compact} />)}
+    </div>
+  );
+}

@@ -37,7 +37,7 @@ export default {
   // Bottom tab bar
   "tabs.myCards": "My Deck",
   "tabs.cardSets": "Word Packs",
-  "tabs.training": "Training",
+  "tabs.training": "Train & Play",
   "tabs.class": "Class", // DRAFT
   "tabs.teacher": "Teacher",
 
@@ -197,6 +197,56 @@ export default {
   "training.abc.doneAria": "{letter} (done)",
   "training.prev": "Previous letter",
   "training.next": "Next letter",
+
+  // Practice games: Andre's wording; lines marked DRAFT are Claude's (Andre to check)
+  "games.title": "Games",
+  "games.subtitle": "Practice with Games",
+  "games.button": "Games",
+  "games.match.name": "Match Rush",
+  "games.match.description": "Tap the English–Japanese pairs as fast as you can!",
+  "games.listening.name": "Listening Pick",
+  "games.listening.description": "Listen and choose the right meaning!",
+  "games.scramble.name": "Scramble",
+  "games.scramble.description": "Put the letters in order to spell the word!",
+  "games.choose.title": "Choose your words",
+  "games.choose.limit": "Up to 5 packs",
+  "games.choose.count": "{n}/5",
+  "games.choose.myPacks": "My Packs",
+  "games.choose.other": "Other packs",
+  "games.choose.random": "Random from My Deck",
+  "games.choose.otherTicked": "Other packs", // DRAFT
+  "games.choose.selected": "Selected", // DRAFT
+  "games.choose.done": "Done", // DRAFT
+  "games.choose.noPacks": "You haven't added any packs yet.", // DRAFT
+  "games.choose.tickAria": "Choose {name}", // DRAFT
+  "games.start": "Start",
+  "games.notEnough": "Not enough words for this game",
+  "games.bestNote": "Bests are saved when you play a single pack.",
+  "games.noLevels": "Games don't change your My Deck levels.",
+  "games.time": "Time",
+  "games.correct": "Correct",
+  "games.hint": "Hint",
+  "games.best": "Best",
+  "games.newBest": "New best!",
+  "games.again": "Play again",
+  "games.back": "Back",
+  "games.seconds": "{n} sec", // DRAFT
+  "games.penalty": "+{n} sec", // DRAFT
+  "games.score": "{n} / {total}",
+  "games.wordCount": plural("{n} word", "{n} words"), // DRAFT
+  "games.board": "Board {n} / {total}", // DRAFT
+  "games.question": "{n} / {total}",
+  "games.replay": "Listen again", // DRAFT
+  "games.right": "Correct!", // DRAFT
+  "games.wrong": "Not quite…", // DRAFT
+  "games.next": "Next", // DRAFT
+  "games.scrambleWrong": "Not quite. Tap a tile to send it back.", // DRAFT
+  "games.loadFailed": "Couldn't load the words. Try again.", // DRAFT
+  "games.openFor": "Games with {name}", // DRAFT
+  "games.pickerTitle": "Practice with Games",
+  "games.quit": "Quit", // DRAFT
+  "games.source.random": "Random from My Deck",
+  "games.source.mix": plural("{n} pack", "{n} packs"), // DRAFT
   // ABC ticket rewards: all English below is a DRAFT (Andre to check)
   "training.reward.locked": "Finish all 26 letters to win 1 gacha ticket!",
   "training.reward.ready": "You finished all 26 letters!",

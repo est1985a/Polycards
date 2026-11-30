@@ -29,6 +29,14 @@ import Header from './components/Header';
 import LoginScreen from './components/LoginScreen';
 import Tabs from './components/Tabs';
 import TrainingTab from './components/TrainingTab';
+import GameWordChooser from './components/games/GameWordChooser';
+import GameBrowse from './components/games/GameBrowse';
+import GameScreen from './components/games/GameScreen';
+import GamePickerSheet from './components/games/GamePickerSheet';
+import { wordCache } from './lib/games/load';
+import { enoughWords } from './lib/games/words';
+import { bestsByDeck } from './lib/games/scoring';
+import { MAX_PACKS, GAMES_ENABLED } from './lib/games/config';
 import ClassTab from './components/ClassTab';
 import AbcPractice from './components/AbcPractice';
 import MyCardsTab from './components/MyCardsTab';
@@ -109,6 +117,15 @@ function App() {
   const [trainingDone, setTrainingDone] = useState(() => new Set());
   // Claimed ABC ticket rewards (a Set of ids); null until loaded or when they can't be read (hidden).
   const [trainingRewards, setTrainingRewards] = useState(null);
+  // Practice games (練習＆ゲーム): the packs ticked on 単語をえらぶ (kept while browsing other packs,
+  // at most 5 in all) or Random from My Deck; the saved bests (rows of user_game_bests, null until
+  // loaded); the game being played (view "game"); the game picker pop-up for one pack; loaded word
+  // lists (cleared when My Deck changes). Games save nothing but a best (see src/lib/games/).
+  const [gameChoice, setGameChoice] = useState({ ticked: [], random: false });
+  const [gameBests, setGameBests] = useState(null);
+  const [gamePlay, setGamePlay] = useState(null);
+  const [gamePicker, setGamePicker] = useState(null);
+  const [gameCache] = useState(() => wordCache());
   // Teacher area (supabase/polycards-teachers.sql): is this a teacher account (read once after
   // sign-in), which 先生 screen is open, the クラスに参加 pop-up, and the classes the student is in
   // (shown in settings; null while loading, "failed" if they couldn't be read).
@@ -284,6 +301,7 @@ function App() {
         setThemeRows(null); setThemesFailed(false); setSeenSaved(null);
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
         setRosterJoin(null); rosterClaimedFor.current = null;
+        setGameChoice({ ticked: [], random: false }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
       }
       // Log-out: forget this account's theme and settings on the device and go back to Midnight
       // and the default settings.
@@ -294,7 +312,7 @@ function App() {
       }
     });
     return () => subscription.unsubscribe();
-  }, [resetSettings]);
+  }, [resetSettings, gameCache]);
 
   // The sign-in was lost while the app still showed the student as signed in (a 401 from the
   // database, see sessionWatch.js): try one refresh; if that fails, sign out on this device only
@@ -934,6 +952,8 @@ function App() {
     setTrainingPath(TRAINING_START);
     setTeacherPath(TEACHER_START);
     setJoinOpen(false);
+    setGamePlay(null);
+    setGamePicker(null);
     window.scrollTo(0, 0);
   }
 
@@ -1241,6 +1261,80 @@ function App() {
     refresh: async () => setGacha(await api.fetchGachaStatus()),
   }), []);
 
+  // ---- Practice games -------------------------------------------------------------------------
+  // Words of My Deck (Random, 追加した単語) change when packs or words are added or removed.
+  useEffect(() => { gameCache.clear(); }, [gameCache, myDecks, singleWordCount]);
+
+  // The saved bests: loaded once per sign-in when games are first used, then kept up to date.
+  function loadGameBests() {
+    if (gameBests) return;
+    api.fetchGameBests().then((rows) => setGameBests(rows));
+  }
+  const keepGameBest = useCallback((row) => {
+    setGameBests((rows) => [...(rows || []).filter((r) => !(r.deck_id === row.deck_id && r.game === row.game)), row]);
+  }, []);
+
+  function openGameChooser(game) {
+    loadGameBests();
+    navigateTraining({ ...TRAINING_START, screen: "games-choose", game });
+  }
+
+  // Tick or untick a pack (My Packs, 追加した単語 or one found while browsing): 5 at most in all.
+  function toggleGamePack(pack) {
+    setGameChoice((c) => {
+      if (c.ticked.some((p) => p.id === pack.id)) return { random: false, ticked: c.ticked.filter((p) => p.id !== pack.id) };
+      if (c.ticked.length >= MAX_PACKS) return { ...c, random: false };
+      return { random: false, ticked: [...c.ticked, { id: pack.id, name: pack.name, source: pack.source ?? null }] };
+    });
+  }
+
+  function playGame({ game, title, words, deckId }, from) {
+    setGamePlay({ game, title, words, deckId, from, key: Date.now() });
+    setGamePicker(null);
+    setView("game");
+    window.scrollTo(0, 0);
+  }
+
+  // スタート on 単語をえらぶ → the game's ready screen.
+  function startGameFromChooser(game, { words, source }) {
+    const single = !source.random && source.packs.length === 1 && source.packs[0].id !== SINGLE_WORDS_DECK ? source.packs[0] : null;
+    const title = source.random ? t("games.source.random")
+      : source.packs.length === 1 ? source.packs[0].name
+      : t("games.source.mix", { n: source.packs.length, count: source.packs.length });
+    playGame({ game, title, words, deckId: single?.id ?? null }, { view: "dashboard", tab: "training" });
+  }
+
+  // The game picker for one pack (its word list's ゲーム button, or its My Deck row).
+  function openGamePicker(deck) {
+    loadGameBests();
+    setGamePicker({ deck: { id: deck.id, name: deck.name }, message: null, loading: false });
+  }
+
+  async function pickGameForPack(game) {
+    const deck = gamePicker?.deck;
+    if (!deck) return;
+    setGamePicker((p) => ({ ...p, loading: true, message: null }));
+    try {
+      const words = await gameCache.pack(deck.id);
+      if (!enoughWords(game, words)) {
+        setGamePicker((p) => p && ({ ...p, loading: false, message: t("games.notEnough") }));
+        return;
+      }
+      playGame({ game, title: deck.name, words, deckId: deck.id === SINGLE_WORDS_DECK ? null : deck.id }, { view, tab: activeTab });
+    } catch (e) {
+      console.error(e);
+      setGamePicker((p) => p && ({ ...p, loading: false, message: t("games.loadFailed") }));
+    }
+  }
+
+  function leaveGame() {
+    const from = gamePlay?.from ?? { view: "dashboard", tab: activeTab };
+    setGamePlay(null);
+    setActiveTab(from.tab);
+    setView(from.view);
+    window.scrollTo(0, 0);
+  }
+
   // Tapping Card Sets (or Training, or 先生) while already on it goes back to its first screen.
   function changeTab(id) {
     if (id === "cardSets" && activeTab === "cardSets") setCardSetsPath((p) => ({ screen: "hub", level: p.level }));
@@ -1259,7 +1353,7 @@ function App() {
   const reviewBehind = tabbedView && !gachaView && reviewKept(screens, !!activeSet);
   // The review fills exactly one screen (.study-page in index.css), so its buttons always fit; while
   // the typing box is open the page may grow, for the on-screen keyboard.
-  const studyFit = !!session && view === "study";
+  const studyFit = !!session && (view === "study" || view === "game");
   const fill = studyFit ? "study-fill" : undefined;
   const tabs = isTeacher ? TEACHER_TABS : TABS;
   const tabDots = { class: pendingAssignments > 0 }; // an assigned pack not in My Deck yet
@@ -1268,7 +1362,8 @@ function App() {
   const contentWidth = !wide || bandHeader || teacherTab ? "none"
     : view === "stats" ? wideLayout.readWidth
     : tabbedView ? "none"
-    : view === "study" ? wideLayout.studyWidth : wideLayout.readWidth;
+    : view === "study" ? wideLayout.studyWidth
+    : view === "game" ? "none" : wideLayout.readWidth;
 
   return (
     <div
@@ -1338,6 +1433,7 @@ function App() {
                     loading={loadingDeck}
                     removingDeckId={removingDeckId}
                     wide={wide}
+                    onGames={GAMES_ENABLED ? openGamePicker : null}
                   />
                 )}
                 {activeTab === "cardSets" && (
@@ -1354,7 +1450,33 @@ function App() {
                 )}
                 {activeTab === "training" && (
                   trainingPath.screen === "menu" ? (
-                    <TrainingTab wide={wide} rewards={trainingRewards} onOpen={(id) => { if (id === "abc") navigateTraining({ ...trainingPath, screen: "abc" }); }} />
+                    <TrainingTab wide={wide} rewards={trainingRewards} onGame={openGameChooser} onOpen={(id) => { if (id === "abc") navigateTraining({ ...trainingPath, screen: "abc" }); }} />
+                  ) : trainingPath.screen === "games-choose" ? (
+                    <GameWordChooser
+                      game={trainingPath.game}
+                      myDecks={myDecks}
+                      singleWordCount={singleWordCount}
+                      choice={gameChoice}
+                      bests={bestsByDeck(gameBests, trainingPath.game)}
+                      cache={gameCache}
+                      onToggle={toggleGamePack}
+                      onRandom={() => setGameChoice((c) => ({ ...c, random: !c.random }))}
+                      onBrowse={() => navigateTraining({ ...trainingPath, screen: "games-browse", libPath: { screen: "hub", level: cardSetsPath.level } })}
+                      onStart={(picked) => startGameFromChooser(trainingPath.game, picked)}
+                      onBack={() => navigateTraining(TRAINING_START)}
+                      wide={wide}
+                    />
+                  ) : trainingPath.screen === "games-browse" ? (
+                    <GameBrowse
+                      textbooks={libraryData}
+                      collections={collectionsData}
+                      loading={loadingLibrary}
+                      path={trainingPath.libPath}
+                      onNavigate={(libPath) => navigateTraining({ ...trainingPath, libPath })}
+                      ticked={gameChoice.ticked}
+                      onToggle={toggleGamePack}
+                      onDone={() => navigateTraining({ ...trainingPath, screen: "games-choose", libPath: null })}
+                    />
                   ) : (
                     <AbcPractice path={trainingPath} onNavigate={navigateTraining} done={trainingDone} onComplete={completeLetter} rewards={trainingRewards} onClaimReward={claimAbcReward} onOpenGacha={openGacha} />
                   )
@@ -1460,8 +1582,8 @@ function App() {
             )}
             {session && (!tabbedView || reviewBehind) && view !== "dashboard" && (
               <div className={fill} style={reviewBehind ? { display: "none" } : undefined}>
-                {/* The review has its back button in its own top row. */}
-                {view !== "study" && (
+                {/* The review and the games have their back button in their own top row. */}
+                {view !== "study" && view !== "game" && (
                   <div style={{ marginBottom: 14, textAlign: "left" }}>
                     <BackButton
                       label={view === "wordList" && wordListFrom === "class" ? t("common.backToClass")
@@ -1486,6 +1608,21 @@ function App() {
                     wide={wide}
                     speech={speech}
                     showDrill={wordListFrom !== "class"}
+                    onGames={GAMES_ENABLED ? () => openGamePicker(activeSet) : null}
+                  />
+                )}
+                {view === "game" && gamePlay && (
+                  <GameScreen
+                    key={gamePlay.key}
+                    game={gamePlay.game}
+                    title={gamePlay.title}
+                    baseWords={gamePlay.words}
+                    deckId={gamePlay.deckId}
+                    best={gamePlay.deckId ? bestsByDeck(gameBests, gamePlay.game)[gamePlay.deckId] ?? null : null}
+                    speech={speech}
+                    wide={wide}
+                    onBack={leaveGame}
+                    onSaved={keepGameBest}
                   />
                 )}
                 {activeSet && (view === "study" || reviewBehind) && (
@@ -1517,6 +1654,16 @@ function App() {
           </div>
         </div>
       </div>
+      {/* ゲームで練習 for one pack (its word list's ゲーム button or its My Deck row). */}
+      {gamePicker && (
+        <GamePickerSheet
+          deckName={gamePicker.deck.name}
+          message={gamePicker.message}
+          loading={gamePicker.loading}
+          onPick={pickGameForPack}
+          onClose={() => setGamePicker(null)}
+        />
+      )}
       {/* 使い方 can be opened from the account menu on any screen. */}
       {aboutOpen && <AboutSheet onClose={closeAbout} sessionSize={sessionSize} isTeacher={isTeacher} focus={aboutOpen === "teacher" ? "teacher" : null} />}
       {session && signupOpen && (

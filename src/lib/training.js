@@ -1,6 +1,9 @@
-// The トレーニング (Training) tab: which activities it has and how its screens connect (pure functions).
-// A new activity = one more entry in TRAINING_ACTIVITIES plus its screen; the menu needs no change.
+// The 練習＆ゲーム (Train & Play) tab, still "training" in the code: which activities it has and
+// how its screens connect (pure functions). Two sections: トレーニング (activities such as ABCを書こう)
+// and ゲーム (the practice games, src/lib/games/). A new activity = one more entry in
+// TRAINING_ACTIVITIES plus its screen; the menu needs no change.
 import { HANDWRITING_ENABLED, PRACTICE_ENABLED } from "../handwriting/config.js";
+import { GAMES_ENABLED } from "./games/config.js";
 
 // false hides the whole Training tab.
 export const TRAINING_ENABLED = true;
@@ -15,9 +18,9 @@ export function trainingActivities(list = TRAINING_ACTIVITIES) {
   return list.filter((a) => a.available);
 }
 
-// The tab is shown when it's switched on and has at least one activity.
-export function showTrainingTab(enabled = TRAINING_ENABLED, list = TRAINING_ACTIVITIES) {
-  return enabled && trainingActivities(list).length > 0;
+// The tab is shown when it's switched on and has the games or at least one activity.
+export function showTrainingTab(enabled = TRAINING_ENABLED, list = TRAINING_ACTIVITIES, games = GAMES_ENABLED) {
+  return enabled && (games || trainingActivities(list).length > 0);
 }
 
 // A–Z, or a–z.
@@ -54,9 +57,11 @@ export function doneLettersFromProgress(rows) {
 // Where the Training tab starts.
 export const TRAINING_START = { screen: "menu", lowercase: false, letter: null };
 
-// Where ← goes: letter page → the ABC grid (same case), ABC grid → the menu.
+// Where ← goes: letter page → the ABC grid (same case), ABC grid → the menu;
+// 他のパックから選ぶ → 単語をえらぶ (same game), 単語をえらぶ → the menu.
 export function trainingParent(path) {
   if (path.screen === "letter") return { ...path, screen: "abc", letter: null };
+  if (path.screen === "games-browse") return { ...TRAINING_START, lowercase: path.lowercase, screen: "games-choose", game: path.game };
   return { ...TRAINING_START, lowercase: path.lowercase };
 }
 

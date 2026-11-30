@@ -4,7 +4,7 @@ import { SCRAMBLE_MAX_LETTERS } from "./config.js";
 
 const LETTER = /[A-Za-z]/;
 // Entries Scramble leaves out: ~ ～ 〜 … ... ( ) / (phrases with blanks, notes or choices).
-const SKIP = /[~～〜…()/]|\.\.\./;
+const SKIP = /[~\uff5e\u301c\u2026()/]|\.\.\./;
 
 const letterCount = (en) => [...(en || "")].filter((c) => LETTER.test(c)).length;
 

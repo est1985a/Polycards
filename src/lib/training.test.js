@@ -19,7 +19,9 @@ describe('activities', () => {
   it('the tab shows only when switched on and something is in it', () => {
     expect(showTrainingTab(true)).toBe(true);
     expect(showTrainingTab(false)).toBe(false);
-    expect(showTrainingTab(true, [{ id: 'abc', available: false }])).toBe(false);
+    // The games keep the tab even when no training activity is available (handwriting off).
+    expect(showTrainingTab(true, [{ id: 'abc', available: false }], true)).toBe(true);
+    expect(showTrainingTab(true, [{ id: 'abc', available: false }], false)).toBe(false);
   });
 });
 
@@ -43,6 +45,8 @@ describe('trainingParent', () => {
   it('letter → ABC grid in the same case, ABC grid → menu', () => {
     expect(trainingParent({ screen: 'letter', lowercase: true, letter: 'g' })).toEqual({ screen: 'abc', lowercase: true, letter: null });
     expect(trainingParent({ screen: 'abc', lowercase: true, letter: null })).toEqual({ ...TRAINING_START, lowercase: true });
+    expect(trainingParent({ ...TRAINING_START, screen: 'games-browse', game: 'match' })).toEqual({ ...TRAINING_START, screen: 'games-choose', game: 'match' });
+    expect(trainingParent({ ...TRAINING_START, screen: 'games-choose', game: 'match' })).toEqual(TRAINING_START);
   });
 });
 
