@@ -503,3 +503,93 @@ p {
 @media (max-width: 359px) {
   .deck-due { white-space: normal !important; flex-shrink: 1 !important; text-align: center; padding-left: 8px !important; padding-right: 8px !important; }
 }
+
+/* ---- Screen transitions (src/lib/transitions.js) --------------------------------------------
+   navigate() sets <html data-nav="…"> while a View Transition runs (Safari / iPadOS 18+, Chrome).
+   The whole screen moves (the root picture is always one viewport tall, so a long list costs the
+   same as a short one); the header row and the tab bar are held still (old picture hidden, new one
+   shown at once). Taps go straight through to the real, already updated page. Easing: ease-out. */
+::view-transition { pointer-events: none; }
+/* The whole screen never changes size, so its group needs no animation of its own (the browser's
+   default would stretch a 200 ms tab change to 250 ms). */
+::view-transition-group(root) { animation: none; }
+html[data-nav] .vt-header { view-transition-name: vt-header; }
+html[data-nav] .vt-tabbar { view-transition-name: vt-tabbar; }
+::view-transition-group(vt-header), ::view-transition-group(vt-tabbar),
+::view-transition-new(vt-header), ::view-transition-new(vt-tabbar) { animation: none; }
+::view-transition-old(vt-header), ::view-transition-old(vt-tabbar) { display: none; }
+
+@keyframes polycards-vt-fade-in { from { opacity: 0; } }
+@keyframes polycards-vt-fade-out { to { opacity: 0; } }
+@keyframes polycards-vt-from-right { from { transform: translateX(100%); } }
+@keyframes polycards-vt-to-right { to { transform: translateX(100%); } }
+@keyframes polycards-vt-to-left-dim { to { transform: translateX(-30%); opacity: 0.4; } }
+@keyframes polycards-vt-from-left-dim { from { transform: translateX(-30%); opacity: 0.4; } }
+@keyframes polycards-vt-tab-in-right { from { transform: translateX(20px); opacity: 0; } }
+@keyframes polycards-vt-tab-out-left { to { transform: translateX(-20px); opacity: 0; } }
+@keyframes polycards-vt-tab-in-left { from { transform: translateX(-20px); opacity: 0; } }
+@keyframes polycards-vt-tab-out-right { to { transform: translateX(20px); opacity: 0; } }
+@keyframes polycards-vt-sheet-down { to { transform: translateY(40px); opacity: 0; } }
+@keyframes polycards-vt-sheet-shrink { to { transform: scale(0.96); opacity: 0; } }
+
+/* Default (data-nav="fade": leaving a review, drill or game): a plain 150 ms crossfade. */
+html[data-nav]::view-transition-old(root),
+html[data-nav]::view-transition-new(root) { animation-duration: 150ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Bottom tabs: a short crossfade and a 20 px slide toward the tab chosen. */
+html[data-nav="tab-right"]::view-transition-old(root) { animation: polycards-vt-tab-out-left 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-nav="tab-right"]::view-transition-new(root) { animation: polycards-vt-tab-in-right 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-nav="tab-left"]::view-transition-old(root) { animation: polycards-vt-tab-out-right 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-nav="tab-left"]::view-transition-new(root) { animation: polycards-vt-tab-in-left 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Opening a screen (iOS push): the new one slides in from the right over the old one, which moves a
+   little left and dims. Back (pop) is the reverse, with the old screen on top. */
+html[data-nav="push"]::view-transition-old(root) { animation: polycards-vt-to-left-dim 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-nav="push"]::view-transition-new(root) { animation: polycards-vt-from-right 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-nav="pop"]::view-transition-old(root) { animation: polycards-vt-to-right 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both; z-index: 1; }
+html[data-nav="pop"]::view-transition-new(root) { animation: polycards-vt-from-left-dim 250ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* A pop-up closing (closeSheet()): only the pop-up moves; the page stays as it is. */
+html[data-nav="sheet-close"]::view-transition-old(root),
+html[data-nav="sheet-close"]::view-transition-new(root) { animation: none; }
+::view-transition-group(sheet-backdrop), ::view-transition-group(sheet-panel) { animation: none; }
+::view-transition-old(sheet-backdrop) { animation: polycards-vt-fade-out 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+::view-transition-old(sheet-panel) { animation: polycards-vt-sheet-down 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (min-width: 600px) {
+  ::view-transition-old(sheet-panel) { animation-name: polycards-vt-sheet-shrink; }
+}
+
+/* Pop-ups opening: the backdrop fades in; the panel rises from the bottom on phones (as before) and
+   grows from 0.96 on wider screens. The rank-up pop-up (data-no-press) keeps its own look. */
+@keyframes polycards-sheet-pop { from { transform: scale(0.96); opacity: 0; } }
+.review-plan-backdrop:not([data-no-press]), .sheet-backdrop-in { animation: polycards-vt-fade-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (min-width: 600px) {
+  .review-plan-sheet:not(.rankup-sheet) { animation: polycards-sheet-pop 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+
+/* Press feedback: buttons, pack rows and tabs shrink a little while pressed and spring back.
+   Not inside the study card (its flip), the pack opening, the gacha reveal or the rank-up pop-up
+   ([data-no-press]). A button with its own inline transform keeps it (inline styles win). */
+button, [role="button"] { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+:is(button:not(:disabled), [role="button"]):active:not(.flip-card-inner *, [data-no-press], [data-no-press] *) { transform: scale(0.97); }
+
+/* My Packs rows (MyCardsTab.jsx): come in one after another, 30 ms apart (delay set inline, at most
+   8 steps, so the rest arrive together). */
+@keyframes polycards-row-in { from { opacity: 0; transform: translateY(8px); } }
+.deck-row-in { animation: polycards-row-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .review-plan-backdrop:not([data-no-press]), .sheet-backdrop-in { animation: none; }
+  .review-plan-sheet:not(.rankup-sheet) { animation: none; }
+  button, [role="button"] { transition: none; }
+  .deck-row-in { animation-name: polycards-vt-fade-in; }
+  html[data-nav]::view-transition-old(root) { animation: polycards-vt-fade-out 150ms ease-out both; z-index: auto; }
+  html[data-nav]::view-transition-new(root) { animation: polycards-vt-fade-in 150ms ease-out both; }
+  html[data-nav="sheet-close"]::view-transition-old(root), html[data-nav="sheet-close"]::view-transition-new(root) { animation: none; }
+  ::view-transition-old(sheet-panel) { animation: polycards-vt-fade-out 150ms ease-out both; }
+}
+:root[data-reduce-motion="true"] :is(.review-plan-backdrop, .sheet-backdrop-in) { animation: none; }
+:root[data-reduce-motion="true"] .review-plan-sheet:not(.rankup-sheet) { animation: none; }
+:root[data-reduce-motion="true"] :is(button, [role="button"]) { transition: none; }
+:root[data-reduce-motion="true"] .deck-row-in { animation-name: polycards-vt-fade-in; }
+:root[data-reduce-motion="true"][data-nav]::view-transition-old(root) { animation: polycards-vt-fade-out 150ms ease-out both; z-index: auto; }
+:root[data-reduce-motion="true"][data-nav]::view-transition-new(root) { animation: polycards-vt-fade-in 150ms ease-out both; }
+:root[data-reduce-motion="true"][data-nav="sheet-close"]::view-transition-old(root), :root[data-reduce-motion="true"][data-nav="sheet-close"]::view-transition-new(root) { animation: none; }
+:root[data-reduce-motion="true"]::view-transition-old(sheet-panel) { animation: polycards-vt-fade-out 150ms ease-out both; }

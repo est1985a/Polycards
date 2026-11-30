@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { colors, fontDisplay } from '../styles/theme';
 import { levelLadder } from '../lib/schedule';
 import { shouldCloseSheet } from '../lib/sheet';
+import { closeSheet } from '../lib/transitions';
 import { showTrainingTab } from '../lib/training';
 import { HANDWRITING_ENABLED } from '../handwriting/config';
 import { ABOUT, CEFRJ_CITATION } from '../content/aboutPolycards';
@@ -142,12 +143,15 @@ function More({ sessionSize }) {
 // focus 'teacher': open scrolled to the teacher guide (from the 先生 tab).
 export default function AboutSheet({ onClose, sessionSize = DEFAULT_SESSION_SIZE, isTeacher = false, focus = null }) {
   const closeRef = useRef(null);
+  const backdropRef = useRef(null);
+  // ×, Escape and the backdrop: the pop-up fades out where the browser can (closeSheet).
+  const close = () => closeSheet(backdropRef.current, onClose);
   const teacherRef = useRef(null);
 
   useEffect(() => {
     const opener = document.activeElement;
     closeRef.current?.focus();
-    const onKey = (e) => { if (shouldCloseSheet(e)) onClose(); };
+    const onKey = (e) => { if (shouldCloseSheet(e)) closeSheet(backdropRef.current, onClose); };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
@@ -161,8 +165,9 @@ export default function AboutSheet({ onClose, sessionSize = DEFAULT_SESSION_SIZE
 
   return (
     <div
+      ref={backdropRef}
       className="review-plan-backdrop"
-      onClick={(e) => { if (shouldCloseSheet(e)) onClose(); }}
+      onClick={(e) => { if (shouldCloseSheet(e)) close(); }}
       style={{ background: `color-mix(in srgb, ${colors.bg} 75%, transparent)` }}
     >
       <div
@@ -179,7 +184,7 @@ export default function AboutSheet({ onClose, sessionSize = DEFAULT_SESSION_SIZE
           </div>
           <button
             ref={closeRef}
-            onClick={onClose}
+            onClick={close}
             aria-label={t("common.close")}
             style={{ width: 44, height: 44, flexShrink: 0, marginRight: -10, background: "transparent", border: "none", color: colors.muted, fontSize: 26, lineHeight: 1, cursor: "pointer" }}
           >

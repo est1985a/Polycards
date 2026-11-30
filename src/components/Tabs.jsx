@@ -83,6 +83,7 @@ export default function Tabs({ tabs, active, onChange, wide = false, dots = {} }
   const labelSize = !wide && tabs.length >= 5 ? 12 : 14;
   return (
     <nav
+      className="vt-tabbar"
       style={{
         position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)",
         width: "100%", maxWidth: wide ? "none" : 480, boxSizing: "border-box",

@@ -28,6 +28,10 @@ if (liveCode) {
   history.replaceState(history.state, '', '/')
 }
 
+// iPad Safari / Chrome only show :active (the press feedback in index.css) for a finger when a
+// touchstart listener exists; an empty passive one is enough and never slows scrolling.
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {/* /hw-test: hidden handwriting test page; /hw-letters: every letter-practice guide */}

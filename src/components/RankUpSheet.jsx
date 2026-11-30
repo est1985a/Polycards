@@ -157,6 +157,7 @@ export default function RankUpSheet({ view, onUseTheme, onEquip, onClose }) {
   return (
     <div
       className="review-plan-backdrop"
+      data-no-press=""
       onClick={(e) => { if (!busy && shouldCloseSheet(e)) onClose(); }}
       style={{ zIndex: 40, background: `color-mix(in srgb, ${colors.bg} 75%, transparent)` }}
     >
