@@ -63,10 +63,10 @@ describe('wide screens', () => {
     />
   );
 
-  it('uses two columns, with the decks in a 2-column grid', () => {
+  it('uses two columns, with the decks one per row', () => {
     const html = tab(true);
     expect(html).toContain('grid-template-columns:440px minmax(0, 1fr)');
-    expect(html).toContain('grid-template-columns:repeat(2, minmax(0, 1fr))');
+    expect(html).not.toContain('repeat(2');
     expect(html).toContain('min-height:76px');
   });
 

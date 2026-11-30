@@ -27,7 +27,8 @@ export const colors = {
 export const mix = (a, b, pct) => `color-mix(in srgb, ${a} ${pct}%, ${b})`;
 
 // Fonts are loaded from Google Fonts in index.html.
-// Chakra Petch has no Japanese letters, so Japanese in headings falls back to Zen Maru Gothic.
+// Chakra Petch has no Japanese letters, so Japanese in headings falls back to BIZ UDPGothic.
+// Lexend is for English body text; Japanese body text falls back to BIZ UDPGothic (400 and 700 only).
 // Plain white and black, only for mixing lighter/darker facet shades (the logo). Not color roles.
 export const tintLight = "white";
 export const tintDark = "black";
@@ -42,8 +43,8 @@ export const metalColors = {
   diamond: "#7fdcf5",
 };
 
-export const fontDisplay = "'Chakra Petch', 'Zen Maru Gothic', sans-serif"; // headings, numbers
-export const fontBody = "'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif"; // body, Japanese
+export const fontDisplay = "'Chakra Petch', 'BIZ UDPGothic', sans-serif"; // headings, numbers
+export const fontBody = "'Lexend', 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic', sans-serif"; // body, Japanese
 
 export const gutter = 16; // side padding of the page column
 // My Cards header band: the content starts `overlap` px before the band ends, over its faded part.

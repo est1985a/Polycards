@@ -4,6 +4,7 @@ import {
   shapeLibrary, findTextbook, findUnit, parentPath, resolvePath, schoolLabel,
   levelOf, levelOptions, textbooksForLevel, pickLevel, loadSchoolLevel, saveSchoolLevel, isDeckAdded,
   shapeCollections, findCollection, collectionParentPath, ownedCounts, pathTitle,
+  localName, collectionSourceFor,
 } from './library';
 
 const ROWS = [
@@ -282,5 +283,38 @@ describe('pathTitle', () => {
     expect(pathTitle({ screen: 'decks', textbookId: 9, unitId: 9 }, textbooks, collections)).toBe('');
     expect(pathTitle({ screen: 'collection', collectionId: 'x' }, textbooks, null)).toBe('');
     expect(pathTitle({ screen: 'hub' }, textbooks, collections)).toBe('');
+  });
+});
+
+describe('collection source line (My Deck)', () => {
+  const tree = shapeCollections(
+    [
+      { id: 'core', name: 'コア単語 / Core', parent_id: null, sort_order: 2 },
+      { id: 'a1', name: '基本の単語 / Beginner', parent_id: 'core', sort_order: 10 },
+      { id: 'ct', name: 'Challenge Test', parent_id: null, sort_order: 3 },
+      { id: 'ct3', name: '３年', parent_id: 'ct', sort_order: 3 },
+    ],
+    [
+      { collection_id: 'a1', decks: { id: 'd1', name: 'Beginner 1', deck_words: [{ count: 20 }] } },
+      { collection_id: 'ct3', decks: { id: 'd2', name: 'Unit 1', deck_words: [{ count: 20 }] } },
+    ],
+  );
+
+  it('picks the language part of a bilingual name', () => {
+    expect(localName('コア単語 / Core', 'ja')).toBe('コア単語');
+    expect(localName('コア単語 / Core', 'en')).toBe('Core');
+    expect(localName('Challenge Test', 'en')).toBe('Challenge Test');
+    expect(localName('a / b / c', 'en')).toBe('a / b / c');
+  });
+
+  it('joins the collection path above the deck', () => {
+    expect(collectionSourceFor('d1', tree, 'ja')).toBe('コア単語 · 基本の単語');
+    expect(collectionSourceFor('d1', tree, 'en')).toBe('Core · Beginner');
+    expect(collectionSourceFor('d2', tree, 'ja')).toBe('Challenge Test · ３年');
+  });
+
+  it('is empty for an unknown deck or no collections', () => {
+    expect(collectionSourceFor('nope', tree, 'ja')).toBe('');
+    expect(collectionSourceFor('d1', null, 'ja')).toBe('');
   });
 });

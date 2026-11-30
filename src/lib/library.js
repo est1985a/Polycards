@@ -1,6 +1,7 @@
 // Card Sets library: shaping the textbooks query and the drill-down navigation rules.
 // Pure functions (no database), tested in library.test.js.
 import { t } from '../i18n';
+import { wordPackPaths } from './dictionary';
 
 const SCHOOL_ORDER = { JHS: 0, HS: 1 }; // anything else (Other) comes last
 
@@ -207,4 +208,20 @@ export function pathTitle(path, textbooks, collections) {
   if (path?.screen === "decks") return resolvePath(textbooks, path).unit?.name ?? '';
   if (path?.screen === "collection") return findCollection(collections, path.collectionId)?.name ?? '';
   return '';
+}
+
+// A collection name that holds both languages ("コア単語 / Core") → the part for this language
+// (Japanese first, English second). Other names are kept as they are.
+export function localName(name, lang) {
+  const parts = String(name ?? '').split(' / ');
+  if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return String(name ?? '');
+  return (lang === 'en' ? parts[1] : parts[0]).trim();
+}
+
+// The source line for a Select Pack in My Deck: the path of collections above the deck
+// ("コア単語 · 基本の単語" / "Core · Beginner"), from the first collection that holds it ('' if none).
+export function collectionSourceFor(deckId, collections, lang) {
+  const [path] = wordPackPaths([deckId], [], collections);
+  if (!path) return '';
+  return path.parts.slice(0, -1).map((p) => localName(p, lang)).join(' · ');
 }

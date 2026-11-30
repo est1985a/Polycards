@@ -3,7 +3,7 @@
    color-scheme are set by applyTheme() in src/themes.js. */
 
 :root {
-  font: 18px/145% 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+  font: 18px/145% 'Lexend', 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic', sans-serif;
   letter-spacing: 0.18px;
   color: var(--text);
   background: var(--bg);
@@ -119,12 +119,12 @@ button {
 
 h1,
 h2 {
-  font-family: 'Chakra Petch', 'Zen Maru Gothic', sans-serif;
+  font-family: 'Chakra Petch', 'BIZ UDPGothic', sans-serif;
   font-weight: 500;
 }
 
 h3 {
-  font-family: 'Chakra Petch', 'Zen Maru Gothic', sans-serif;
+  font-family: 'Chakra Petch', 'BIZ UDPGothic', sans-serif;
 }
 
 h1 {
@@ -496,3 +496,10 @@ p {
 }
 :root[data-reduce-motion="true"] .live-pop { animation-name: polycards-live-fade-in; }
 :root[data-reduce-motion="true"] .live-bar { transition: none; }
+
+/* My Deck pack rows: on very narrow phones (320 px) the due pill may wrap onto two lines
+   ("6 to / review"), so a pack name never has to break inside a word and the page never
+   gets wider than the screen. !important beats the row's inline nowrap / flex-shrink. */
+@media (max-width: 359px) {
+  .deck-due { white-space: normal !important; flex-shrink: 1 !important; text-align: center; padding-left: 8px !important; padding-right: 8px !important; }
+}
