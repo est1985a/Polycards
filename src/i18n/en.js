@@ -8,6 +8,12 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // one / many: picks the text by the number (count if given, otherwise n).
+// The ending of an ordinal: 1 → st, 2 → nd, 3 → rd, 11 → th, 22 → nd.
+const ordinalEnd = (n) => {
+  const v = n % 100;
+  return ["th", "st", "nd", "rd"][(v - 20) % 10] || ["th", "st", "nd", "rd"][v] || "th";
+};
+
 const plural = (one, many) => ({ count, n } = {}) => (Number(count ?? n) === 1 ? one : many);
 
 export default {
@@ -1077,6 +1083,20 @@ export default {
   "errors.schoolNotVerified": "This school has no verified domain, so pasting a roster isn't available. Students can join with the class code.", // DRAFT
   "errors.studentNotInSchool": "You can only add students who are already in a class at this school. New students can join with the class code.", // DRAFT
   "errors.outsideSchoolDomain": "This isn't an email address on the school's domain.", // DRAFT
+  // ライブクイズ / Live Quiz errors (approved by Andre, 2026-11-30)
+  "errors.notInClass": "You're not in this class. Ask your teacher for the class code.",
+  "errors.liveQuizNotFound": "There's no Live Quiz with this code. Check the code again.",
+  "errors.liveQuizFinished": "This Live Quiz is already over.",
+  "errors.liveRemoved": "You can't join this Live Quiz.",
+  "errors.liveNeedsNickname": "Choose your class nickname first.",
+  "errors.liveNotPlaying": "You can't answer right now.",
+  "errors.liveNotInQuiz": "You haven't joined this Live Quiz.",
+  "errors.liveAlreadyStarted": "This Live Quiz has already started.",
+  "errors.liveNoPlayers": "Nobody has joined yet.",
+  "errors.livePlayerNotFound": "This student isn't in the Live Quiz anymore.",
+  "errors.liveBadPacks": "Choose 1 to 5 packs.",
+  "errors.liveNotEnoughWords": "Not enough words. You need at least 8.",
+  "errors.liveFailed": "Something went wrong. Please try again.",
   "assignment.overdue": "Past due",
   "assignment.dueToday": "Due today",
   "assignment.dueIn": plural("{n} day left", "{n} days left"),
@@ -1349,4 +1369,81 @@ export default {
   "admin.save": "Save", // DRAFT
   "admin.noAdmin": "No admin", // DRAFT
   "teacher.searchSchoolOnly": "Only students already in a class at this school can be found. New students can join with the class code.", // DRAFT
+  // ライブクイズ / Live Quiz (Andre's wording: title, create, start, end, join, enterCode, waiting, joined,
+  // goalPoints, goalClear, right, wrong, combo, winner, place, giveTicket; the rest DRAFT)
+  "live.title": "Live Quiz",
+  "live.create": "Create Live Quiz",
+  "live.start": "Start",
+  "live.end": "End Quiz",
+  "live.join": "Join Live Quiz",
+  "live.enterCode": "Enter the code",
+  "live.waiting": "Wait for your teacher to start",
+  "live.joined": plural("{n} player joined", "{n} players joined"),
+  "live.goalPoints": "First to {n} points wins!",
+  "live.goalClear": "First to clear every card wins!",
+  "live.right": "Correct!",
+  "live.wrong": "Not quite…",
+  "live.combo": "Combo",
+  "live.winner": "Winner!",
+  "live.place": ({ n, count } = {}) => `You came {n}${ordinalEnd(Number(count ?? n))}`,
+  "live.setup.classOption": "{name} ({year})",
+  "live.giveTicket": "Give the winner a ticket",
+  "live.awardMessage": "Congratulations on winning the Live Quiz!",
+  "live.intro": "A class race! Choose packs and show the code. Students join on their iPads.",
+  "live.noStudy": "Live Quiz is a game. It doesn't change card levels or study records.",
+  "live.setup.class": "Class",
+  "live.setup.noClasses": "You have no classes. Make a class first.",
+  "live.setup.packs": "Packs ({n}/5)",
+  "live.setup.packsHint": "Tap packs below to choose them (up to 5).",
+  "live.setup.direction": "Questions",
+  "live.direction.jp2en": "日本語 → English",
+  "live.direction.en2jp": "English → 日本語",
+  "live.direction.mixed": "Mixed",
+  "live.setup.goal": "Goal",
+  "live.goal.points": "{n} points",
+  "live.goal.clear": "Clear all",
+  "live.setup.wordCount": plural("{n} word", "{n} words"),
+  "live.setup.counting": "Counting words…",
+  "live.setup.countFailed": "Couldn't count the words.",
+  "live.setup.tooFew": "You need at least 8 words (now {n}).",
+  "live.setup.shortWords": "These words can't get 3 fair wrong choices: {list}. Add or change packs.",
+  "live.setup.untickAria": "Remove {name}",
+  "live.setup.selected": "Chosen",
+  "live.creating": "Creating…",
+  "live.resume": "Open the running Live Quiz",
+  "live.scanOrType": "Scan the QR code, or tap Join Live Quiz in the account menu and enter the code",
+  "live.qrLabel": "QR code to join the Live Quiz",
+  "live.codeLabel": "Code",
+  "live.noPlayersYet": "Waiting for players…",
+  "live.removeAria": "Remove {name}",
+  "live.removeConfirm": "Remove",
+  "live.starting": "Starting…",
+  "live.endConfirm": "End the Live Quiz? The highest score wins.",
+  "live.ending": "Ending…",
+  "live.finished": "Finished!",
+  "live.endedTimeout": "Time ran out.",
+  "live.endedTeacher": "Your teacher ended the quiz.",
+  "live.noWinner": "No winner.",
+  "live.newQuiz": "New Live Quiz",
+  "live.polling": "Weak connection: updating every 3 seconds.",
+  "live.points": plural("{n} point", "{n} points"),
+  "live.progress": "{n} / {total}",
+  "live.morePlayers": plural("and {n} more", "and {n} more"),
+  "live.leave": "Leave",
+  "live.codeHint": "The 6-letter code on your teacher's screen",
+  "live.next": "Next",
+  "live.checking": "Checking…",
+  "live.nicknameNote": "Your class nickname is shown in the Live Quiz.",
+  "live.joinAs": "Join as {name}",
+  "live.joinButton": "Join",
+  "live.lockedAria": "Wait a moment",
+  "live.score": "Score",
+  "live.correctCount": "Correct: {n}",
+  "live.yourAnswer": "Choose your answer",
+  "live.optionsLabel": "Answer choices",
+  "live.backToMyDeck": "Go to My Deck",
+  "live.podiumLabel": "Podium",
+  "live.raceLabel": "Race standings",
+  "live.correctLabel": "Correct",
+  "live.bestCombo": "Best combo",
 };

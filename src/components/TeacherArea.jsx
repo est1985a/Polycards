@@ -11,12 +11,20 @@ import AssignPackPage from './AssignPackPage';
 import AssignmentPage from './AssignmentPage';
 import RosterPasteSheet from './RosterPasteSheet';
 import SchoolPage, { TeacherAreaSwitch } from './SchoolPage';
+import LiveQuizSetup from './live/LiveQuizSetup';
+import LiveHost from './live/LiveHost';
+import { saveHostedQuiz, loadHostedQuiz } from '../lib/liveQuiz';
 import { downloadCsv } from '../lib/csv';
 import { overviewCsv, assignmentCsv, awardsCsv, classCsvName } from '../lib/classCsv';
 import { t } from '../i18n';
 import { jstDateKey } from '../lib/schedule';
 import { HONESTY } from '../lib/honesty';
 import { TEACHER_START } from '../lib/classes';
+
+// sessionStorage, or null when the browser blocks it (the live quiz helpers never throw).
+function sessionStore() {
+  try { return window.sessionStorage; } catch { return null; }
+}
 
 // The 先生 tab (teacher accounts only): loads the class list or one class and runs every teacher
 // action through the database functions in api.js (which check that the caller teaches the class).
@@ -46,6 +54,9 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   const [schoolDomains, setSchoolDomains] = useState([]); // my_school().domains (roster paste)
   const [school, setSchool] = useState(null); // { data, error }: my_school() (学校 page, request count)
   const [defaultYear] = useState(() => defaultSchoolYear(Date.now()));
+  const [liveClasses, setLiveClasses] = useState(null); // { rows, error }: my classes for ライブクイズ
+  const [hostedQuiz, setHostedQuiz] = useState(() => loadHostedQuiz(sessionStore())); // running in this tab
+  const [liveAward, setLiveAward] = useState(null); // { classId, students } for 優勝者にチケットを贈る
   const classId = ["class", "student", "assignNew", "assignment"].includes(path.screen) ? path.classId : null;
   const studentId = path.screen === "student" ? path.studentId : null;
   const studentKey = studentId ? `${classId}|${studentId}` : null;
@@ -171,6 +182,18 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
     if (path.screen === "classes" || path.screen === "school") loadSchool();
   }, [path.screen, loadSchool]);
   const after = (fn) => async (...args) => { try { await fn(...args); } finally { await loadSchool(); } };
+
+  // ライブクイズ: my non-archived classes for the setup screen.
+  useEffect(() => {
+    if (path.screen !== "live") return undefined;
+    let current = true;
+    api.fetchTeacherClasses(false)
+      .then((rows) => { if (current) setLiveClasses({ rows, error: null }); })
+      .catch((e) => { console.error(e); if (current) setLiveClasses({ rows: [], error: e.message }); });
+    return () => { current = false; };
+  }, [path.screen]);
+  const hostQuiz = (id) => { saveHostedQuiz(sessionStore(), id); setHostedQuiz(id); onNavigate({ ...path, screen: "liveHost", liveQuizId: id, classId: null }); };
+  const forgetHostedQuiz = () => { saveHostedQuiz(sessionStore(), null); setHostedQuiz(null); };
 
   // The school's verified domains, for the roster paste's "not a school address" reason.
   // Loaded when the paste opens; a failure (e.g. before the SQL is run) just leaves [].
@@ -432,11 +455,64 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   const requestCount = school?.data?.is_admin ? school.data.requests.length : 0;
   const areaSwitch = (
     <TeacherAreaSwitch
-      value={path.screen === "school" ? "school" : "classes"}
+      value={path.screen === "school" || path.screen === "live" ? path.screen : "classes"}
       requests={requestCount}
-      onChange={(v) => onNavigate({ ...path, screen: v === "school" ? "school" : "classes", classId: null })}
+      onChange={(v) => onNavigate({ ...path, screen: v === "school" || v === "live" ? v : "classes", classId: null })}
     />
   );
+
+  // ライブクイズ on the projector (no switch: the screen is for the class).
+  if (path.screen === "liveHost" && path.liveQuizId) {
+    return (
+      <>
+        <LiveHost
+          key={path.liveQuizId}
+          quizId={path.liveQuizId}
+          wide={wide}
+          onBack={() => onNavigate({ ...path, screen: "live", liveQuizId: null })}
+          onNewQuiz={() => { forgetHostedQuiz(); onNavigate({ ...path, screen: "live", liveQuizId: null }); }}
+          onGiveTicket={async (quiz) => {
+            try {
+              const winners = await api.liveQuizWinners(quiz.id);
+              setLiveAward({ classId: quiz.class_id, students: winners.map((w) => ({ student_id: w.student_id, real_name: w.nickname })) });
+            } catch (e) {
+              console.error(e);
+            }
+          }}
+        />
+        {liveAward && liveAward.students.length > 0 && (
+          <AwardSheet
+            students={liveAward.students}
+            initialMessage={t("live.awardMessage")}
+            onAward={(amount, message) => api.awardTickets(liveAward.classId, liveAward.students.map((s) => s.student_id), amount, message)}
+            onClose={() => setLiveAward(null)}
+          />
+        )}
+      </>
+    );
+  }
+
+  if (path.screen === "live") {
+    return (
+      <div style={{ display: "grid", gap: 16, paddingTop: 8, paddingBottom: 24 }}>
+        {areaSwitch}
+        <LiveQuizSetup
+          classes={liveClasses?.rows ?? null}
+          classesError={liveClasses?.error ?? null}
+          library={library}
+          collections={collections}
+          libraryLoading={libraryLoading}
+          wide={wide}
+          resumeQuizId={hostedQuiz}
+          onResume={hostQuiz}
+          onCreate={async (a) => {
+            const created = await api.liveQuizCreate(a.classId, a.deckIds, a.direction, a.goalMode, a.goalPoints);
+            hostQuiz(created.id);
+          }}
+        />
+      </div>
+    );
+  }
 
   if (path.screen === "school") {
     return (

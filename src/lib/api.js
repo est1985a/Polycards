@@ -739,6 +739,21 @@ const CLASS_ERRORS = {
   school_not_verified: "errors.schoolNotVerified",
   student_not_in_school: "errors.studentNotInSchool",
   outside_school_domain: "errors.outsideSchoolDomain",
+  // Live quiz (supabase/polyvo-live-quiz.sql)
+  quiz_not_found: "errors.liveQuizNotFound",
+  not_in_class: "errors.notInClass",
+  quiz_finished: "errors.liveQuizFinished",
+  removed_from_quiz: "errors.liveRemoved",
+  needs_nickname: "errors.liveNeedsNickname",
+  quiz_not_playing: "errors.liveNotPlaying",
+  not_in_quiz: "errors.liveNotInQuiz",
+  bad_option: "errors.liveFailed",
+  quiz_not_lobby: "errors.liveAlreadyStarted",
+  no_players: "errors.liveNoPlayers",
+  player_not_found: "errors.livePlayerNotFound",
+  bad_packs: "errors.liveBadPacks",
+  bad_settings: "errors.liveFailed",
+  not_enough_words: "errors.liveNotEnoughWords",
 };
 
 // The known code in a database error (e.g. "bad_code"), or null. The LONGEST code found in the
@@ -764,6 +779,7 @@ async function callClass(name, args) {
     // The message is for the screen; .code (e.g. 'teacher_not_in_class') lets a screen react to it.
     const failure = new Error(classErrorMessage(error, status));
     failure.code = classErrorCode(error, status);
+    failure.details = error.details ?? null; // e.g. the live quiz's not_enough_words word list
     throw failure;
   }
   return data;
@@ -1451,4 +1467,100 @@ export async function saveGameResult(deckId, game, score, ms) {
     console.warn("Could not save the game result: " + (e?.message ?? e));
     return null;
   }
+}
+
+
+// ---- ライブクイズ / Live Quiz (supabase/polyvo-live-quiz.sql) ----
+// Practice only: these never save answers, card levels, tickets or EXP. The database checks who is
+// calling and decides the right option, the score, the lockout and the winner. Errors are thrown
+// like the class functions (message for the screen, .code, and .details for not_enough_words).
+
+// Teacher: a new quiz for a class I teach → { id, code }. goalPoints: 10 / 15 / 20 / 30, or null
+// with goalMode 'clear'. Finishes the class's other open quiz.
+export function liveQuizCreate(classId, deckIds, direction, goalMode, goalPoints = null) {
+  return callClass('live_quiz_create', {
+    p_class_id: classId, p_deck_ids: deckIds, p_direction: direction, p_goal_mode: goalMode, p_goal_points: goalPoints,
+  });
+}
+
+// Teacher: { quiz: { id, code, class_id, class_name, status, direction, goal_mode, goal_points, total, … },
+// player_count, players: [{ player_id, nickname, avatar, score, progress, place }], winners: [...] }.
+// Lobby: every player by join time; later: the top 10. Also the polling fallback.
+export function liveQuizHostBoard(quizId) {
+  return callClass('live_quiz_host_board', { p_quiz: quizId });
+}
+
+export function liveQuizStart(quizId) {
+  return callClass('live_quiz_start', { p_quiz: quizId });
+}
+
+// 終了する: the highest score wins (ties share). → the board.
+export function liveQuizEnd(quizId) {
+  return callClass('live_quiz_end', { p_quiz: quizId });
+}
+
+export function liveQuizRemovePlayer(quizId, playerId) {
+  return callClass('live_quiz_remove_player', { p_quiz: quizId, p_player_id: playerId });
+}
+
+// Teacher, for 優勝者にチケットを贈る: [{ student_id, nickname }] ([] until the quiz is finished).
+export async function liveQuizWinners(quizId) {
+  return (await callClass('live_quiz_winners', { p_quiz: quizId })) || [];
+}
+
+// Student: the code typed → { quiz_id, class_id, class_name, status, needs_nickname, joined }.
+export function liveQuizCheck(code) {
+  return callClass('live_quiz_check', { p_code: code });
+}
+
+// Student: join (or come back with the same score) → the same as liveQuizState.
+export function liveQuizJoin(code) {
+  return callClass('live_quiz_join', { p_code: code });
+}
+
+// Student: { quiz_id, status, end_reason, direction, goal_mode, goal_points, total, class_name,
+// me: { player_id, score, correct, combo, progress, total, place, winner }, locked_ms,
+// question: { seq, direction, prompt, pos, options: [{ id: 0–3, text }] } | null }.
+export function liveQuizState(quizId) {
+  return callClass('live_quiz_state', { p_quiz: quizId });
+}
+
+// Student: answer the question on screen (option 0–3; seq = the question's seq, so a double tap
+// can't answer the next one) → the state + { right, correct_option, correct_text } or
+// + { locked: true } / { stale: true } (nothing counted).
+export function liveQuizAnswer(quizId, option, seq = null) {
+  return callClass('live_quiz_answer', { p_quiz: quizId, p_option: option, p_seq: seq });
+}
+
+// Listens to one live quiz topic (a private Realtime channel: the database's read policies decide
+// who may listen). onEvent(event, payload) for every broadcast; onStatus(status) with
+// 'SUBSCRIBED' | 'CHANNEL_ERROR' | 'TIMED_OUT' | 'CLOSED' (anything but SUBSCRIBED → the screen
+// polls). Returns a function that stops listening. Never throws.
+export function subscribeLive(topic, onEvent, onStatus = () => {}) {
+  let channel = null;
+  let stopped = false;
+  (async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data?.session?.access_token;
+      if (token) await supabase.realtime.setAuth(token);
+    } catch (e) {
+      console.warn("Live quiz: could not pass the sign-in to Realtime: " + (e?.message || e));
+    }
+    if (stopped) return;
+    try {
+      channel = supabase.channel(topic, { config: { private: true } });
+      channel.on('broadcast', { event: '*' }, (msg) => onEvent(msg?.event, msg?.payload ?? {}));
+      channel.subscribe((status) => { if (!stopped) onStatus(status); });
+    } catch (e) {
+      console.warn("Live quiz: could not listen: " + (e?.message || e));
+      onStatus('CHANNEL_ERROR');
+    }
+  })();
+  return () => {
+    stopped = true;
+    if (channel) {
+      try { supabase.removeChannel(channel); } catch { /* already gone */ }
+    }
+  };
 }
