@@ -26,8 +26,8 @@ export function ReadyPanel({ game, title, count, best, singlePack, onStart }) {
       <button type="button" onClick={onStart} style={{ ...btnPrimary, minHeight: 64, minWidth: 240, fontSize: 24, fontFamily: fontDisplay }}>
         {t("games.start")}
       </button>
-      {!singlePack && <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.bestNote")}</p>}
-      <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.noLevels")}</p>
+      {!singlePack && <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.bestNote")}</p>}
+      <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.noLevels")}</p>
     </div>
   );
 }
@@ -48,8 +48,8 @@ export function GameResult({ game, result, total, singlePack, best, saved, onAga
       {isListening && <div style={{ fontSize: 15, color: colors.muted }}>{t("games.time")} {t("games.seconds", { n: seconds(result.ms) })}</div>}
       {newBest && <div className="game-best" role="status" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 28, color: colors.gold }}>{t("games.newBest")}</div>}
       {singlePack && shownBest && !newBest && <div style={{ fontWeight: 700, color: colors.text }}>{bestText(game, shownBest)}</div>}
-      {!singlePack && <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.bestNote")}</p>}
-      <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.noLevels")}</p>
+      {!singlePack && <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.bestNote")}</p>}
+      <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.noLevels")}</p>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
         <button type="button" onClick={onBack} style={{ ...btnGhost, minHeight: 52, minWidth: 140, fontWeight: 700 }}>{t("games.back")}</button>
         <button type="button" onClick={onAgain} style={{ ...btnPrimary, minHeight: 52, minWidth: 160, fontWeight: 700 }}>{t("games.again")}</button>

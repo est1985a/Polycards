@@ -527,9 +527,10 @@ export default {
   "about.tickets.heading": "Tickets and Polyavatars",
   "about.tickets.p1": "You get a gacha ticket every 100 reviews (up to 1 a day), every 150 spelling bonus EXP, and every 10 Ranks. Your teacher can give you tickets too. Spin the gacha and collect Polyavatars!",
   "about.tickets.p2": "Special Polyavatars unlock every 10 ranks from Rank 80.", // DRAFT
-  "about.training.heading": "Training",
-  "about.training.p1": "Practice writing the alphabet in the Training tab.",
+  "about.training.heading": "Train & Play",
+  "about.training.p1": "Practice writing the alphabet in the Train & Play tab.", // DRAFT (tab renamed)
   "about.training.p2": "Write all 26 capital letters and all 26 small letters, and you get 1 gacha ticket for each.", // DRAFT
+  "about.training.p3": "Practice your pack words with games (Match Rush, Listening Pick and Scramble). Games don't change your My Deck levels.", // DRAFT
   "about.class.heading": "Class",
   "about.class.p1": "To join your teacher's class, open the menu, tap \"Join a class,\" and enter the join code from your teacher.",
   "about.class.p2": "In the Class tab, you can see this week's class ranking (words answered correctly by typing and handwriting, with nicknames, reset every Monday) and assignments from your teacher.",

@@ -53,7 +53,7 @@ export const ABOUT = {
     {
       icon: '🏋️',
       heading: 'about.training.heading',
-      paragraphs: ['about.training.p1', 'about.training.p2'],
+      paragraphs: ['about.training.p1', 'about.training.p2', 'about.training.p3'],
       when: 'training',
     },
     {

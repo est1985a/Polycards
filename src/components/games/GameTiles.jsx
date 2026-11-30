@@ -46,8 +46,30 @@ export function ControllerIcon({ size = 22 }) {
 }
 
 // One big tile per game: icon, name, one-line description. onPick(gameId).
-// compact: the smaller version used in the game picker pop-up.
-export function GameTile({ game, onPick, compact = false }) {
+// compact: the smaller version used in the game picker pop-up. stacked: icon above the text,
+// centered (three tiles side by side on wide screens, so names never break mid-word).
+export function GameTile({ game, onPick, compact = false, stacked = false }) {
+  const icon = (
+    <span style={{ flex: "none", width: compact ? 52 : 64, height: compact ? 52 : 64, borderRadius: 16, display: "grid", placeItems: "center", background: colors.surface2, color: colors.gold }}>
+      <GameIcon game={game} size={compact ? 32 : 40} />
+    </span>
+  );
+  const name = <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: compact ? 18 : 20, whiteSpace: "nowrap" }}>{t(`games.${game}.name`)}</span>;
+  const description = <span style={{ fontSize: 14, color: colors.muted }}>{t(`games.${game}.description`)}</span>;
+  if (stacked) {
+    return (
+      <button
+        type="button"
+        onClick={() => onPick(game)}
+        style={{
+          ...panel, display: "grid", justifyItems: "center", alignContent: "start", gap: 8, minHeight: 170, width: "100%",
+          textAlign: "center", cursor: "pointer", color: colors.text, borderColor: colors.gold, padding: "18px 14px",
+        }}
+      >
+        {icon}{name}{description}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -57,23 +79,19 @@ export function GameTile({ game, onPick, compact = false }) {
         textAlign: "left", cursor: "pointer", color: colors.text, borderColor: colors.gold,
       }}
     >
-      <span style={{ flex: "none", width: compact ? 52 : 64, height: compact ? 52 : 64, borderRadius: 16, display: "grid", placeItems: "center", background: colors.surface2, color: colors.gold }}>
-        <GameIcon game={game} size={compact ? 32 : 40} />
-      </span>
-      <span style={{ display: "grid", gap: 4, minWidth: 0 }}>
-        <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: compact ? 18 : 20 }}>{t(`games.${game}.name`)}</span>
-        <span style={{ fontSize: 14, color: colors.muted }}>{t(`games.${game}.description`)}</span>
-      </span>
+      {icon}
+      <span style={{ display: "grid", gap: 4, minWidth: 0 }}>{name}{description}</span>
       <span aria-hidden="true" style={{ marginLeft: "auto", fontSize: 24, color: colors.muted }}>›</span>
     </button>
   );
 }
 
-// The three tiles (1 column, or 3 / 2 columns when wide).
+// The three tiles: one column, or three stacked tiles side by side on wide screens.
 export function GameTileList({ onPick, wide = false, compact = false }) {
+  const row = wide && !compact;
   return (
-    <div style={{ display: "grid", gap: 12, gridTemplateColumns: wide && !compact ? "repeat(3, minmax(0, 1fr))" : "1fr" }}>
-      {GAME_IDS.map((g) => <GameTile key={g} game={g} onPick={onPick} compact={compact} />)}
+    <div style={{ display: "grid", gap: 12, gridTemplateColumns: row ? "repeat(3, minmax(0, 1fr))" : "1fr" }}>
+      {GAME_IDS.map((g) => <GameTile key={g} game={g} onPick={onPick} compact={compact} stacked={row} />)}
     </div>
   );
 }

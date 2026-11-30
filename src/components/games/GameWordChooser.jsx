@@ -146,8 +146,8 @@ export default function GameWordChooser({ game, myDecks = [], singleWordCount = 
         >
           {chosen && loading ? t("common.loading") : t("games.start")}
         </button>
-        {chosen && !single && <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.bestNote")}</p>}
-        <p style={{ margin: 0, fontSize: 13, color: colors.muted }}>{t("games.noLevels")}</p>
+        {chosen && !single && <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.bestNote")}</p>}
+        <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.noLevels")}</p>
       </div>
     </div>
   );
