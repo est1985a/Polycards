@@ -279,7 +279,7 @@ export default function Header({
   // zIndex 25: above everything sticky or fixed on the page (word list bar 5, drill button and tabs 10),
   // so the account menu and its close-on-tap-outside layer cover them; below the pop-ups (30, 40).
   const row = (
-    <div style={{ position: "relative", zIndex: 25, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: `${tight ? 6 : 16}px ${side}px`, "--dictionary-gutter": `${side}px` }}>
+    <div className="vt-header" style={{ position: "relative", zIndex: 25, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: `${tight ? 6 : 16}px ${side}px`, "--dictionary-gutter": `${side}px` }}>
       <Logo onHome={onHome} />
       {user && search && wide && (
         <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center", padding: "0 12px" }}>{search}</div>

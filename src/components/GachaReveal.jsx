@@ -45,7 +45,7 @@ export default function GachaReveal({ result, equipped, equipping, pulling, onEq
 
   return (
     <div
-      role="dialog" aria-modal="true" aria-label={t("gacha.result")}
+      role="dialog" aria-modal="true" aria-label={t("gacha.result")} data-no-press=""
       onClick={showCard ? undefined : () => setShowCard(true)}
       style={{
         position: "fixed", inset: 0, zIndex: 40, overflowY: "auto",

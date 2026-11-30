@@ -156,10 +156,11 @@ function MasteredButton({ count, loading, onOpen }) {
 // One deck in マイデッキ. Tapping the row reviews this deck's due cards; × removes it.
 // onGames: the game-controller button (the game picker for this pack). It sits at the LEFT of the
 // row, far from ×, so it can't be mis-tapped as remove. null = no button (追加した単語).
-function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = null }) {
+// index: its place in the list; rows come in 30 ms apart (.deck-row-in), the 9th and later together.
+function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = null, index = 0 }) {
   const source = deck.source ?? [deck.units?.textbooks?.name, deck.units?.name].filter(Boolean).join(" · ");
   return (
-    <div style={{ display: "flex", alignItems: "stretch", minHeight: 60, background: colors.surface, border: `2px solid ${colors.line}`, borderRadius: 16 }}>
+    <div className="deck-row-in" style={{ animationDelay: `${Math.min(index, 7) * 30}ms`, display: "flex", alignItems: "stretch", minHeight: 60, background: colors.surface, border: `2px solid ${colors.line}`, borderRadius: 16 }}>
       {onGames && (
         <button
           type="button"
@@ -245,9 +246,10 @@ export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar =
           </button>
         </div>
       ) : (
-        rows.map((deck) => (
+        rows.map((deck, i) => (
           <DeckRow
             key={deck.id}
+            index={i}
             deck={deck}
             due={dueByDeck[deck.id] || 0}
             loading={loading}

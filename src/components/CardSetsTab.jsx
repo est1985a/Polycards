@@ -85,6 +85,7 @@ export default function CardSetsTab({ textbooks, loading, collections = null, pa
   const deckRow = (deck) => (
     <NavRow
       key={deck.id}
+      packId={deck.id}
       title={deck.name}
       pill={tx("cardSets.wordCount", { n: count(deck.wordCount), count: deck.wordCount })}
       badge={isDeckAdded(myDeckIds, deck.id) && <AddedBadge label={addedLabel ?? t("cardSets.addedBadge")} />}

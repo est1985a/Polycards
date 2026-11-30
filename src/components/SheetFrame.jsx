@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { colors, fontDisplay } from '../styles/theme';
 import { shouldCloseSheet } from '../lib/sheet';
+import { closeSheet } from '../lib/transitions';
 import { t } from '../i18n';
 
 // The box of a pop-up: a sticky title row with ×, then the content. Without the portal, so tests
@@ -47,7 +48,7 @@ export default function SheetFrame({ titleId, title, onClose, className, childre
     const onKey = (e) => {
       const all = document.querySelectorAll('.review-plan-backdrop');
       if (all.length && all[all.length - 1] !== backdropRef.current) return;
-      if (shouldCloseSheet(e)) latestClose.current();
+      if (shouldCloseSheet(e)) closeSheet(backdropRef.current, () => latestClose.current());
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -56,14 +57,17 @@ export default function SheetFrame({ titleId, title, onClose, className, childre
     };
   }, []);
 
+  // ×, Escape and the backdrop: the pop-up fades out where the browser can (closeSheet).
+  const close = () => closeSheet(backdropRef.current, () => latestClose.current());
+
   return createPortal(
     <div
       ref={backdropRef}
       className="review-plan-backdrop"
-      onClick={(e) => { if (shouldCloseSheet(e)) onClose(); }}
+      onClick={(e) => { if (shouldCloseSheet(e)) close(); }}
       style={{ background: `color-mix(in srgb, ${colors.bg} 75%, transparent)` }}
     >
-      <SheetBox titleId={titleId} title={title} onClose={onClose} closeRef={closeRef} className={className}>
+      <SheetBox titleId={titleId} title={title} onClose={close} closeRef={closeRef} className={className}>
         {children}
       </SheetBox>
     </div>,

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { colors, fontDisplay } from '../styles/theme';
 import { groupReviewPlan } from '../lib/schedule';
 import { shouldCloseSheet } from '../lib/sheet';
+import { closeSheet } from '../lib/transitions';
 import { t, tx } from '../i18n';
 
 // One section (今日 or 明日): its total, then one row per hour that has cards.
@@ -42,10 +43,13 @@ function PlanSection({ title, section, emptyText }) {
 // rows: from fetchReviewPlanRows(), or null while loading.
 export default function ReviewPlanSheet({ rows, now, onClose }) {
   const closeRef = useRef(null);
+  const backdropRef = useRef(null);
+  // ×, Escape and the backdrop: the pop-up fades out where the browser can (closeSheet).
+  const close = () => closeSheet(backdropRef.current, onClose);
 
   useEffect(() => {
     closeRef.current?.focus();
-    const onKey = (e) => { if (shouldCloseSheet(e)) onClose(); };
+    const onKey = (e) => { if (shouldCloseSheet(e)) closeSheet(backdropRef.current, onClose); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
@@ -54,8 +58,9 @@ export default function ReviewPlanSheet({ rows, now, onClose }) {
 
   return (
     <div
+      ref={backdropRef}
       className="review-plan-backdrop"
-      onClick={(e) => { if (shouldCloseSheet(e)) onClose(); }}
+      onClick={(e) => { if (shouldCloseSheet(e)) close(); }}
       style={{ background: `color-mix(in srgb, ${colors.bg} 75%, transparent)` }}
     >
       <div
@@ -69,7 +74,7 @@ export default function ReviewPlanSheet({ rows, now, onClose }) {
           <h2 id="review-plan-title" style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{t("reviewPlan.title")}</h2>
           <button
             ref={closeRef}
-            onClick={onClose}
+            onClick={close}
             aria-label={t("common.close")}
             style={{ width: 44, height: 44, marginRight: -10, background: "transparent", border: "none", color: colors.muted, fontSize: 26, lineHeight: 1, cursor: "pointer" }}
           >

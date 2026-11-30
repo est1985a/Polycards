@@ -10,6 +10,7 @@ import { HANDWRITING_ENABLED } from './handwriting/config';
 import { nextReviewSummary, jstDateKey } from './lib/schedule';
 import { singleFlight } from './lib/gacha';
 import { openScreen, leaveScreen, reviewKept } from './lib/screens';
+import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transitions';
 import { testLoginEmail, LOGIN_FAILED_MESSAGE, SESSION_EXPIRED_MESSAGE, OAUTH_NOTICES, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
 import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride } from './lib/settings';
@@ -779,17 +780,24 @@ function App() {
 
   // Settings and stats: which one is open and where each was opened from (src/lib/screens.js).
   const screens = { view, settingsFrom, statsFrom };
+  // Push when a screen opens; pop when it goes back to the one underneath (settings ⇄ stats).
   function showScreen(next) {
-    setSettingsFrom(next.settingsFrom);
-    setStatsFrom(next.statsFrom);
-    setView(next.view);
-    window.scrollTo(0, 0);
+    const back = next.view !== view && next.view === screens[`${view}From`];
+    return navigate(back ? "pop" : "push", () => {
+      setSettingsFrom(next.settingsFrom);
+      setStatsFrom(next.statsFrom);
+      setView(next.view);
+      window.scrollTo(0, 0);
+    });
   }
 
   // 戻る in settings or stats: back one step (a review behind them continues where it was).
   function leaveScreenNow() {
-    setView(leaveScreen(screens, !!activeSet));
-    window.scrollTo(0, 0);
+    const to = leaveScreen(screens, !!activeSet);
+    navigate(to === "study" ? "fade" : "pop", () => {
+      setView(to);
+      window.scrollTo(0, 0);
+    });
   }
 
   // Settings and stats are full pages, but students tap the empty space beside them (the page
@@ -809,7 +817,7 @@ function App() {
     setAboutOpen(false);
     setReveal(null);
     const next = openScreen(screens, "stats");
-    showScreen(next);
+    await showScreen(next);
     if (!next.reload) return;
     const load = ++statsLoad.current;
     setStatsData(null);
@@ -869,16 +877,21 @@ function App() {
     setPlanOpen(false);
     setAboutOpen(false);
     setGachaError(null);
-    setView("gacha");
-    window.scrollTo(0, 0);
+    if (view === "gacha") return;
+    navigate(view === "collection" ? "pop" : "push", () => {
+      setView("gacha");
+      window.scrollTo(0, 0);
+    });
   }
 
   // from: 'gacha' (the gacha screen's link) or 'dashboard' (the avatar on the player card).
   async function openCollection(from = "gacha") {
-    setCollectionFrom(from);
-    setCollection(null);
-    setView("collection");
-    window.scrollTo(0, 0);
+    await navigate("push", () => {
+      setCollectionFrom(from);
+      setCollection(null);
+      setView("collection");
+      window.scrollTo(0, 0);
+    });
     try {
       setCollection(await api.fetchGachaCollection());
     } catch (e) {
@@ -889,13 +902,15 @@ function App() {
 
   // Back from the collection to where it was opened: the gacha screen, or the My Cards dashboard.
   function leaveCollection(from = collectionFrom) {
-    if (from === "dashboard") {
-      setView("dashboard");
-      setActiveTab("myCards");
+    navigate("pop", () => {
+      if (from === "dashboard") {
+        setView("dashboard");
+        setActiveTab("myCards");
+      } else {
+        setView("gacha");
+      }
       window.scrollTo(0, 0);
-    } else {
-      setView("gacha");
-    }
+    });
   }
 
   // Wear an owned avatar (from the reveal or the collection).
@@ -913,9 +928,11 @@ function App() {
 
   // A tab tapped on the gacha screens goes back to the dashboard on that tab.
   function leaveGachaTo(id) {
-    setView("dashboard");
-    setActiveTab(id);
-    window.scrollTo(0, 0);
+    navigate("pop", () => {
+      setView("dashboard");
+      setActiveTab(id);
+      window.scrollTo(0, 0);
+    });
   }
 
   const handleGoogleLogin = async () => {
@@ -972,6 +989,12 @@ function App() {
     window.scrollTo(0, 0);
   }
 
+  // The logo: leaving a review, drill or game crossfades; elsewhere it is instant, as before.
+  function leaveToHome() {
+    if (view === "study" || view === "game") navigate("fade", goHome);
+    else goHome();
+  }
+
   function beginSession(set) {
     setActiveSet(set);
     setSessionKey((k) => k + 1);
@@ -988,10 +1011,14 @@ function App() {
       // Which words the student already has (所持済み tags and the add button's counts).
       // Checked before the list shows, so the tags never make rows jump; null = unknown.
       const ownedWordIds = await api.fetchOwnedWordIds(session?.user?.id, words.map((w) => w.id));
-      setActiveSet({ id: deck.id, name: deck.name, cards: buildCards(words), ownedWordIds });
-      setWordListFrom(from);
-      setView("wordList");
-      window.scrollTo(0, 0);
+      // The tapped pack row's title morphs into the word list's title.
+      const shared = { from: `[data-vt-pack="${CSS.escape(String(deck.id))}"]`, to: "[data-vt-pack-title]", name: "pack-title" };
+      navigate("push", () => {
+        setActiveSet({ id: deck.id, name: deck.name, cards: buildCards(words), ownedWordIds });
+        setWordListFrom(from);
+        setView("wordList");
+        window.scrollTo(0, 0);
+      }, { shared });
     } catch {
       alert(t("cardSets.deckEmpty"));
     }
@@ -1027,10 +1054,12 @@ function App() {
 
   function leaveDictionaryPack() {
     const back = dictReturn || { view: "dashboard", tab: activeTab };
-    setDictReturn(null);
-    setActiveTab(back.tab);
-    setView(back.view);
-    window.scrollTo(0, 0);
+    navigate("pop", () => {
+      setDictReturn(null);
+      setActiveTab(back.tab);
+      setView(back.view);
+      window.scrollTo(0, 0);
+    });
   }
 
   // My Cards: SRS review of due cards (all decks, or one deck)
@@ -1091,9 +1120,12 @@ function App() {
     setLoadingDeck(true);
     try {
       await api.waitForPendingSaves(); // include a card mastered in the review that just ended
-      setMasteredCards(await api.fetchMasteredCards());
-      setView("mastered");
-      window.scrollTo(0, 0);
+      const cards = await api.fetchMasteredCards();
+      navigate("push", () => {
+        setMasteredCards(cards);
+        setView("mastered");
+        window.scrollTo(0, 0);
+      });
     } catch (e) {
       alert(e.message);
     }
@@ -1187,10 +1219,25 @@ function App() {
   // Word list / pack opening: to the My Cards dashboard. cardSetsPath is kept, so the Card Sets
   // tab still comes back to the same deck list.
   function goToMyDeck() {
-    setPackResult(null);
-    setView("dashboard");
-    setActiveTab("myCards");
-    window.scrollTo(0, 0);
+    const update = () => {
+      setPackResult(null);
+      setView("dashboard");
+      setActiveTab("myCards");
+      window.scrollTo(0, 0);
+    };
+    // From the pack opening (its own animation): instant, as before.
+    if (packResult) update();
+    else navigate("pop", update);
+  }
+
+  // Back buttons of the word list and Mastered, and leaving a review / drill: to the dashboard.
+  // A review only crossfades (no slide), and only once it is closed, so it never meets the card flip.
+  function backToDashboard() {
+    // From a word list back to its pack list: the title morphs back into the pack row.
+    const shared = view === "wordList" && activeSet
+      ? { from: "[data-vt-pack-title]", to: `[data-vt-pack="${CSS.escape(String(activeSet.id))}"]`, name: "pack-title" }
+      : null;
+    navigate(view === "study" ? "fade" : "pop", () => setView("dashboard"), { shared });
   }
 
   // Pack opening: 今すぐ復習する reviews this pack's due cards (its new words are due at once).
@@ -1224,8 +1271,13 @@ function App() {
   // Each Card Sets screen starts at the top of the page. The school level is saved for next visit.
   function navigateCardSets(path) {
     if (path.level !== cardSetsPath.level) saveSchoolLevel(window.localStorage, path.level);
-    setCardSetsPath(path);
-    window.scrollTo(0, 0);
+    const move = cardSetsMove(cardSetsPath, path, collectionsData);
+    const update = () => {
+      setCardSetsPath(path);
+      window.scrollTo(0, 0);
+    };
+    if (move) navigate(move, update);
+    else update();
   }
 
   // Each 先生 screen starts at the top of the page.
@@ -1236,8 +1288,13 @@ function App() {
 
   // Each Training screen starts at the top of the page.
   function navigateTraining(path) {
-    setTrainingPath(path);
-    window.scrollTo(0, 0);
+    const move = trainingMove(trainingPath, path);
+    const update = () => {
+      setTrainingPath(path);
+      window.scrollTo(0, 0);
+    };
+    if (move) navigate(move, update);
+    else update();
   }
 
   // A letter in ABCを書こう got all 4 boxes green: a ✓ on the grid at once, and saved on the account
@@ -1344,18 +1401,26 @@ function App() {
 
   function leaveGame() {
     const from = gamePlay?.from ?? { view: "dashboard", tab: activeTab };
-    setGamePlay(null);
-    setActiveTab(from.tab);
-    setView(from.view);
-    window.scrollTo(0, 0);
+    navigate("fade", () => {
+      setGamePlay(null);
+      setActiveTab(from.tab);
+      setView(from.view);
+      window.scrollTo(0, 0);
+    });
   }
 
   // Tapping Card Sets (or Training, or 先生) while already on it goes back to its first screen.
   function changeTab(id) {
-    if (id === "cardSets" && activeTab === "cardSets") setCardSetsPath((p) => ({ screen: "hub", level: p.level }));
-    if (id === "training" && activeTab === "training") setTrainingPath(TRAINING_START);
-    if (id === "teacher" && activeTab === "teacher") setTeacherPath((p) => ({ ...TEACHER_START, archived: p.archived }));
-    setActiveTab(id);
+    const update = () => {
+      if (id === "cardSets" && activeTab === "cardSets") setCardSetsPath((p) => ({ screen: "hub", level: p.level }));
+      if (id === "training" && activeTab === "training") setTrainingPath(TRAINING_START);
+      if (id === "teacher" && activeTab === "teacher") setTeacherPath((p) => ({ ...TEACHER_START, archived: p.archived }));
+      setActiveTab(id);
+    };
+    const direction = tabDirection(tabs, activeTab, id);
+    if (direction) navigate(direction, update);
+    else if (id === activeTab && ((id === "cardSets" && cardSetsPath.screen !== "hub") || (id === "training" && trainingPath.screen !== "menu"))) navigate("pop", update);
+    else update();
   }
 
   // The tall low-poly header is only on My Cards; other screens get the compact one.
@@ -1391,7 +1456,7 @@ function App() {
       <div className="app-backdrop" aria-hidden="true" />
       <div className={fill} style={wide ? { ...wrap, maxWidth: wideLayout.maxWidth } : wrap} data-page-space="">
         <Header
-          variant={bandHeader ? "band" : "compact"} user={session?.user} onSignOut={handleLogout} onHome={goHome} wide={wide}
+          variant={bandHeader ? "band" : "compact"} user={session?.user} onSignOut={handleLogout} onHome={leaveToHome} wide={wide}
           gacha={gacha} pulseGacha={gachaPulse} onOpenGacha={openGacha}
           rank={rank} newTheme={hasNewTheme} onOpenStats={openStats} onOpenSettings={openSettings} onOpenHelp={() => setAboutOpen(true)}
           onOpenJoinClass={() => setJoinOpen(true)}
@@ -1600,7 +1665,7 @@ function App() {
                       label={view === "wordList" && wordListFrom === "class" ? t("common.backToClass")
                         : view === "wordList" && wordListFrom === "dictionary" ? t("settings.back")
                         : (view === "wordList" && pathTitle(cardSetsPath, libraryData, collectionsData)) || t("common.backToDashboard")}
-                      onClick={view === "wordList" && wordListFrom === "dictionary" ? leaveDictionaryPack : () => setView("dashboard")}
+                      onClick={view === "wordList" && wordListFrom === "dictionary" ? leaveDictionaryPack : backToDashboard}
                     />
                   </div>
                 )}
@@ -1653,7 +1718,7 @@ function App() {
                     isAdded={myDeckIds.includes(activeSet.id)}
                     saving={savingDeck}
                     onAddDeck={addDeck}
-                    onBack={() => setView("dashboard")}
+                    onBack={backToDashboard}
                     countMoreDue={countMoreDue}
                     onContinue={continueReview}
                     continuing={loadingDeck}

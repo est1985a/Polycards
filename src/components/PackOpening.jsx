@@ -195,7 +195,7 @@ export default function PackOpening({ summary, onClose, onReview = null, onGoToM
 
   return (
     <div
-      role="dialog" aria-modal="true" aria-label={t("pack.dialog")}
+      role="dialog" aria-modal="true" aria-label={t("pack.dialog")} data-no-press=""
       onClick={done ? undefined : () => setPhase("done")}
       style={{
         position: "fixed", inset: 0, zIndex: 40, overflowY: "auto",
