@@ -2,6 +2,7 @@
 import { posKey } from "../partsOfSpeech.js";
 import { shuffleWith } from "./random.js";
 import { scrambleUsable } from "./scramble.js";
+import { memoryWords } from "./memory.js";
 import { MIN_WORDS, MATCH_MIX_MAX, ROUND_SIZE, MAX_PACKS } from "./config.js";
 
 // A library word row (words: id, english, japanese, alt_answers, audio_path, pos) → a game word.
@@ -42,8 +43,10 @@ export function enoughWords(game, words) {
 }
 
 // The words for one game, in a random order. Match Rush: every word of a single pack, at most
-// 24 from a mix or Random from My Deck. Listening Pick / Scramble: a random 10.
+// 24 from a mix or Random from My Deck. Memory: up to 6 that don't conflict. Listening Pick /
+// Scramble: a random 10.
 export function gameWords(game, words, { singlePack = false } = {}, rng = Math.random) {
+  if (game === "memory") return memoryWords(usableWords(game, words), rng);
   const usable = shuffleWith(usableWords(game, words), rng);
   if (game === "match") return singlePack ? usable : usable.slice(0, MATCH_MIX_MAX);
   return usable.slice(0, ROUND_SIZE);

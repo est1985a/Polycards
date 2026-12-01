@@ -204,6 +204,10 @@ export default {
   "games.listening.description": "音声を聞いて、正しい意味を選ぼう！",
   "games.scramble.name": "並べかえ",
   "games.scramble.description": "文字を並べかえて英単語をつくろう！",
+  "games.memory.name": "神経衰弱", // DRAFT
+  "games.memory.description": "カードをめくって、英語と日本語のペアを見つけよう！", // DRAFT
+  "games.memory.pairs": "ペア {n} / {total}", // DRAFT: Memory progress
+  "games.memory.cardAria": "カード {n}（うら）", // DRAFT: read aloud for a face-down card
   "games.choose.title": "単語をえらぶ",
   "games.choose.limit": "パックは5つまで",
   "games.choose.count": "{n}/5",

@@ -59,7 +59,7 @@ describe('playing every game calls nothing but the allowed api', () => {
     spies.saveGameResult.mockResolvedValue({ best_ms: 1000, best_score: 0, plays: 1, is_new_best: true });
   });
 
-  it('loads, sets up and plays Match Rush, Listening Pick and Scramble to the end', async () => {
+  it('loads, sets up and plays every game to the end', async () => {
     const { wordCache } = await import('./load');
     const { setupGame, playRound } = await import('./play');
     const { matchTap } = await import('./match');
@@ -94,6 +94,16 @@ describe('playing every game calls nothing but the allowed api', () => {
       }
       expect(isSolved(st)).toBe(true);
     }
+
+    // Memory: every pair found, with a mismatch first
+    const { memoryTap, memoryHide } = await import('./memory');
+    let me = setupGame('memory', words, true).start;
+    const [c0, c1] = me.cards.filter((c) => c.side === 'en');
+    me = memoryHide(memoryTap(memoryTap(me, c0.key), c1.key));
+    for (const c of me.cards.filter((x) => x.side === 'en')) {
+      me = memoryTap(memoryTap(me, c.key), me.cards.find((x) => x.wordId === c.wordId && x.side === 'jp').key);
+    }
+    expect(me.done).toBe(true);
 
     for (const name of FORBIDDEN_API) expect(spies[name], name).not.toHaveBeenCalled();
     expect(spies.saveGameResult).not.toHaveBeenCalled(); // only GameScreen saves, at the end

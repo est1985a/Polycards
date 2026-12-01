@@ -216,6 +216,10 @@ export default {
   "games.listening.description": "Listen and choose the right meaning!",
   "games.scramble.name": "Scramble",
   "games.scramble.description": "Put the letters in order to spell the word!",
+  "games.memory.name": "Memory", // DRAFT
+  "games.memory.description": "Turn over the cards and find the English and Japanese pairs!", // DRAFT
+  "games.memory.pairs": "Pairs {n} / {total}", // DRAFT
+  "games.memory.cardAria": "Card {n} (face down)", // DRAFT
   "games.choose.title": "Choose your words",
   "games.choose.limit": "Up to 5 packs",
   "games.choose.count": "{n}/5",

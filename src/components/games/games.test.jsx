@@ -11,6 +11,8 @@ const { ReadyPanel, GameResult } = await import('./GameScreen');
 const { MatchBoard } = await import('./MatchRush');
 const { AnswerRow } = await import('./Scramble');
 const { OptionButton } = await import('./ListeningPick');
+const { default: Memory } = await import('./Memory');
+const { memoryStart } = await import('../../lib/games/memory');
 const { GamePickerBody } = await import('./GamePickerSheet');
 const MyCardsTab = (await import('../MyCardsTab')).default;
 const { matchStart, buildBoards } = await import('../../lib/games/match');
@@ -155,6 +157,15 @@ describe('game boards', () => {
     expect(h.match(/border:2px dashed/g)).toHaveLength(9);
   });
 
+  it('Memory: 12 face-down cards, 4 across on wide screens, the words hidden', () => {
+    const h = renderToStaticMarkup(<Memory start={memoryStart(words, seededRandom(3))} wide onProgress={() => {}} onDone={() => {}} />);
+    expect(h.match(/class="memory-card"/g)).toHaveLength(12);
+    expect(h).toContain('repeat(4, minmax(0, 1fr))');
+    expect(h.match(/aria-pressed="false"/g)).toHaveLength(12);
+    expect(h).toContain('aria-label="カード 1（うら）"');
+    expect(h).not.toContain('class="memory-card-inner is-up"');
+  });
+
   it('Listening: the right answer gets ✓ after answering', () => {
     expect(renderToStaticMarkup(<OptionButton text="犬" state="right" disabled onPick={() => {}} />)).toContain('✓');
     expect(renderToStaticMarkup(<OptionButton text="犬" state="idle" onPick={() => {}} />)).not.toContain('✓');
@@ -166,7 +177,7 @@ describe('game picker and My Deck rows', () => {
     const h = renderToStaticMarkup(<GamePickerBody deckName="Unit 1" message="単語が足りません" onPick={() => {}} />);
     expect(h).toContain('Unit 1');
     expect(h).toContain('単語が足りません');
-    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ']) expect(h).toContain(name);
+    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱']) expect(h).toContain(name);
   });
 
   it('My Deck: a game button at the start of each pack row (far from ×), not on 追加した単語', () => {

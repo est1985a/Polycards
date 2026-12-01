@@ -470,6 +470,20 @@ p {
 :root[data-reduce-motion="true"] .game-float { animation-name: polycards-game-float-fade; }
 :root[data-reduce-motion="true"] .game-best { animation-name: polycards-practice-fade; }
 
+/* 神経衰弱 / Memory (Memory.jsx): each card turns over in 3D like the review cards. */
+.memory-card-inner {
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1.15);
+}
+.memory-card-inner.is-up { transform: rotateY(180deg); }
+.memory-card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.memory-card-front { transform: rotateY(180deg); }
+.memory-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .memory-card-inner { transition: none; }
+}
+:root[data-reduce-motion="true"] .memory-card-inner { transition: none; }
+
 /* Live quiz (src/components/live/): a student pops into the lobby or onto the podium, the race
    bars slide toward the goal, the combo pops. The lockout bar (2 s after a wrong answer) empties
    in every mode, because it tells the student when they can answer again.

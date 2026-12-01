@@ -2,6 +2,7 @@
 import { gameWords, usableWords } from './words';
 import { buildBoards, matchStart } from './match';
 import { buildListening } from './listening';
+import { memoryStart } from './memory';
 import { seconds } from './scoring';
 import { isScoreGame } from './config';
 import { speakWord } from '../speech';
@@ -11,6 +12,7 @@ import { t } from '../../i18n';
 export function setupGame(game, baseWords, singlePack, rng = Math.random) {
   const words = gameWords(game, baseWords, { singlePack }, rng);
   if (game === "match") return { game, count: words.length, start: matchStart(buildBoards(words, rng)) };
+  if (game === "memory") return { game, count: words.length, start: memoryStart(words, rng) };
   if (game === "listening") return { game, count: words.length, rounds: buildListening(words, usableWords("listening", baseWords), rng) };
   return { game, count: words.length, words };
 }
