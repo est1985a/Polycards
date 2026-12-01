@@ -87,6 +87,23 @@ describe('scoring', () => {
     expect(isBetter('listening', { score: 8, ms: 20000 }, { score: 8, ms: 21000 })).toBe(true);
     expect(isBetter('listening', { score: 7, ms: 1000 }, { score: 8, ms: 60000 })).toBe(false);
   });
+  it('every best id: score games by correct then time, the rest by time', () => {
+    for (const g of ['listening', 'speed', 'rain', 'rain_typing']) {
+      expect(isBetter(g, { score: 9, ms: 90000 }, { score: 8, ms: 20000 }), g).toBe(true);
+      expect(isBetter(g, { score: 8, ms: 20000 }, { score: 8, ms: 21000 }), g).toBe(true);
+      expect(isBetter(g, { score: 8, ms: 60000 }, { score: 8, ms: 60000 }), g).toBe(false);
+      expect(isBetter(g, { score: 7, ms: 1000 }, { score: 8, ms: 60000 }), g).toBe(false);
+    }
+    for (const g of ['match', 'scramble', 'memory', 'possort']) {
+      expect(isBetter(g, { score: 0, ms: 30000 }, { score: 0, ms: 31000 }), g).toBe(true);
+      expect(isBetter(g, { score: 0, ms: 31000 }, { score: 0, ms: 30000 }), g).toBe(false);
+    }
+  });
+  it('bestsByDeck keeps the two Word Rain ids apart', () => {
+    const rows = [{ deck_id: 'd1', game: 'rain', best_ms: 50000, best_score: 12 }, { deck_id: 'd1', game: 'rain_typing', best_ms: 90000, best_score: 7 }];
+    expect(bestsByDeck(rows, 'rain')).toEqual({ d1: { score: 12, ms: 50000 } });
+    expect(bestsByDeck(rows, 'rain_typing')).toEqual({ d1: { score: 7, ms: 90000 } });
+  });
   it('seconds and saved rows', () => {
     expect(seconds(42345)).toBe('42.3');
     expect(seconds(-5)).toBe('0.0');

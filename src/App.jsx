@@ -1711,7 +1711,7 @@ function App() {
                     title={gamePlay.title}
                     baseWords={gamePlay.words}
                     deckId={gamePlay.deckId}
-                    best={gamePlay.deckId ? bestsByDeck(gameBests, gamePlay.game)[gamePlay.deckId] ?? null : null}
+                    bestFor={(id) => (gamePlay.deckId ? bestsByDeck(gameBests, id)[gamePlay.deckId] ?? null : null)}
                     speech={speech}
                     wide={wide}
                     onBack={leaveGame}

@@ -3,6 +3,7 @@ import { gameWords, usableWords } from './words';
 import { buildBoards, matchStart } from './match';
 import { buildListening } from './listening';
 import { seconds } from './scoring';
+import { isScoreGame } from './config';
 import { speakWord } from '../speech';
 import { t } from '../../i18n';
 
@@ -22,6 +23,6 @@ export function playRound(round, slow = false) {
 // A pack's best for this game, as a short line: "ベスト 42.3秒" or "ベスト 正解 8"; null = none.
 export function bestText(game, best) {
   if (!best) return null;
-  const value = game === "listening" ? `${t("games.correct")} ${best.score}` : t("games.seconds", { n: seconds(best.ms) });
+  const value = isScoreGame(game) ? `${t("games.correct")} ${best.score}` : t("games.seconds", { n: seconds(best.ms) });
   return `${t("games.best")} ${value}`;
 }

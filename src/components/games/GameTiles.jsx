@@ -2,7 +2,7 @@ import { colors, fontDisplay, panel } from '../../styles/theme';
 import { GAME_IDS } from '../../lib/games/config';
 import { t } from '../../i18n';
 
-// Icons of the three games (current text color, decorative).
+// Icons of the games (current text color, decorative).
 export function GameIcon({ game, size = 40 }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true, style: { display: "block" } };
   if (game === "match") {
@@ -86,11 +86,11 @@ export function GameTile({ game, onPick, compact = false, stacked = false }) {
   );
 }
 
-// The three tiles: one column, or three stacked tiles side by side on wide screens.
+// The tiles: one column, or stacked tiles four to a row on wide screens (4 + 3).
 export function GameTileList({ onPick, wide = false, compact = false }) {
   const row = wide && !compact;
   return (
-    <div style={{ display: "grid", gap: 12, gridTemplateColumns: row ? "repeat(3, minmax(0, 1fr))" : "1fr" }}>
+    <div style={{ display: "grid", gap: 12, gridTemplateColumns: row ? "repeat(4, minmax(0, 1fr))" : "1fr" }}>
       {GAME_IDS.map((g) => <GameTile key={g} game={g} onPick={onPick} compact={compact} stacked={row} />)}
     </div>
   );

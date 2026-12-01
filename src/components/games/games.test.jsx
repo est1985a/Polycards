@@ -125,6 +125,21 @@ describe('ready screen and result', () => {
   });
 });
 
+describe('score games', () => {
+  it('a failed save (null, e.g. before the SQL is run) still shows the result, without ベスト更新！', () => {
+    const h = renderToStaticMarkup(<GameResult game="listening" result={{ score: 7, ms: 50000 }} total={10} singlePack best={null}
+      saved={null} onAgain={() => {}} onBack={() => {}} />);
+    expect(h).toContain('7 / 10');
+    expect(h).not.toContain('ベスト更新！');
+    expect(h).toContain('もう一度');
+  });
+
+  it('the ready screen can show an extra control above スタート', () => {
+    const h = renderToStaticMarkup(<ReadyPanel game="match" title="Unit 1" count={6} best={null} singlePack extra={<span id="extra-x" />} onStart={() => {}} />);
+    expect(h.indexOf('extra-x')).toBeLessThan(h.indexOf('>スタート<'));
+  });
+});
+
 describe('game boards', () => {
   const words = Array.from({ length: 6 }, (_, i) => ({ id: `w${i}`, en: `word${i}`, jp: `ことば${i}`, alts: [], pos: null, audioPath: null }));
 

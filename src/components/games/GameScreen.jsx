@@ -3,6 +3,7 @@ import { colors, fontDisplay, panel, btnPrimary, btnGhost } from '../../styles/t
 import { gameWords } from '../../lib/games/words';
 import { setupGame, playRound, bestText } from '../../lib/games/play';
 import { seconds } from '../../lib/games/scoring';
+import { isScoreGame } from '../../lib/games/config';
 import { useGameClock } from '../../lib/games/useGameClock';
 import { saveGameResult } from '../../lib/api';
 import BackButton from '../BackButton';
@@ -14,14 +15,17 @@ import { t } from '../../i18n';
 
 
 // The ready screen (every way into a game ends here): the game, the words, the best, スタート.
-export function ReadyPanel({ game, title, count, best, singlePack, onStart }) {
-  const line = singlePack ? bestText(game, best) : null;
+// bestGame: the id the best is kept under (Word Rain's typing mode has its own); extra: a control
+// shown above スタート (Word Rain's タップ / タイピング switch).
+export function ReadyPanel({ game, bestGame = game, title, count, best, singlePack, extra = null, onStart }) {
+  const line = singlePack ? bestText(bestGame, best) : null;
   return (
     <div style={{ ...panel, display: "grid", gap: 14, justifyItems: "center", textAlign: "center", padding: 28, width: "100%", maxWidth: 560, margin: "auto", boxSizing: "border-box" }}>
       <span style={{ color: colors.gold }}><GameIcon game={game} size={64} /></span>
       <h2 style={{ margin: 0, fontFamily: fontDisplay, fontSize: 30, fontWeight: 700, color: colors.text }}>{t(`games.${game}.name`)}</h2>
       <p style={{ margin: 0, fontSize: 16, color: colors.text }}>{t(`games.${game}.description`)}</p>
       <p style={{ margin: 0, fontSize: 14, color: colors.muted }}>{title} · {t("games.wordCount", { n: count, count })}</p>
+      {extra}
       {line && <p style={{ margin: 0, fontWeight: 700, color: colors.gold }}>{line}</p>}
       <button type="button" onClick={onStart} style={{ ...btnPrimary, minHeight: 64, minWidth: 240, fontSize: 24, fontFamily: fontDisplay }}>
         {t("games.start")}
@@ -34,20 +38,22 @@ export function ReadyPanel({ game, title, count, best, singlePack, onStart }) {
 
 // The result: the time (or correct count), and for a single pack the best and ベスト更新！.
 // saved: what save_game_result answered (null = not saved / still saving / a mix).
-export function GameResult({ game, result, total, singlePack, best, saved, onAgain, onBack }) {
-  const isListening = game === "listening";
+// bestGame: the id the best is kept under. Speed Quiz shows only the count (its time is always 60 s).
+export function GameResult({ game, bestGame = game, result, total, singlePack, best, saved, onAgain, onBack }) {
+  const scored = isScoreGame(bestGame);
+  const timed = game !== "speed";
   const newBest = !!saved?.is_new_best;
   const shownBest = saved ? { score: saved.best_score, ms: saved.best_ms } : best;
   return (
     <div style={{ ...panel, display: "grid", gap: 14, justifyItems: "center", textAlign: "center", padding: 28, width: "100%", maxWidth: 560, margin: "auto", boxSizing: "border-box" }}>
       <span style={{ color: colors.gold }}><GameIcon game={game} size={48} /></span>
-      <div style={{ fontSize: 15, color: colors.muted }}>{isListening ? t("games.correct") : t("games.time")}</div>
+      <div style={{ fontSize: 15, color: colors.muted }}>{scored ? t("games.correct") : t("games.time")}</div>
       <div style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 56, lineHeight: 1, color: colors.gold }}>
-        {isListening ? t("games.score", { n: result.score, total }) : t("games.seconds", { n: seconds(result.ms) })}
+        {!scored ? t("games.seconds", { n: seconds(result.ms) }) : timed ? t("games.score", { n: result.score, total }) : result.score}
       </div>
-      {isListening && <div style={{ fontSize: 15, color: colors.muted }}>{t("games.time")} {t("games.seconds", { n: seconds(result.ms) })}</div>}
+      {scored && timed && <div style={{ fontSize: 15, color: colors.muted }}>{t("games.time")} {t("games.seconds", { n: seconds(result.ms) })}</div>}
       {newBest && <div className="game-best" role="status" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 28, color: colors.gold }}>{t("games.newBest")}</div>}
-      {singlePack && shownBest && !newBest && <div style={{ fontWeight: 700, color: colors.text }}>{bestText(game, shownBest)}</div>}
+      {singlePack && shownBest && !newBest && <div style={{ fontWeight: 700, color: colors.text }}>{bestText(bestGame, shownBest)}</div>}
       {!singlePack && <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.bestNote")}</p>}
       <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("games.noLevels")}</p>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
@@ -60,9 +66,12 @@ export function GameResult({ game, result, total, singlePack, best, saved, onAga
 
 // A whole game: ready (スタート) → play → result → もう一度 (ready again, new random words) / もどる.
 // baseWords: every word of the chosen source; deckId: the single pack (bests saved), else null.
-// best: the saved best for this pack ({ score, ms } or null). onSaved(row): a result was saved.
-export default function GameScreen({ game, title, baseWords, deckId = null, best = null, speech = null, wide = false, onBack, onSaved = () => {} }) {
+// bestFor(id): the saved best for this pack under that best id ({ score, ms } or null).
+// onSaved(row): a result was saved.
+export default function GameScreen({ game, title, baseWords, deckId = null, bestFor = () => null, speech = null, wide = false, onBack, onSaved = () => {} }) {
   const singlePack = deckId != null;
+  const bestGame = game;
+  const best = bestFor(bestGame);
   const [phase, setPhase] = useState("ready");
   const [setup, setSetup] = useState(null);
   const [round, setRound] = useState(0);
@@ -99,13 +108,13 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
     setResult(res);
     setPhase("result");
     if (singlePack) {
-      saveGameResult(deckId, game, score, ms).then((row) => {
+      saveGameResult(deckId, bestGame, score, ms).then((row) => {
         if (!row) return;
         setSaved(row);
-        onSaved({ deck_id: deckId, game, best_ms: row.best_ms, best_score: row.best_score, plays: row.plays });
+        onSaved({ deck_id: deckId, game: bestGame, best_ms: row.best_ms, best_score: row.best_score, plays: row.plays });
       });
     }
-  }, [stopClock, singlePack, deckId, game, onSaved]);
+  }, [stopClock, singlePack, deckId, bestGame, onSaved]);
 
   const time = clock.elapsed + penalty;
   return (
@@ -124,12 +133,12 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
           </div>
         )}
       </div>
-      {phase === "ready" && <ReadyPanel game={game} title={title} count={preview} best={best} singlePack={singlePack} onStart={start} />}
+      {phase === "ready" && <ReadyPanel game={game} bestGame={bestGame} title={title} count={preview} best={best} singlePack={singlePack} onStart={start} />}
       {phase === "play" && setup?.game === "match" && <MatchRush key={round} start={setup.start} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "listening" && <ListeningPick key={round} rounds={setup.rounds} slow={slow} wide={wide} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "scramble" && <Scramble key={round} words={setup.words} slow={slow} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "result" && result && (
-        <GameResult game={game} result={result} total={setup?.count ?? 0} singlePack={singlePack} best={best} saved={saved}
+        <GameResult game={game} bestGame={bestGame} result={result} total={setup?.count ?? 0} singlePack={singlePack} best={best} saved={saved}
           onAgain={() => setPhase("ready")} onBack={onBack} />
       )}
     </div>

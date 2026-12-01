@@ -1,11 +1,12 @@
 // Results and personal bests (pure functions).
+import { isScoreGame } from './config.js';
 
 // Is result a better than b? a, b: { score, ms } (b null = no best yet).
-// Match Rush and Scramble: lower time. Listening Pick: more correct, then lower time.
+// Timed games: lower time. Score games (SCORE_GAMES): more correct, then lower time.
 export function isBetter(game, a, b) {
   if (!a) return false;
   if (!b) return true;
-  if (game === "listening") {
+  if (isScoreGame(game)) {
     if (a.score !== b.score) return a.score > b.score;
   }
   return a.ms < b.ms;
