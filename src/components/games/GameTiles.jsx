@@ -23,6 +23,16 @@ export function GameIcon({ game, size = 40 }) {
       </svg>
     );
   }
+  if (game === "rain") {
+    return (
+      <svg {...common}>
+        <path d="M5 2.5v4M12 1.5v3M19 2.5v4M8.5 8v2.5M15.5 8v2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+        <rect x="5" y="11.5" width="14" height="7" rx="2" fill="currentColor" opacity="0.9" />
+        <path d="M8.5 15h7" stroke={colors.surface} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M3 22h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="2.5 2" />
+      </svg>
+    );
+  }
   if (game === "possort") {
     return (
       <svg {...common}>
@@ -86,7 +96,13 @@ export function GameTile({ game, onPick, compact = false, stacked = false }) {
       <GameIcon game={game} size={compact ? 32 : 40} />
     </span>
   );
-  const name = <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: compact ? 18 : 20, whiteSpace: "nowrap" }}>{t(`games.${game}.name`)}</span>;
+  // Stacked tiles are a quarter of the row: a long name (Part-of-Speech Sort) may wrap between words,
+  // never inside one.
+  const name = (
+    <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: compact ? 18 : 20, ...(stacked ? { textWrap: "balance", overflowWrap: "normal", wordBreak: "keep-all" } : { whiteSpace: "nowrap" }) }}>
+      {t(`games.${game}.name`)}
+    </span>
+  );
   const description = <span style={{ fontSize: 14, color: colors.muted }}>{t(`games.${game}.description`)}</span>;
   if (stacked) {
     return (

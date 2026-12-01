@@ -55,7 +55,7 @@ export function gameWords(game, words, { singlePack = false } = {}, rng = Math.r
   if (game === "possort") return posSortWords(words, rng);
   const usable = shuffleWith(usableWords(game, words), rng);
   if (game === "match") return singlePack ? usable : usable.slice(0, MATCH_MIX_MAX);
-  if (game === "speed") return usable; // words go round for 60 s (cycle.js)
+  if (game === "speed" || game === "rain") return usable; // words go round (cycle.js)
   return usable.slice(0, ROUND_SIZE);
 }
 

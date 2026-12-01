@@ -16,6 +16,8 @@ const { memoryStart } = await import('../../lib/games/memory');
 const { SpeedQuestion } = await import('./SpeedQuiz');
 const { default: PosSort, PosBin } = await import('./PosSort');
 const { posSortStart } = await import('../../lib/games/possort');
+const { default: WordRain, RainModeSwitch } = await import('./WordRain');
+const { rainStart, typedCatches } = await import('../../lib/games/rain');
 const { speedStart } = await import('../../lib/games/speed');
 const { GamePickerBody } = await import('./GamePickerSheet');
 const MyCardsTab = (await import('../MyCardsTab')).default;
@@ -204,6 +206,34 @@ describe('game boards', () => {
     expect(renderToStaticMarkup(<PosBin pos="noun" state="hint" onTap={() => {}} />)).toContain('solid');
   });
 
+  it('Word Rain, tap: the falling meaning, 3 hearts and 4 English buttons', () => {
+    const h = renderToStaticMarkup(<WordRain start={rainStart(words, words, 'tap', seededRandom(1))} wide onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toContain('data-rain-field');
+    expect(h).toContain('aria-label="ライフ 3"');
+    expect(h.match(/♥/g)).toHaveLength(3);
+    expect(h.match(/<button[^>]*lang="en"/g)).toHaveLength(4);
+    expect(h).not.toContain('<input');
+  });
+
+  it('Word Rain, typing: one English text box (no buttons), and an alternate answer catches the word', () => {
+    const ws = [{ id: 'p', en: 'pretty', jp: 'かわいい', alts: ['cute'], pos: 'adjective', audioPath: null }, ...words.slice(1)];
+    const start = rainStart(ws, ws, 'typing', seededRandom(1));
+    const h = renderToStaticMarkup(<WordRain start={start} wide inputRef={{ current: null }} onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toMatch(/<input[^>]*autoComplete="off"/i);
+    expect(h).toContain('lang="en"');
+    expect(h).toContain('placeholder="英語でタイプ"');
+    expect(h.match(/<button[^>]*lang="en"/g)).toBe(null);
+    expect(typedCatches('cute', ws[0])).toBe(true);
+    expect(typedCatches('prety', ws[0])).toBe(false);
+  });
+
+  it('Word Rain ready switch: タップ / タイピング, the chosen one pressed', () => {
+    const h = renderToStaticMarkup(<RainModeSwitch mode="typing" onChange={() => {}} />);
+    expect(h).toMatch(/aria-pressed="false"[^>]*>.*タップ/);
+    expect(h).toMatch(/aria-pressed="true"[^>]*>.*タイピング/);
+    expect(h).toContain('aria-label="答え方"');
+  });
+
   it('Listening: the right answer gets ✓ after answering', () => {
     expect(renderToStaticMarkup(<OptionButton text="犬" state="right" disabled onPick={() => {}} />)).toContain('✓');
     expect(renderToStaticMarkup(<OptionButton text="犬" state="idle" onPick={() => {}} />)).not.toContain('✓');
@@ -215,7 +245,7 @@ describe('game picker and My Deck rows', () => {
     const h = renderToStaticMarkup(<GamePickerBody deckName="Unit 1" message="単語が足りません" onPick={() => {}} />);
     expect(h).toContain('Unit 1');
     expect(h).toContain('単語が足りません');
-    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ', '品詞ソート']) expect(h).toContain(name);
+    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ', '品詞ソート', 'ワードレイン']) expect(h).toContain(name);
   });
 
   it('My Deck: a game button at the start of each pack row (far from ×), not on 追加した単語', () => {

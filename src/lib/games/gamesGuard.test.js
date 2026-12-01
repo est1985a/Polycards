@@ -119,6 +119,15 @@ describe('playing every game calls nothing but the allowed api', () => {
     while (!ps.done) ps = posSortTap(ps, ps.words[ps.index].pos);
     expect(ps.penaltyMs).toBe(2000);
 
+    // Word Rain, both modes: a miss, then every word caught
+    const { rainCatch, rainMiss, rainAdvance } = await import('./rain');
+    for (const rainMode of ['tap', 'typing']) {
+      let r = setupGame('rain', words, true, Math.random, { rainMode }).start;
+      r = rainAdvance(rainMiss(r));
+      while (!r.done) r = rainCatch(r);
+      expect(r).toMatchObject({ lives: 2, caught: 19 });
+    }
+
     for (const name of FORBIDDEN_API) expect(spies[name], name).not.toHaveBeenCalled();
     expect(spies.saveGameResult).not.toHaveBeenCalled(); // only GameScreen saves, at the end
   });

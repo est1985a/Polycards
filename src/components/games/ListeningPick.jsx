@@ -8,20 +8,20 @@ import { t } from '../../i18n';
 const NEXT_AFTER_MS = 1600; // the result stays this long, then the next question (or tap 次へ)
 
 // One option button. state: 'idle' | 'right' (the answer, after answering) | 'wrong' (the chosen
-// wrong one) | 'dim' (the others after answering).
-export function OptionButton({ text, state, disabled, onPick }) {
+// wrong one) | 'dim' (the others after answering). lang: "en" for English options (Word Rain).
+export function OptionButton({ text, state, disabled, onPick, lang = "ja" }) {
   const right = state === "right";
   const wrong = state === "wrong";
   return (
     <button
       type="button"
-      lang="ja"
+      lang={lang}
       disabled={disabled}
       onClick={onPick}
       className={wrong ? "game-shake" : undefined}
       style={{
         minHeight: 64, padding: "8px 14px", borderRadius: 16, cursor: disabled ? "default" : "pointer",
-        fontFamily: fontBody, fontWeight: 700, fontSize: "clamp(17px, 2.8vh, 22px)", lineHeight: 1.25, overflowWrap: "anywhere",
+        fontFamily: lang === "en" ? fontDisplay : fontBody, fontWeight: 700, fontSize: "clamp(17px, 2.8vh, 22px)", lineHeight: 1.25, overflowWrap: "anywhere",
         color: right ? colors.right : wrong ? colors.wrong : colors.text,
         background: right ? mix(colors.right, colors.surface, 14) : wrong ? mix(colors.wrong, colors.surface, 10) : colors.surface,
         border: `2px solid ${right ? colors.right : wrong ? colors.wrong : colors.line}`,
