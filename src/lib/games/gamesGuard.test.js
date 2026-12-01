@@ -105,6 +105,12 @@ describe('playing every game calls nothing but the allowed api', () => {
     }
     expect(me.done).toBe(true);
 
+    // Speed Quiz: 50 questions
+    const { speedStart, speedAdvance } = await import('./speed');
+    let sp = speedStart(setupGame('speed', words, true).words);
+    for (let k = 0; k < 50; k++) sp = speedAdvance(sp);
+    expect(sp.n).toBe(51);
+
     for (const name of FORBIDDEN_API) expect(spies[name], name).not.toHaveBeenCalled();
     expect(spies.saveGameResult).not.toHaveBeenCalled(); // only GameScreen saves, at the end
   });

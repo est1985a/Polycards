@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { colors, fontDisplay, panel, btnPrimary, btnGhost } from '../../styles/theme';
 import { gameWords } from '../../lib/games/words';
 import { setupGame, playRound, bestText } from '../../lib/games/play';
 import { seconds } from '../../lib/games/scoring';
-import { isScoreGame } from '../../lib/games/config';
+import { isScoreGame, SPEED_MS } from '../../lib/games/config';
 import { useGameClock } from '../../lib/games/useGameClock';
 import { saveGameResult } from '../../lib/api';
 import BackButton from '../BackButton';
@@ -12,6 +12,7 @@ import MatchRush from './MatchRush';
 import ListeningPick from './ListeningPick';
 import Scramble from './Scramble';
 import Memory from './Memory';
+import SpeedQuiz from './SpeedQuiz';
 import { t } from '../../i18n';
 
 
@@ -82,6 +83,7 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
   const [saved, setSaved] = useState(null);
   const clock = useGameClock();
   const penaltyRef = useRef(0);
+  const scoreRef = useRef(0); // Speed Quiz's count, read when the time is up
   const slow = !!speech?.slow;
   const preview = gameWords(game, baseWords, { singlePack }).length;
 
@@ -90,6 +92,7 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
     // The first recording plays inside this tap, so iPad Safari allows it (and the ones after).
     if (game === "listening") playRound(s.rounds[0], slow);
     penaltyRef.current = 0;
+    scoreRef.current = 0;
     setPenalty(0);
     setSetup(s);
     setResult(null);
@@ -103,8 +106,10 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
   // stopClock is stable (the clock object itself is new on every tick), so onDone stays the same
   // function for the whole game and never restarts a child's timers.
   const stopClock = clock.stop;
-  const onDone = useCallback(({ score }) => {
-    const ms = stopClock() + penaltyRef.current;
+  // fixedMs: Speed Quiz always lasts SPEED_MS.
+  const onDone = useCallback(({ score, fixedMs = null }) => {
+    const ms = fixedMs ?? stopClock() + penaltyRef.current;
+    if (fixedMs != null) stopClock();
     const res = { score, ms };
     setResult(res);
     setPhase("result");
@@ -117,7 +122,15 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
     }
   }, [stopClock, singlePack, deckId, bestGame, onSaved]);
 
-  const time = clock.elapsed + penalty;
+  // Speed Quiz: the clock counts down from 60 s and ends the game.
+  const onScore = useCallback((n) => { scoreRef.current = n; }, []);
+  const countdown = game === "speed";
+  const timeUp = countdown && phase === "play" && clock.elapsed >= SPEED_MS;
+  useEffect(() => {
+    if (timeUp) onDone({ score: scoreRef.current, fixedMs: SPEED_MS });
+  }, [timeUp, onDone]);
+
+  const time = countdown ? Math.max(0, SPEED_MS - clock.elapsed) : clock.elapsed + penalty;
   return (
     <div style={{ flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -129,7 +142,7 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
           </div>
         </div>
         {phase === "play" && (
-          <div aria-label={t("games.time")} style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 28, color: colors.gold, fontVariantNumeric: "tabular-nums" }}>
+          <div aria-label={countdown ? t("games.timeLeft") : t("games.time")} style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 28, color: colors.gold, fontVariantNumeric: "tabular-nums" }}>
             {t("games.seconds", { n: seconds(time) })}
           </div>
         )}
@@ -137,6 +150,7 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
       {phase === "ready" && <ReadyPanel game={game} bestGame={bestGame} title={title} count={preview} best={best} singlePack={singlePack} onStart={start} />}
       {phase === "play" && setup?.game === "match" && <MatchRush key={round} start={setup.start} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "listening" && <ListeningPick key={round} rounds={setup.rounds} slow={slow} wide={wide} onProgress={setProgress} onDone={onDone} />}
+      {phase === "play" && setup?.game === "speed" && <SpeedQuiz key={round} words={setup.words} wide={wide} onScore={onScore} onProgress={setProgress} />}
       {phase === "play" && setup?.game === "memory" && <Memory key={round} start={setup.start} wide={wide} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "scramble" && <Scramble key={round} words={setup.words} slow={slow} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "result" && result && (

@@ -23,6 +23,17 @@ export function GameIcon({ game, size = 40 }) {
       </svg>
     );
   }
+  if (game === "speed") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="13.5" r="8" fill="currentColor" opacity="0.3" />
+        <circle cx="12" cy="13.5" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M12 13.5V8.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M12 13.5l3.2 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M9.5 2.5h5M12 2.5v3M19 5.5l1.6 1.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
   if (game === "memory") {
     return (
       <svg {...common}>

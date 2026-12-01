@@ -13,6 +13,8 @@ const { AnswerRow } = await import('./Scramble');
 const { OptionButton } = await import('./ListeningPick');
 const { default: Memory } = await import('./Memory');
 const { memoryStart } = await import('../../lib/games/memory');
+const { SpeedQuestion } = await import('./SpeedQuiz');
+const { speedStart } = await import('../../lib/games/speed');
 const { GamePickerBody } = await import('./GamePickerSheet');
 const MyCardsTab = (await import('../MyCardsTab')).default;
 const { matchStart, buildBoards } = await import('../../lib/games/match');
@@ -128,6 +130,16 @@ describe('ready screen and result', () => {
 });
 
 describe('score games', () => {
+  it('Speed Quiz result: only the count (always 60 s), and the best as 正解 N', () => {
+    const h = renderToStaticMarkup(<GameResult game="speed" result={{ score: 23, ms: 60000 }} total={40} singlePack best={{ score: 25, ms: 60000 }}
+      saved={{ best_ms: 60000, best_score: 25, plays: 2, is_new_best: false }} onAgain={() => {}} onBack={() => {}} />);
+    expect(h).toContain('正解');
+    expect(h).toContain('>23</div>');
+    expect(h).not.toContain('60.0秒');
+    expect(h).not.toContain('/ 40');
+    expect(h).toContain('ベスト 正解 25');
+  });
+
   it('a failed save (null, e.g. before the SQL is run) still shows the result, without ベスト更新！', () => {
     const h = renderToStaticMarkup(<GameResult game="listening" result={{ score: 7, ms: 50000 }} total={10} singlePack best={null}
       saved={null} onAgain={() => {}} onBack={() => {}} />);
@@ -166,6 +178,19 @@ describe('game boards', () => {
     expect(h).not.toContain('class="memory-card-inner is-up"');
   });
 
+  it('Speed Quiz: the English word, its 品詞 chip and 4 meanings; after a wrong pick, ✓ on the right one', () => {
+    const ws = words.map((x, i) => ({ ...x, pos: i === 0 ? 'noun' : null }));
+    const q = speedStart(ws, seededRandom(2)).question;
+    const h = renderToStaticMarkup(<SpeedQuestion question={q} wide onPick={() => {}} />);
+    expect(h).toContain(`>${q.word.en}</span>`);
+    expect(h.match(/lang="ja"/g)).toHaveLength(4);
+    expect(h).not.toContain('✓');
+    const wrong = q.options.find((o) => o.id !== q.word.id);
+    const after = renderToStaticMarkup(<SpeedQuestion question={q} chosen={wrong.id} wide onPick={() => {}} />);
+    expect(after).toContain('✓');
+    expect(after).toContain('ざんねん…');
+  });
+
   it('Listening: the right answer gets ✓ after answering', () => {
     expect(renderToStaticMarkup(<OptionButton text="犬" state="right" disabled onPick={() => {}} />)).toContain('✓');
     expect(renderToStaticMarkup(<OptionButton text="犬" state="idle" onPick={() => {}} />)).not.toContain('✓');
@@ -177,7 +202,7 @@ describe('game picker and My Deck rows', () => {
     const h = renderToStaticMarkup(<GamePickerBody deckName="Unit 1" message="単語が足りません" onPick={() => {}} />);
     expect(h).toContain('Unit 1');
     expect(h).toContain('単語が足りません');
-    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱']) expect(h).toContain(name);
+    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ']) expect(h).toContain(name);
   });
 
   it('My Deck: a game button at the start of each pack row (far from ×), not on 追加した単語', () => {

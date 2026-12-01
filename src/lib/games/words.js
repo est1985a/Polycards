@@ -43,12 +43,13 @@ export function enoughWords(game, words) {
 }
 
 // The words for one game, in a random order. Match Rush: every word of a single pack, at most
-// 24 from a mix or Random from My Deck. Memory: up to 6 that don't conflict. Listening Pick /
+// 24 from a mix or Random from My Deck. Memory: up to 6 that don't conflict. Speed Quiz: all. Listening Pick /
 // Scramble: a random 10.
 export function gameWords(game, words, { singlePack = false } = {}, rng = Math.random) {
   if (game === "memory") return memoryWords(usableWords(game, words), rng);
   const usable = shuffleWith(usableWords(game, words), rng);
   if (game === "match") return singlePack ? usable : usable.slice(0, MATCH_MIX_MAX);
+  if (game === "speed") return usable; // words go round for 60 s (cycle.js)
   return usable.slice(0, ROUND_SIZE);
 }
 

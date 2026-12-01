@@ -220,6 +220,9 @@ export default {
   "games.memory.description": "Turn over the cards and find the English and Japanese pairs!", // DRAFT
   "games.memory.pairs": "Pairs {n} / {total}", // DRAFT
   "games.memory.cardAria": "Card {n} (face down)", // DRAFT
+  "games.speed.name": "Speed Quiz", // DRAFT
+  "games.speed.description": "Choose the meanings of as many English words as you can in 60 seconds!", // DRAFT
+  "games.timeLeft": "Time left", // DRAFT
   "games.choose.title": "Choose your words",
   "games.choose.limit": "Up to 5 packs",
   "games.choose.count": "{n}/5",

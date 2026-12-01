@@ -7,7 +7,7 @@
 export const GAMES_ENABLED = true;
 
 // The games, in menu order (one tile each). The ids are also the `game` values in user_game_bests.
-export const GAME_IDS = ["match", "listening", "scramble", "memory"];
+export const GAME_IDS = ["match", "listening", "scramble", "memory", "speed"];
 
 // Every id a personal best can be saved under: the games, plus Word Rain's typing mode, which keeps
 // its own best (rain = タップ, rain_typing = タイピング). Same list as the CHECK in

@@ -208,6 +208,9 @@ export default {
   "games.memory.description": "カードをめくって、英語と日本語のペアを見つけよう！", // DRAFT
   "games.memory.pairs": "ペア {n} / {total}", // DRAFT: Memory progress
   "games.memory.cardAria": "カード {n}（うら）", // DRAFT: read aloud for a face-down card
+  "games.speed.name": "スピードクイズ", // DRAFT
+  "games.speed.description": "60秒で、英単語の意味をできるだけたくさん答えよう！", // DRAFT
+  "games.timeLeft": "のこり時間", // DRAFT: read aloud for Speed Quiz's countdown
   "games.choose.title": "単語をえらぶ",
   "games.choose.limit": "パックは5つまで",
   "games.choose.count": "{n}/5",
