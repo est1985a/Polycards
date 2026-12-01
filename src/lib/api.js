@@ -86,7 +86,7 @@ async function fetchDeckWordIds(deckId) {
 export async function fetchDeckWords(deckId) {
   const { data, error } = await supabase
     .from('deck_words')
-    .select('position, words ( id, english, japanese, example_en, example_ja, alt_answers, audio_path, pos )')
+    .select('position, words ( id, english, japanese, example_en, example_ja, alt_answers, audio_path, pos, plural, verb_past, verb_pp, verb_ing, verb_third )')
     .eq('deck_id', deckId)
     .order('position', { ascending: true });
   if (error) throw new Error(error.message);
@@ -1414,7 +1414,7 @@ function chunks(list, size) {
 // Practice games (練習＆ゲーム). Games are practice only: these are the ONLY api functions the game
 // screens may use (src/lib/games/gamesGuard.test.js checks it). They never write user_cards,
 // answer_log or anything that counts for tickets, EXP or the weekly ranking.
-const GAME_WORD_FIELDS = 'id, english, japanese, alt_answers, audio_path, pos';
+const GAME_WORD_FIELDS = 'id, english, japanese, alt_answers, audio_path, pos, example_en, example_ja, plural, verb_past, verb_pp, verb_ing, verb_third';
 
 // Random from My Deck: every card the student has with its word ({ word_id, level, words }).
 // Read in pages (two cards per word).

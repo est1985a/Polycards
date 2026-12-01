@@ -2,24 +2,25 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { colors, fontBody, fontDisplay, mix } from '../../styles/theme';
 import { fallMs, rainCatch, rainMiss, rainAdvance, typedCatches } from '../../lib/games/rain';
 import { RAIN_LIVES, RAIN_REVEAL_MS } from '../../lib/games/config';
-import { isImeKey } from '../../lib/dictionary';
 import { reduceMotionOn } from '../../lib/settings';
 import { TapIcon, KeyboardIcon } from '../ReviewModeToggle';
 import PosChip from '../PosChip';
 import { OptionButton } from './ListeningPick';
+import TypingBox from './TypingBox';
+import { shakeElement } from '../../lib/games/shake';
 import { t } from '../../i18n';
 
 const STEPS = 5; // reduce motion: the word moves down in this many steps, fading in at each one
 
-// タップ / タイピング on the Word Rain ready screen (the same look as the review's 答え方 toggle).
-// It only changes Word Rain's own setting, never the review answer mode.
-export function RainModeSwitch({ mode, onChange }) {
+// タップ / タイピング on a game's ready screen (Word Rain, 穴うめ; the same look as the review's 答え方
+// toggle). It only changes that game's own setting, never the review answer mode.
+export function GameModeSwitch({ mode, onChange, labelKey = "games.rain.modeLabel" }) {
   const options = [
     { mode: "tap", label: "answerMode.tap", Icon: TapIcon },
     { mode: "typing", label: "answerMode.typing", Icon: KeyboardIcon },
   ];
   return (
-    <div role="group" aria-label={t("games.rain.modeLabel")}
+    <div role="group" aria-label={t(labelKey)}
       style={{ display: "inline-flex", gap: 2, padding: 2, borderRadius: 999, background: colors.surface, border: `2px solid ${colors.line}` }}>
       {options.map(({ mode: m, label, Icon }) => {
         const selected = m === mode;
@@ -37,6 +38,8 @@ export function RainModeSwitch({ mode, onChange }) {
     </div>
   );
 }
+
+export const RainModeSwitch = GameModeSwitch;
 
 // ♥♥♥ (lost lives faded).
 export function Lives({ lives }) {
@@ -179,18 +182,10 @@ export default function WordRain({ start, wide = false, inputRef, onProgress, on
     setTyped(value);
   }
 
-  function onKeyDown(e) {
-    if (e.key !== "Enter" || isImeKey(e.nativeEvent ?? e)) return;
-    e.preventDefault();
+  function onEnter() {
     if (!typed.trim()) return;
-    // Enter on anything but the exact answer: the box shakes and clears (no life is lost). The box
-    // is never re-created (that would close the iPad keyboard), so the shake is a Web Animation.
-    if (!reduceMotionOn()) {
-      belowRef.current?.animate?.([
-        { transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" },
-        { transform: "translateX(-5px)" }, { transform: "translateX(0)" },
-      ], { duration: 350, easing: "ease-in-out" });
-    }
+    // Enter on anything but the exact answer: the box shakes and clears (no life is lost).
+    shakeElement(belowRef.current);
     setTyped("");
   }
 
@@ -232,20 +227,7 @@ export default function WordRain({ start, wide = false, inputRef, onProgress, on
       </div>
       <div ref={belowRef}>
         {typing ? (
-          <input
-            ref={inputRef}
-            value={typed}
-            onChange={(e) => onType(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={t("games.rain.typeHere")}
-            aria-label={t("games.rain.typeHere")}
-            autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} lang="en" enterKeyHint="enter"
-            style={{
-              width: "100%", boxSizing: "border-box", minHeight: 56, padding: "10px 16px", borderRadius: 16,
-              fontFamily: fontDisplay, fontSize: 22, fontWeight: 700, color: colors.text, background: colors.surface,
-              border: `2px solid ${colors.accent}`, outline: "none",
-            }}
-          />
+          <TypingBox inputRef={inputRef} value={typed} onChange={onType} onEnter={onEnter} placeholder={t("games.rain.typeHere")} />
         ) : (
           <div style={{ display: "grid", gap: 10, gridTemplateColumns: wide ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr" }}>
             {(item?.options ?? []).map((o) => (

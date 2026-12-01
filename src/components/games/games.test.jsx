@@ -19,6 +19,10 @@ const { posSortStart } = await import('../../lib/games/possort');
 const { default: WordRain, RainModeSwitch } = await import('./WordRain');
 const { rainStart, typedCatches } = await import('../../lib/games/rain');
 const { speedStart } = await import('../../lib/games/speed');
+const { default: FillGap, GapSentence } = await import('./FillGap');
+const { gapStart, findGap } = await import('../../lib/games/gap');
+const { gameWord } = await import('../../lib/games/words');
+const { setLang } = await import('../../i18n');
 const { GamePickerBody } = await import('./GamePickerSheet');
 const MyCardsTab = (await import('../MyCardsTab')).default;
 const { matchStart, buildBoards } = await import('../../lib/games/match');
@@ -234,6 +238,44 @@ describe('game boards', () => {
     expect(h).toContain('aria-label="答え方"');
   });
 
+  const gapWords = ['dog', 'cat', 'bird', 'fish', 'frog'].map((e, i) => gameWord({
+    id: `g${i}`, english: e, japanese: `動物${i}`, alt_answers: [], pos: 'noun', plural: `${e}s`,
+    example_en: `I saw two ${e}s in the park.`, example_ja: `公園で${i}を2匹見ました。`,
+  }));
+
+  it('穴うめ, tap: the sentence with a gap, (dog) under it, the translation, 4 English choices in the same form', () => {
+    const h = renderToStaticMarkup(<FillGap start={gapStart(gapWords, gapWords, 'tap', seededRandom(1))} wide onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toContain('data-gap');
+    expect(h).toContain('aria-label="空らん"');
+    expect(h).toMatch(/\((dog|cat|bird|fish|frog)\)/);
+    expect(h).toContain('公園で');
+    const choices = [...h.matchAll(/<button[^>]*lang="en"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
+    expect(choices).toHaveLength(4);
+    for (const c of choices) expect(c).toMatch(/s$/);
+    expect(h).not.toContain('<input');
+  });
+
+  it('穴うめ, typing: one box and わからない; after answering the gap shows the word', () => {
+    const h = renderToStaticMarkup(<FillGap start={gapStart(gapWords, gapWords, 'typing', seededRandom(1))} inputRef={{ current: null }} onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toMatch(/<input[^>]*autoComplete="off"/i);
+    expect(h).toContain('placeholder="空らんの英語をタイプ"');
+    expect(h).toContain('>わからない</button>');
+    const q = findGap(gapWords[0]);
+    expect(renderToStaticMarkup(<GapSentence question={q} filled="dogs" />)).toContain('>dogs</span>');
+  });
+
+  it('穴うめ in English mode', () => {
+    setLang('en');
+    try {
+      const h = renderToStaticMarkup(<FillGap start={gapStart(gapWords, gapWords, 'typing', seededRandom(1))} inputRef={{ current: null }} onProgress={() => {}} onDone={() => {}} />);
+      expect(h).toContain('aria-label="blank"');
+      expect(h).toContain('placeholder="Type the missing word"');
+      expect(renderToStaticMarkup(<ReadyPanel game="gap" title="Unit 1" count={10} singlePack onStart={() => {}} />)).toContain('Fill the Gap');
+    } finally {
+      setLang('ja');
+    }
+  });
+
   it('Listening: the right answer gets ✓ after answering', () => {
     expect(renderToStaticMarkup(<OptionButton text="犬" state="right" disabled onPick={() => {}} />)).toContain('✓');
     expect(renderToStaticMarkup(<OptionButton text="犬" state="idle" onPick={() => {}} />)).not.toContain('✓');
@@ -245,7 +287,7 @@ describe('game picker and My Deck rows', () => {
     const h = renderToStaticMarkup(<GamePickerBody deckName="Unit 1" message="単語が足りません" onPick={() => {}} />);
     expect(h).toContain('Unit 1');
     expect(h).toContain('単語が足りません');
-    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ', '品詞ソート', 'ワードレイン']) expect(h).toContain(name);
+    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ', '穴うめ', '品詞ソート', 'ワードレイン']) expect(h).toContain(name);
   });
 
   it('My Deck: a game button at the start of each pack row (far from ×), not on 追加した単語', () => {

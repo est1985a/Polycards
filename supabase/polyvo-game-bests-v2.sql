@@ -1,5 +1,5 @@
 -- =====================================================================
--- Polyvo: personal bests for the four new practice games (2026-12-01)
+-- Polyvo: personal bests for the five new practice games (2026-12-01)
 -- Run AFTER polyvo-game-bests.sql, in the Supabase SQL editor. Safe to run
 -- more than once, and safe BEFORE the new app code is deployed (the three
 -- first games keep working exactly as before).
@@ -11,6 +11,10 @@
 --   possort     品詞ソート / Part-of-Speech Sort (time, lower is better)
 --   rain        ワードレイン / Word Rain, tap mode    (correct, then time)
 --   rain_typing ワードレイン / Word Rain, typing mode (correct, then time)
+--   gap         穴うめ / Fill the Gap, tap mode    (correct, then time)
+--   gap_typing  穴うめ / Fill the Gap, typing mode (correct, then time)
+-- (gap / gap_typing were added later the same day: if you already ran this
+-- file, just run it again.)
 -- Score games may now save up to 200 correct (Speed Quiz can pass 50).
 --
 -- Still practice only: save_game_result never touches cards, answers,
@@ -38,7 +42,7 @@ $$;
 
 alter table public.user_game_bests
   add constraint user_game_bests_game_check
-  check (game in ('match', 'listening', 'scramble', 'memory', 'speed', 'possort', 'rain', 'rain_typing'));
+  check (game in ('match', 'listening', 'scramble', 'memory', 'speed', 'possort', 'rain', 'rain_typing', 'gap', 'gap_typing'));
 alter table public.user_game_bests
   add constraint user_game_bests_best_score_check
   check (best_score between 0 and 200);
@@ -47,7 +51,7 @@ alter table public.user_game_bests
 -- 2. Save one finished game on a single pack and keep the better result.
 --   Timed games (match, scramble, memory, possort): p_ms = the time (lower is
 --     better), p_score must be 0.
---   Score games (listening, speed, rain, rain_typing): p_score = correct
+--   Score games (listening, speed, rain, rain_typing, gap, gap_typing): p_score = correct
 --     answers (higher is better), p_ms breaks a tie (lower is better).
 -- → { best_ms, best_score, plays, is_new_best } (the first play is a new best).
 -- Errors: not_signed_in, bad_game, bad_result, deck_not_found.
@@ -64,10 +68,10 @@ declare
   v_scored boolean;
 begin
   if v_user is null then raise exception 'not_signed_in'; end if;
-  if p_game is null or p_game not in ('match', 'listening', 'scramble', 'memory', 'speed', 'possort', 'rain', 'rain_typing') then
+  if p_game is null or p_game not in ('match', 'listening', 'scramble', 'memory', 'speed', 'possort', 'rain', 'rain_typing', 'gap', 'gap_typing') then
     raise exception 'bad_game';
   end if;
-  v_scored := p_game in ('listening', 'speed', 'rain', 'rain_typing');
+  v_scored := p_game in ('listening', 'speed', 'rain', 'rain_typing', 'gap', 'gap_typing');
   -- Sanity checks: 1 second to 1 hour; a score only for score games, at most 200.
   if p_ms is null or p_ms < 1000 or p_ms > 3600000
      or p_score is null or p_score < 0 or p_score > 200

@@ -33,6 +33,16 @@ export function GameIcon({ game, size = 40 }) {
       </svg>
     );
   }
+  if (game === "gap") {
+    return (
+      <svg {...common}>
+        <path d="M2.5 9h4M17.5 9h4M2.5 16h8M15 16h6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+        <rect x="8" y="5" width="8" height="8" rx="1.8" fill="currentColor" opacity="0.9" />
+        <path d="M10.5 10.5h3" stroke={colors.surface} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M11.5 19.5h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
   if (game === "possort") {
     return (
       <svg {...common}>

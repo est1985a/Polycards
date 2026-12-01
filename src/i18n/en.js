@@ -232,6 +232,13 @@ export default {
   "games.rain.modeLabel": "How to answer", // DRAFT
   "games.rain.lives": plural("{n} life left", "{n} lives left"), // DRAFT
   "games.rain.typeHere": "Type in English", // DRAFT
+  "games.gap.name": "Fill the Gap", // DRAFT
+  "games.gap.description": "Read the Japanese and find the English word that fills the gap!", // DRAFT
+  "games.gap.modeLabel": "How to answer", // DRAFT
+  "games.gap.typeHere": "Type the missing word", // DRAFT
+  "games.gap.close": "So close! Try again", // DRAFT
+  "games.gap.blank": "blank", // DRAFT
+  "games.gap.hint": "base form: {word}", // DRAFT
   "games.choose.title": "Choose your words",
   "games.choose.limit": "Up to 5 packs",
   "games.choose.count": "{n}/5",
@@ -554,7 +561,7 @@ export default {
   "about.training.heading": "Train & Play",
   "about.training.p1": "Practice writing the alphabet in the Train & Play tab.", // DRAFT (tab renamed)
   "about.training.p2": "Write all 26 capital letters and all 26 small letters, and you get 1 gacha ticket for each.", // DRAFT
-  "about.training.p3": "Practice your pack words with games (Match Rush, Listening Pick, Scramble, Memory, Speed Quiz, Part-of-Speech Sort and Word Rain). Games don't change your My Deck levels.", // DRAFT
+  "about.training.p3": "Practice your pack words with games (Match Rush, Listening Pick, Scramble, Memory, Speed Quiz, Fill the Gap, Part-of-Speech Sort and Word Rain). Games don't change your My Deck levels.", // DRAFT
   "about.class.heading": "Class",
   "about.class.p1": "To join your teacher's class, open the menu, tap \"Join a class,\" and enter the join code from your teacher.",
   "about.class.p2": "In the Class tab, you can see this week's class ranking (words answered correctly by typing and handwriting, with nicknames, reset every Monday) and assignments from your teacher.",

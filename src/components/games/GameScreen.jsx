@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { colors, fontDisplay, panel, btnPrimary, btnGhost } from '../../styles/theme';
 import { gameWords } from '../../lib/games/words';
-import { setupGame, playRound, bestText } from '../../lib/games/play';
+import { setupGame, playRound, bestText, MODE_GAMES } from '../../lib/games/play';
 import { seconds } from '../../lib/games/scoring';
-import { isScoreGame, SPEED_MS } from '../../lib/games/config';
+import { isScoreGame, SPEED_MS, ROUND_SIZE } from '../../lib/games/config';
 import { useGameClock } from '../../lib/games/useGameClock';
 import { saveGameResult } from '../../lib/api';
 import BackButton from '../BackButton';
@@ -15,8 +15,10 @@ import Scramble from './Scramble';
 import Memory from './Memory';
 import SpeedQuiz from './SpeedQuiz';
 import PosSort from './PosSort';
-import WordRain, { RainModeSwitch } from './WordRain';
-import { loadRainMode, saveRainMode, rainGameId } from '../../lib/games/rain';
+import WordRain, { GameModeSwitch } from './WordRain';
+import FillGap from './FillGap';
+import { saveRainMode } from '../../lib/games/rain';
+import { saveGapMode } from '../../lib/games/gap';
 import { HANDWRITING_ENABLED } from '../../handwriting/config';
 import { t } from '../../i18n';
 
@@ -27,8 +29,8 @@ function storage() {
 }
 
 // The ready screen (every way into a game ends here): the game, the words, the best, スタート.
-// bestGame: the id the best is kept under (Word Rain's typing mode has its own); extra: a control
-// shown above スタート (Word Rain's タップ / タイピング switch).
+// bestGame: the id the best is kept under (Word Rain's and 穴うめ's typing modes have their own);
+// extra: a control shown above スタート (their タップ / タイピング switch).
 export function ReadyPanel({ game, bestGame = game, title, count, best, singlePack, extra = null, onStart }) {
   const line = singlePack ? bestText(bestGame, best) : null;
   return (
@@ -82,12 +84,13 @@ export function GameResult({ game, bestGame = game, result, total, singlePack, b
 // onSaved(row): a result was saved.
 export default function GameScreen({ game, title, baseWords, deckId = null, bestFor = () => null, speech = null, wide = false, onBack, onSaved = () => {} }) {
   const singlePack = deckId != null;
-  // Word Rain: タップ / タイピング, chosen on its ready screen and remembered on this device only
-  // (never the review answer mode). Each mode keeps its own best.
-  const [rainMode, setRainMode] = useState(() => (game === "rain" ? loadRainMode(storage(), HANDWRITING_ENABLED) : "tap"));
-  const bestGame = game === "rain" ? rainGameId(rainMode) : game;
+  // Word Rain and 穴うめ: タップ / タイピング, chosen on the ready screen and remembered on this device
+  // only, each under its own key (never the review answer mode). Each mode keeps its own best.
+  const modeGame = MODE_GAMES[game] ?? null;
+  const [mode, setMode] = useState(() => (modeGame ? modeGame.load(storage(), HANDWRITING_ENABLED) : "tap"));
+  const bestGame = modeGame ? modeGame.bestId(mode) : game;
   const best = bestFor(bestGame);
-  const inputRef = useRef(null); // Word Rain's typing box
+  const inputRef = useRef(null); // the typing box (Word Rain, 穴うめ)
   const [phase, setPhase] = useState("ready");
   const [setup, setSetup] = useState(null);
   const [round, setRound] = useState(0);
@@ -99,20 +102,22 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
   const penaltyRef = useRef(0);
   const scoreRef = useRef(0); // Speed Quiz's count, read when the time is up
   const slow = !!speech?.slow;
-  const preview = gameWords(game, baseWords, { singlePack }).length;
+  const usableCount = gameWords(game, baseWords, { singlePack }).length;
+  const preview = game === "gap" ? Math.min(ROUND_SIZE, usableCount) : usableCount; // 穴うめ asks 10 at most
 
-  function chooseRainMode(mode) {
-    setRainMode(mode);
-    saveRainMode(storage(), mode);
+  function chooseMode(next) {
+    setMode(next);
+    if (game === "rain") saveRainMode(storage(), next);
+    if (game === "gap") saveGapMode(storage(), next);
   }
 
   function start() {
-    const s = setupGame(game, baseWords, singlePack, Math.random, { rainMode });
+    const s = setupGame(game, baseWords, singlePack, Math.random, { mode });
     // The first recording plays inside this tap, so iPad Safari allows it (and the ones after).
     if (game === "listening") playRound(s.rounds[0], slow);
     penaltyRef.current = 0;
     scoreRef.current = 0;
-    // Word Rain typing: the box must get focus inside this tap, or the iPad keyboard won't open.
+    // Typing (Word Rain, 穴うめ): the box must get focus inside this tap, or the iPad keyboard won't open.
     // flushSync draws the game now, so the box exists before the tap ends.
     flushSync(() => {
       setPenalty(0);
@@ -173,11 +178,12 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
       </div>
       {phase === "ready" && (
         <ReadyPanel game={game} bestGame={bestGame} title={title} count={preview} best={best} singlePack={singlePack} onStart={start}
-          extra={game === "rain" ? <RainModeSwitch mode={rainMode} onChange={chooseRainMode} /> : null} />
+          extra={modeGame ? <GameModeSwitch mode={mode} onChange={chooseMode} labelKey={`games.${game}.modeLabel`} /> : null} />
       )}
       {phase === "play" && setup?.game === "match" && <MatchRush key={round} start={setup.start} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "listening" && <ListeningPick key={round} rounds={setup.rounds} slow={slow} wide={wide} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "rain" && <WordRain key={round} start={setup.start} wide={wide} inputRef={inputRef} onProgress={setProgress} onDone={onDone} />}
+      {phase === "play" && setup?.game === "gap" && <FillGap key={round} start={setup.start} wide={wide} inputRef={inputRef} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "possort" && <PosSort key={round} start={setup.start} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "speed" && <SpeedQuiz key={round} words={setup.words} wide={wide} onScore={onScore} onProgress={setProgress} />}
       {phase === "play" && setup?.game === "memory" && <Memory key={round} start={setup.start} wide={wide} onProgress={setProgress} onDone={onDone} />}

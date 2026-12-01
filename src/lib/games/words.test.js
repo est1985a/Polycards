@@ -9,7 +9,9 @@ const many = (n, extra = {}) => Array.from({ length: n }, (_, i) => gameWord(row
 describe('gameWord', () => {
   it('keeps what the games need', () => {
     expect(gameWord(row('a', 'dog', '犬', { alt_answers: ['puppy', ' '], audio_path: 'a.mp3', pos: 'noun' })))
-      .toEqual({ id: 'a', en: 'dog', jp: '犬', alts: ['puppy'], audioPath: 'a.mp3', pos: 'noun' });
+      .toMatchObject({ id: 'a', en: 'dog', jp: '犬', alts: ['puppy'], audioPath: 'a.mp3', pos: 'noun', exampleEn: null, exampleJa: null, formKind: null });
+    expect(gameWord(row('c', 'ran', '走った（runの過去形）', { example_en: ' I ran. ', example_ja: '走った。', verb_past: 'x', plural: ' ' })))
+      .toMatchObject({ exampleEn: 'I ran.', exampleJa: '走った。', formKind: 'past', forms: { past: 'x', plural: null, pp: null, ing: null, third: null } });
     expect(gameWord(row('b', 'x', 'y', { alt_answers: null, pos: 'nonsense' }))).toMatchObject({ alts: [], audioPath: null, pos: null });
   });
 });

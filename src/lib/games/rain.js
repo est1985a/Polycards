@@ -2,7 +2,8 @@
 // (pure functions). Two answer modes, each with its own personal best:
 //   tap    (game id rain):        4 English buttons
 //   typing (game id rain_typing): a text box; the exact spelling catches the word at once
-import { loadAnswerMode, checkSpelling } from "../spelling.js";
+import { checkSpelling } from "../spelling.js";
+import { modeFromAnswerMode, loadMode, saveMode } from "./mode.js";
 import { pickOptions } from "./listening.js";
 import { cycleTake } from "./cycle.js";
 import { RAIN_SPEED, RAIN_WORDS, RAIN_LIVES } from "./config.js";
@@ -18,28 +19,11 @@ export function fallMs(mode, index) {
 
 // The first choice comes from the review answer mode: typing → typing; tap or handwriting → tap
 // (writing is too slow while words are falling).
-export function rainModeFrom(answerMode) {
-  return answerMode === "typing" ? "typing" : "tap";
-}
+export const rainModeFrom = modeFromAnswerMode;
 
 // The Word Rain choice saved on this device (separate from the review answer mode).
-export function loadRainMode(storage, handwritingEnabled = true) {
-  try {
-    const saved = storage?.getItem(RAIN_MODE_KEY);
-    if (RAIN_MODES.includes(saved)) return saved;
-  } catch {
-    // blocked storage: fall through to the review answer mode
-  }
-  return rainModeFrom(loadAnswerMode(storage, handwritingEnabled));
-}
-
-export function saveRainMode(storage, mode) {
-  try {
-    storage?.setItem(RAIN_MODE_KEY, mode);
-  } catch {
-    // ignore: private browsing or blocked site data
-  }
-}
+export const loadRainMode = (storage, handwritingEnabled = true) => loadMode(storage, RAIN_MODE_KEY, RAIN_MODES, handwritingEnabled);
+export const saveRainMode = (storage, mode) => saveMode(storage, RAIN_MODE_KEY, mode);
 
 // The id the best is kept under.
 export const rainGameId = (mode) => (mode === "typing" ? "rain_typing" : "rain");

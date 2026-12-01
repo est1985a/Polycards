@@ -48,7 +48,8 @@ const spies = Object.fromEntries([...ALLOWED_API, ...FORBIDDEN_API].map((n) => [
 vi.mock('../api', () => spies);
 vi.mock('../speech', () => ({ speakWord: vi.fn(), stopSpeaking: vi.fn() }));
 
-const word = (i, extra = {}) => ({ id: `w${i}`, english: `word${i}`, japanese: `ことば${i}`, alt_answers: [], audio_path: `w${i}.mp3`, pos: 'noun', ...extra });
+const word = (i, extra = {}) => ({ id: `w${i}`, english: `word${i}`, japanese: `ことば${i}`, alt_answers: [], audio_path: `w${i}.mp3`, pos: 'noun',
+  example_en: `I like word${i} a lot.`, example_ja: `ことば${i}が好きです。`, ...extra });
 
 describe('playing every game calls nothing but the allowed api', () => {
   beforeEach(() => {
@@ -121,12 +122,24 @@ describe('playing every game calls nothing but the allowed api', () => {
 
     // Word Rain, both modes: a miss, then every word caught
     const { rainCatch, rainMiss, rainAdvance } = await import('./rain');
-    for (const rainMode of ['tap', 'typing']) {
-      let r = setupGame('rain', words, true, Math.random, { rainMode }).start;
+    for (const mode of ['tap', 'typing']) {
+      let r = setupGame('rain', words, true, Math.random, { mode }).start;
       r = rainAdvance(rainMiss(r));
       while (!r.done) r = rainCatch(r);
       expect(r).toMatchObject({ lives: 2, caught: 19 });
     }
+
+    // 穴うめ, both modes: one wrong answer, then every question right
+    const { gapPick, gapTyped, gapGiveUp, gapAdvance, gapCheck } = await import('./gap');
+    let g = setupGame('gap', words, true, Math.random, { mode: 'tap' }).start;
+    expect(g.items.length).toBe(10);
+    g = gapAdvance(gapPick(g, g.items[0].options.find((o) => o.id !== g.items[0].word.id).id));
+    while (!g.done) g = gapPick(g, g.items[g.index].word.id);
+    expect(g.correct).toBe(9);
+    let gt = setupGame('gap', words, true, Math.random, { mode: 'typing' }).start;
+    gt = gapAdvance(gapGiveUp(gt));
+    while (!gt.done) gt = gapTyped(gt, gapCheck(gt.items[gt.index].question.answer, gt.items[gt.index]));
+    expect(gt.correct).toBe(9);
 
     for (const name of FORBIDDEN_API) expect(spies[name], name).not.toHaveBeenCalled();
     expect(spies.saveGameResult).not.toHaveBeenCalled(); // only GameScreen saves, at the end

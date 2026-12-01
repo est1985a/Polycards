@@ -72,7 +72,8 @@ begin
       'bogus|0|30000|bad_game', 'match|0|999|bad_result', 'match|0|3600001|bad_result', 'match|3|30000|bad_result',
       'listening|201|30000|bad_result', 'listening|-1|30000|bad_result',
       'memory|3|30000|bad_result', 'possort|3|30000|bad_result', 'speed|201|60000|bad_result',
-      'rain|-1|30000|bad_result', 'rain_typing|201|30000|bad_result', 'rain_tap|0|30000|bad_game'] loop
+      'rain|-1|30000|bad_result', 'rain_typing|201|30000|bad_result', 'rain_tap|0|30000|bad_game',
+      'gap|-1|30000|bad_result', 'gap_typing|201|30000|bad_result', 'gap_tap|0|30000|bad_game'] loop
       declare
         p text[] := string_to_array(v_text, '|');
         v_err text;
@@ -141,9 +142,21 @@ begin
     select count(*) into v_n from public.user_game_bests where game = 'rain' and best_score = 15;
     v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  rain (tap) best untouched by typing games' || E'\n';
 
-    -- The student reads exactly their own 8 rows; the other student's best is unchanged
+    -- 穴うめ / Fill the Gap: a score game; tap and typing keep separate bests
+    v_j := public.save_game_result(v_deck, 'gap', 7, 90000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 7 then 'PASS' else 'FAIL' end) || '  gap: first play is saved ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'gap', 8, 120000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 8 then 'PASS' else 'FAIL' end) || '  gap: more correct is better, even if slower ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'gap', 8, 130000);
+    v_out := v_out || (case when not (v_j->>'is_new_best')::boolean and (v_j->>'best_ms')::int = 120000 then 'PASS' else 'FAIL' end) || '  gap: same correct, slower keeps the best ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'gap_typing', 5, 150000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'plays')::int = 1 then 'PASS' else 'FAIL' end) || '  gap_typing: its own best next to gap ' || v_j::text || E'\n';
+    select count(*) into v_n from public.user_game_bests where game = 'gap' and best_score = 8;
+    v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  gap (tap) best untouched by typing games' || E'\n';
+
+    -- The student reads exactly their own 10 rows; the other student's best is unchanged
     select count(*) into v_n from public.user_game_bests;
-    v_out := v_out || (case when v_n = 8 then 'PASS' else 'FAIL' end) || format('  student sees only own bests (%s rows)', v_n) || E'\n';
+    v_out := v_out || (case when v_n = 10 then 'PASS' else 'FAIL' end) || format('  student sees only own bests (%s rows)', v_n) || E'\n';
     reset role;
     select count(*) into v_n from public.user_game_bests where user_id = v_other and best_ms = 20000;
     v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  the other student''s best is untouched' || E'\n';

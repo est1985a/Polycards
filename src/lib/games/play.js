@@ -5,6 +5,7 @@ import { buildListening } from './listening';
 import { memoryStart } from './memory';
 import { posBins, posSortStart } from './possort';
 import { rainStart, rainGameId, loadRainMode } from './rain';
+import { gapStart, gapGameId, loadGapMode } from './gap';
 import { HANDWRITING_ENABLED } from '../../handwriting/config';
 import { seconds } from './scoring';
 import { isScoreGame } from './config';
@@ -12,11 +13,15 @@ import { speakWord } from '../speech';
 import { t } from '../../i18n';
 
 // What one game will use, worked out at スタート (a new random pick each time).
-// rainMode: Word Rain's 'tap' | 'typing'.
-export function setupGame(game, baseWords, singlePack, rng = Math.random, { rainMode = "tap" } = {}) {
+// mode: 'tap' | 'typing' for the games that have the switch (Word Rain, 穴うめ).
+export function setupGame(game, baseWords, singlePack, rng = Math.random, { mode = "tap" } = {}) {
   const words = gameWords(game, baseWords, { singlePack }, rng);
   if (game === "rain") {
-    const start = rainStart(words, usableWords(game, baseWords), rainMode, rng);
+    const start = rainStart(words, usableWords(game, baseWords), mode, rng);
+    return { game, count: start.items.length, start };
+  }
+  if (game === "gap") {
+    const start = gapStart(words, usableWords(game, baseWords), mode, rng);
     return { game, count: start.items.length, start };
   }
   if (game === "match") return { game, count: words.length, start: matchStart(buildBoards(words, rng)) };
@@ -38,10 +43,17 @@ export function bestText(game, best) {
   return `${t("games.best")} ${value}`;
 }
 
-// The id a game's best is kept under: Word Rain follows the mode saved on this device.
+// The games with a タップ / タイピング switch: the mode saved on this device and the best id per mode.
+export const MODE_GAMES = {
+  rain: { load: loadRainMode, bestId: rainGameId },
+  gap: { load: loadGapMode, bestId: gapGameId },
+};
+
+// The id a game's best is kept under: Word Rain and 穴うめ follow the mode saved on this device.
 export function bestIdFor(game) {
-  if (game !== "rain") return game;
+  const m = MODE_GAMES[game];
+  if (!m) return game;
   let storage;
   try { storage = typeof localStorage !== "undefined" ? localStorage : null; } catch { storage = null; }
-  return rainGameId(loadRainMode(storage, HANDWRITING_ENABLED));
+  return m.bestId(m.load(storage, HANDWRITING_ENABLED));
 }

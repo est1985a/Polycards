@@ -98,7 +98,7 @@ describe('a game', () => {
   });
 
   it('setupGame("rain") uses the chosen mode; 20 words, any pack size', () => {
-    const g = setupGame('rain', many(6), true, seededRandom(2), { rainMode: 'typing' });
+    const g = setupGame('rain', many(6), true, seededRandom(2), { mode: 'typing' });
     expect(g.start.mode).toBe('typing');
     expect(g.count).toBe(20);
   });
