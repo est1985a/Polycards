@@ -111,6 +111,14 @@ describe('playing every game calls nothing but the allowed api', () => {
     for (let k = 0; k < 50; k++) sp = speedAdvance(sp);
     expect(sp.n).toBe(51);
 
+    // 品詞ソート: the guard words are all nouns, so add verbs to get two bins; one wrong tap, then all right
+    const { posSortTap } = await import('./possort');
+    const mixed = words.map((x, i) => ({ ...x, pos: i % 2 ? 'verb' : 'noun' }));
+    let ps = setupGame('possort', mixed, true).start;
+    ps = posSortTap(ps, ps.words[0].pos === 'noun' ? 'verb' : 'noun');
+    while (!ps.done) ps = posSortTap(ps, ps.words[ps.index].pos);
+    expect(ps.penaltyMs).toBe(2000);
+
     for (const name of FORBIDDEN_API) expect(spies[name], name).not.toHaveBeenCalled();
     expect(spies.saveGameResult).not.toHaveBeenCalled(); // only GameScreen saves, at the end
   });

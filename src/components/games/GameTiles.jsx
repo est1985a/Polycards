@@ -23,6 +23,16 @@ export function GameIcon({ game, size = 40 }) {
       </svg>
     );
   }
+  if (game === "possort") {
+    return (
+      <svg {...common}>
+        <rect x="8" y="1.5" width="8" height="6" rx="1.5" fill="currentColor" opacity="0.9" transform="rotate(-10 12 4.5)" />
+        <path d="M12 9.5v2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M2.5 13.5h5.5l-.8 8H3.3zM9.25 13.5h5.5l-.8 8h-3.9zM16 13.5h5.5l-.8 8h-3.9z" fill="currentColor" opacity="0.55" />
+        <path d="M2.5 13.5h5.5M9.25 13.5h5.5M16 13.5h5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
   if (game === "speed") {
     return (
       <svg {...common}>

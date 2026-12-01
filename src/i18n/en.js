@@ -223,6 +223,10 @@ export default {
   "games.speed.name": "Speed Quiz", // DRAFT
   "games.speed.description": "Choose the meanings of as many English words as you can in 60 seconds!", // DRAFT
   "games.timeLeft": "Time left", // DRAFT
+  "games.possort.name": "Part-of-Speech Sort", // DRAFT
+  "games.possort.description": "Sort the words into the right part-of-speech groups!", // DRAFT
+  "games.possort.help": "What are the parts of speech?", // DRAFT
+  "games.possort.binsLabel": "Part-of-speech groups", // DRAFT
   "games.choose.title": "Choose your words",
   "games.choose.limit": "Up to 5 packs",
   "games.choose.count": "{n}/5",

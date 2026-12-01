@@ -211,6 +211,10 @@ export default {
   "games.speed.name": "スピードクイズ", // DRAFT
   "games.speed.description": "60秒で、英単語の意味をできるだけたくさん答えよう！", // DRAFT
   "games.timeLeft": "のこり時間", // DRAFT: read aloud for Speed Quiz's countdown
+  "games.possort.name": "品詞ソート", // DRAFT
+  "games.possort.description": "単語を正しい品詞のグループに分けよう！", // DRAFT
+  "games.possort.help": "品詞の説明を見る", // DRAFT: aria-label of the (?) button
+  "games.possort.binsLabel": "品詞のグループ", // DRAFT: read aloud for the bins
   "games.choose.title": "単語をえらぶ",
   "games.choose.limit": "パックは5つまで",
   "games.choose.count": "{n}/5",

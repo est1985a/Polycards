@@ -13,6 +13,7 @@ import ListeningPick from './ListeningPick';
 import Scramble from './Scramble';
 import Memory from './Memory';
 import SpeedQuiz from './SpeedQuiz';
+import PosSort from './PosSort';
 import { t } from '../../i18n';
 
 
@@ -150,6 +151,7 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
       {phase === "ready" && <ReadyPanel game={game} bestGame={bestGame} title={title} count={preview} best={best} singlePack={singlePack} onStart={start} />}
       {phase === "play" && setup?.game === "match" && <MatchRush key={round} start={setup.start} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "listening" && <ListeningPick key={round} rounds={setup.rounds} slow={slow} wide={wide} onProgress={setProgress} onDone={onDone} />}
+      {phase === "play" && setup?.game === "possort" && <PosSort key={round} start={setup.start} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "speed" && <SpeedQuiz key={round} words={setup.words} wide={wide} onScore={onScore} onProgress={setProgress} />}
       {phase === "play" && setup?.game === "memory" && <Memory key={round} start={setup.start} wide={wide} onProgress={setProgress} onDone={onDone} />}
       {phase === "play" && setup?.game === "scramble" && <Scramble key={round} words={setup.words} slow={slow} wide={wide} onPenalty={onPenalty} onProgress={setProgress} onDone={onDone} />}

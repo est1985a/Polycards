@@ -3,6 +3,7 @@ import { posKey } from "../partsOfSpeech.js";
 import { shuffleWith } from "./random.js";
 import { scrambleUsable } from "./scramble.js";
 import { memoryWords } from "./memory.js";
+import { posSortUsable, posSortEnough, posSortWords } from "./possort.js";
 import { MIN_WORDS, MATCH_MIX_MAX, ROUND_SIZE, MAX_PACKS } from "./config.js";
 
 // A library word row (words: id, english, japanese, alt_answers, audio_path, pos) → a game word.
@@ -35,18 +36,23 @@ export function mergeWords(lists) {
 export function usableWords(game, words) {
   if (game === "listening") return words.filter((w) => w.audioPath);
   if (game === "scramble") return words.filter((w) => scrambleUsable(w.en));
+  if (game === "possort") return posSortUsable(words);
   return words;
 }
 
+// 品詞ソート also needs at least 2 parts of speech (bins).
 export function enoughWords(game, words) {
+  if (game === "possort") return posSortEnough(words, MIN_WORDS);
   return usableWords(game, words).length >= MIN_WORDS;
 }
 
 // The words for one game, in a random order. Match Rush: every word of a single pack, at most
-// 24 from a mix or Random from My Deck. Memory: up to 6 that don't conflict. Speed Quiz: all. Listening Pick /
+// 24 from a mix or Random from My Deck. Memory: up to 6 that don't conflict. Speed Quiz: all.
+// 品詞ソート: 10 with at least 2 per bin. Listening Pick /
 // Scramble: a random 10.
 export function gameWords(game, words, { singlePack = false } = {}, rng = Math.random) {
   if (game === "memory") return memoryWords(usableWords(game, words), rng);
+  if (game === "possort") return posSortWords(words, rng);
   const usable = shuffleWith(usableWords(game, words), rng);
   if (game === "match") return singlePack ? usable : usable.slice(0, MATCH_MIX_MAX);
   if (game === "speed") return usable; // words go round for 60 s (cycle.js)

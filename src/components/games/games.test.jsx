@@ -14,6 +14,8 @@ const { OptionButton } = await import('./ListeningPick');
 const { default: Memory } = await import('./Memory');
 const { memoryStart } = await import('../../lib/games/memory');
 const { SpeedQuestion } = await import('./SpeedQuiz');
+const { default: PosSort, PosBin } = await import('./PosSort');
+const { posSortStart } = await import('../../lib/games/possort');
 const { speedStart } = await import('../../lib/games/speed');
 const { GamePickerBody } = await import('./GamePickerSheet');
 const MyCardsTab = (await import('../MyCardsTab')).default;
@@ -191,6 +193,17 @@ describe('game boards', () => {
     expect(after).toContain('ざんねん…');
   });
 
+  it('品詞ソート: English + Japanese, a (?) button and one bin per part of speech', () => {
+    const ws = [{ ...words[0], pos: 'noun' }, { ...words[1], pos: 'verb' }];
+    const h = renderToStaticMarkup(<PosSort start={posSortStart(ws, ['noun', 'verb', 'adjective'])} wide onPenalty={() => {}} onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toContain('>word0</span>');
+    expect(h).toContain('>ことば0</span>');
+    expect(h).toContain('aria-label="品詞の説明を見る"');
+    for (const label of ['名詞', '動詞', '形容詞']) expect(h).toContain(`>${label}</button>`);
+    expect(h).toContain('repeat(3, minmax(0, 1fr))');
+    expect(renderToStaticMarkup(<PosBin pos="noun" state="hint" onTap={() => {}} />)).toContain('solid');
+  });
+
   it('Listening: the right answer gets ✓ after answering', () => {
     expect(renderToStaticMarkup(<OptionButton text="犬" state="right" disabled onPick={() => {}} />)).toContain('✓');
     expect(renderToStaticMarkup(<OptionButton text="犬" state="idle" onPick={() => {}} />)).not.toContain('✓');
@@ -202,7 +215,7 @@ describe('game picker and My Deck rows', () => {
     const h = renderToStaticMarkup(<GamePickerBody deckName="Unit 1" message="単語が足りません" onPick={() => {}} />);
     expect(h).toContain('Unit 1');
     expect(h).toContain('単語が足りません');
-    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ']) expect(h).toContain(name);
+    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ', '品詞ソート']) expect(h).toContain(name);
   });
 
   it('My Deck: a game button at the start of each pack row (far from ×), not on 追加した単語', () => {
