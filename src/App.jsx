@@ -68,6 +68,10 @@ import { schoolMenuState, pendingSchoolName } from './lib/schools';
 import AwardPopup from './components/AwardPopup';
 import RosterJoinPopup from './components/RosterJoinPopup';
 import { pickDashboardPopup } from './lib/dashboardPopups';
+import { shouldAutoAdvance, shouldOffer, courseLevels } from './lib/course';
+import CourseCard from './components/CourseCard';
+import CourseOfferSheet from './components/CourseOfferSheet';
+import CourseLevelSheet from './components/CourseLevelSheet';
 import { rosterJoinStart, rosterJoinNext } from './lib/rosterJoin';
 import DictionarySearch from './components/DictionarySearch';
 import WordSheet from './components/WordSheet';
@@ -233,6 +237,17 @@ function App() {
   const [aboutOpen, setAboutOpen] = useState(false); // "What is Polyvo?" pop-up: true, or "teacher" = opened at the 先生用ガイド
   const [savingDeck, setSavingDeck] = useState(false);
   const [packResult, setPackResult] = useState(null); // pack opening after Add to My Cards (packSummary)
+  // The course (コース, supabase/polyvo-course.sql): course_status() for this account (null = not
+  // loaded or no course feature), the note after taking a pack (skipped packs, level clear), the
+  // level picker (null = closed) and the offer pop-up the student closed (its deck id).
+  const [course, setCourse] = useState(null); // { userId, data }
+  const [courseNote, setCourseNote] = useState(null);
+  const [courseBusy, setCourseBusy] = useState(false);
+  const [courseError, setCourseError] = useState("");
+  const [levelSheet, setLevelSheet] = useState(null); // { confirm }
+  const [offerClosedFor, setOfferClosedFor] = useState(null);
+  const offerMarkedFor = useRef(null);
+  const autoAdvanceFor = useRef(null);
   const [packFromClass, setPackFromClass] = useState(false); // the pack was added from the クラス tab (課題)
   // Where the open word list came from: 'cardSets' (Word Packs), 'dictionary' (the word pop-up: back = 戻る
   // to where the search was used) or 'class' (課題's 単語を見る: no drill,
@@ -319,6 +334,8 @@ function App() {
         setThemeRows(null); setThemesFailed(false); setSeenSaved(null);
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
         setRosterJoin(null); rosterClaimedFor.current = null;
+        setCourse(null); setCourseNote(null); setCourseError(""); setLevelSheet(null); setOfferClosedFor(null);
+        offerMarkedFor.current = null; autoAdvanceFor.current = null;
         setLivePlay(null);
         setGameChoice({ ticked: [] }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
       }
@@ -353,6 +370,7 @@ function App() {
 
   // The rank each theme needs, read once after sign-in. If it can't be read, only Midnight is offered.
   const userId = session?.user?.id ?? null;
+  const courseData = course?.userId === userId ? course.data : null;
   useEffect(() => {
     if (!userId) return;
     api.fetchThemeUnlocks()
@@ -520,6 +538,18 @@ function App() {
   useEffect(() => {
     if (session && view === "dashboard") loadStats();
   }, [session, view]);
+
+  // The course: whenever the dashboard or settings is shown, when the session size changes (the
+  // backlog guard uses it) and when the app comes back into view.
+  useEffect(() => {
+    if (session && (view === "dashboard" || view === "settings")) loadCourse();
+  }, [session, view, sessionSize]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!session) return undefined;
+    const onVisible = () => { if (document.visibilityState === "visible") loadCourse(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gacha status: when the app opens, after every review (the dashboard is shown again),
   // when the gacha screen opens, and whenever the app comes back into view.
@@ -711,11 +741,20 @@ function App() {
   // saved as seen (mark_rank_seen; closing the app still counts as seen), and every theme unlocked at
   // that rank too, so the theme-unlock pop-up never follows it. Closing it updates the screen.
   // One pop-up at a time, in a fixed order (src/lib/dashboardPopups.js).
+  const offerReady = shouldOffer(courseData) && offerClosedFor !== courseData.next.deck_id;
   const dashboardPopup = pickDashboardPopup({
     signedIn: !!session, view, activeTab, planOpen, aboutOpen, packResult, joinOpen, signupOpen,
-    liveJoin: !!liveJoin,
+    liveJoin: !!liveJoin, levelSheet: !!levelSheet,
     rosterJoin: !!rosterJoinState, awards: awardRows.length > 0, rankUp: !!rankUpCandidate, themeUnlock: !!unlock,
+    courseOffer: offerReady,
   });
+  // The offer pop-up counts as shown for today as soon as it is up.
+  const offerDeckId = dashboardPopup === "courseOffer" ? courseData.next.deck_id : null;
+  useEffect(() => {
+    if (!offerDeckId || offerMarkedFor.current === offerDeckId) return;
+    offerMarkedFor.current = offerDeckId;
+    api.markCourse("offer");
+  }, [offerDeckId]);
   const showRosterJoin = dashboardPopup === "rosterJoin";
   const showAwards = dashboardPopup === "awards";
   const rankUpShown = dashboardPopup === "rankUp" ? rankUpCandidate : null;
@@ -864,6 +903,89 @@ function App() {
     } catch (e) {
       console.error(e);
     }
+  }
+
+  // course_status() for this account (never throws; null = no course feature). When the next pack
+  // is already in My Deck (e.g. a 課題) and the current one is done, it is taken silently.
+  async function loadCourse() {
+    const uid = session?.user?.id;
+    if (!uid) return null;
+    await api.waitForPendingSaves(); // readiness counts the answers just given
+    const data = await api.fetchCourseStatus(settingsRef.current.sessionSize);
+    setCourse({ userId: uid, data });
+    if (shouldAutoAdvance(data) && autoAdvanceFor.current !== data.next.deck_id) {
+      autoAdvanceFor.current = data.next.deck_id;
+      try {
+        const res = await api.advanceCourse(data.next.deck_id, settingsRef.current.sessionSize);
+        setCourseNote(courseNoteFrom(res, data));
+        return loadCourse();
+      } catch (e) {
+        console.warn("Could not move the course on: " + e.message);
+      }
+    }
+    return data;
+  }
+
+  // The note after taking a pack: skipped packs and, at a new level, the level clear.
+  function courseNoteFrom(res, before) {
+    const skipped = Array.isArray(res?.skipped) ? res.skipped : [];
+    const levelClear = res?.new_level && before?.level?.name && res.level_name
+      ? { from: before.level.name, to: res.level_name } : null;
+    return skipped.length || levelClear ? { skipped, levelClear } : null;
+  }
+
+  // Take a course pack (the next one, or the current one again): the database checks it first
+  // (course_advance), then the pack is added with the usual add and pack opening. Nothing to add
+  // when it is already in My Deck. Throws on failure (the message also shows on the card).
+  async function addCoursePack(deckId) {
+    if (!session || courseBusy) return;
+    setCourseBusy(true); setCourseError("");
+    try {
+      const res = await api.advanceCourse(deckId, sessionSize);
+      setCourseNote(courseNoteFrom(res, courseData));
+      if (!res?.in_my_deck) {
+        const words = await api.fetchDeckWords(deckId);
+        if (words.length === 0) throw new Error(t("cardSets.deckEmpty"));
+        const set = { id: deckId, name: res.name, cards: buildCards(words), ownedWordIds: null };
+        setActiveSet(set);
+        setPackFromClass(false);
+        await addPack(set);
+      }
+    } catch (e) {
+      setCourseError(e.message);
+      throw e;
+    } finally {
+      setCourseBusy(false);
+      loadCourse();
+    }
+  }
+
+  // Start (or change to) a level and take its first pack at once (owned packs are skipped by the
+  // database). Never removes cards or packs.
+  async function startCourseAt(levelId) {
+    await api.startCourse(levelId);
+    setCourseNote(null);
+    setLevelSheet(null);
+    const data = await loadCourse();
+    if (data?.next && !data.current) await addCoursePack(data.next.deck_id).catch(() => {});
+  }
+
+  async function toggleCoursePause() {
+    if (!courseData?.level) return;
+    setCourseBusy(true); setCourseError("");
+    try {
+      await api.setCoursePaused(!courseData.paused);
+    } catch (e) {
+      setCourseError(e.message);
+    }
+    setCourseBusy(false);
+    loadCourse();
+  }
+
+  // 閉じる on the "choose a course" / invite card: hidden for good (Settings still has the course).
+  function closeCourseInvite() {
+    if (courseData) setCourse({ userId, data: { ...courseData, invite: false, course_invite_closed_at: new Date().toISOString() } });
+    api.markCourse("invite_closed").then(loadCourse);
   }
 
   async function loadGacha() {
@@ -1279,6 +1401,7 @@ function App() {
     }
     await Promise.all([loadMyDecks(), loadDueRows(), loadStats()]);
     setRemovingDeckId(null);
+    loadCourse();
   }
 
   // Each Card Sets screen starts at the top of the page. The school level is saved for next visit.
@@ -1529,6 +1652,18 @@ function App() {
                     wide={wide}
                     onGames={GAMES_ENABLED ? openGamePicker : null}
                     collections={collectionsData}
+                    courseCard={(
+                      <CourseCard
+                        status={courseData}
+                        note={courseNote}
+                        busy={courseBusy}
+                        error={courseError}
+                        onLevelCheck={() => setLevelSheet({ confirm: false })}
+                        onClose={closeCourseInvite}
+                        onAdd={(deckId) => addCoursePack(deckId).catch(() => {})}
+                        onResume={toggleCoursePause}
+                      />
+                    )}
                   />
                 )}
                 {activeTab === "cardSets" && (
@@ -1596,6 +1731,13 @@ function App() {
                   <RankUpSheet view={rankUpShown} onUseTheme={chooseTheme} onEquip={equipFromRankUp} onClose={closeRankUp} />
                 )}
                 {/* New theme unlocked: only on My Cards, never during a review. */}
+                {dashboardPopup === "courseOffer" && (
+                  <CourseOfferSheet
+                    pack={courseData.next.name}
+                    onAdd={async () => { await addCoursePack(courseData.next.deck_id); setOfferClosedFor(courseData.next.deck_id); }}
+                    onLater={() => setOfferClosedFor(courseData.next.deck_id)}
+                  />
+                )}
                 {dashboardPopup === "themeUnlock" && (
                   <ThemeUnlockSheet item={unlock.theme} others={unlock.others} rank={rank} onUse={applyUnlockedTheme} onLater={markThemesSeen} />
                 )}
@@ -1631,6 +1773,14 @@ function App() {
                     onLangChange={changeLang}
                     classes={myClasses}
                     onJoinClass={() => setJoinOpen(true)}
+                    course={courseData ? {
+                      status: courseData,
+                      busy: courseBusy,
+                      error: courseError,
+                      onChangeLevel: () => setLevelSheet({ confirm: true }),
+                      onTogglePause: toggleCoursePause,
+                      onLevelCheck: () => setLevelSheet({ confirm: true }),
+                    } : null}
                     onBack={leaveScreenNow}
                     wide={wide}
                   />
@@ -1770,6 +1920,15 @@ function App() {
       {aboutOpen && <AboutSheet onClose={closeAbout} sessionSize={sessionSize} isTeacher={isTeacher} focus={aboutOpen === "teacher" ? "teacher" : null} />}
       {session && signupOpen && (
         <TeacherSignupSheet onClose={() => setSignupOpen(false)} onFinished={refreshTeacherStatus} />
+      )}
+      {session && levelSheet && (
+        <CourseLevelSheet
+          levels={courseLevels(collectionsData)}
+          currentId={courseData?.level?.id ?? null}
+          confirm={levelSheet.confirm}
+          onChoose={startCourseAt}
+          onClose={() => setLevelSheet(null)}
+        />
       )}
       {session && joinOpen && (
         <JoinClassSheet onClose={() => setJoinOpen(false)} onJoined={(joined) => { if (joined?.id) chooseClass(joined.id); loadMyClasses(); }} />

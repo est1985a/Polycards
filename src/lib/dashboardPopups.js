@@ -1,18 +1,18 @@
 // Which pop-up the dashboard shows right now. Only one at a time, in a fixed order, and none while
-// something else is open (review plan, About, pack opening, join / sign-up / live-join sheets) or
-// away from the dashboard. Pure, so the order is tested in one place (dashboardPopups.test.js).
+// something else is open (review plan, About, pack opening, join / sign-up / live-join sheets, the
+// course level picker) or away from the dashboard. Pure, so the order is tested in one place (dashboardPopups.test.js).
 //
-// Order: roster join → awards → (My Cards tab only) rank-up → theme unlock.
-// `rosterJoin`, `awards`, `rankUp` and `themeUnlock` say whether each has something to show.
+// Order: roster join → awards → (My Cards tab only) rank-up → theme unlock → course offer.
+// Each name in DASHBOARD_POPUPS is a flag saying whether that pop-up has something to show.
 
-export const DASHBOARD_POPUPS = ["rosterJoin", "awards", "rankUp", "themeUnlock"];
+export const DASHBOARD_POPUPS = ["rosterJoin", "awards", "rankUp", "themeUnlock", "courseOffer"];
 
 // Pop-ups that only show on the My Cards tab.
-const MY_CARDS_ONLY = new Set(["rankUp", "themeUnlock"]);
+const MY_CARDS_ONLY = new Set(["rankUp", "themeUnlock", "courseOffer"]);
 
 export function dashboardBlocked(s) {
   return !s.signedIn || s.view !== "dashboard"
-    || !!(s.planOpen || s.aboutOpen || s.packResult || s.joinOpen || s.signupOpen || s.liveJoin);
+    || !!(s.planOpen || s.aboutOpen || s.packResult || s.joinOpen || s.signupOpen || s.liveJoin || s.levelSheet);
 }
 
 export function pickDashboardPopup(s) {

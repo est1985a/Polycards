@@ -1474,4 +1474,57 @@ export default {
   "live.raceLabel": "レースの順位",
   "live.correctLabel": "正解",
   "live.bestCombo": "ベストコンボ",
+
+  // Course (コース): the card on My Deck, the next-pack pop-up, the level picker, Settings → コース
+  // (supabase/polyvo-course.sql). Lines marked DRAFT are Claude's wording (Andre to check).
+  "course.title": "コース",
+  "course.chooseTitle": "コースを選ぼう",
+  "course.inviteTitle": "新機能：コース",
+  "course.inviteBody": "レベルチェックで、自分にぴったりのコースを選べます。",
+  "course.tryIt": "やってみる",
+  "course.levelCheck": "レベルチェック",
+  "course.showTour": "ツアーを見る",
+  "course.close": "閉じる",
+  "course.packPosition": "{pack} / {total}", // "Intermediate 7 / 56"
+  "course.toNext": "次のパックまで {n}%",
+  "course.toNextAria": "次のパックまでの進み具合", // DRAFT (read aloud for the bar)
+  "course.addNow": "今すぐ次のパックを追加",
+  "course.readyTitle": "次のパックが届きました！",
+  "course.add": "＋ 追加する",
+  "course.adding": "追加中…", // DRAFT
+  "course.blocked": "先に復習しよう（復習待ち {n}枚）",
+  "course.paused": "一時停止中",
+  "course.resume": "再開",
+  "course.complete": "コース完了！今あるパックはすべて追加しました。新しいパックが届いたらお知らせします。",
+  "course.readdBody": "「{pack}」がマイデッキにありません。もう一度追加できます。", // DRAFT (the current pack was removed)
+  "course.levelClear": "{level} クリア！",
+  "course.levelNext": "次は {level} です。",
+  "course.skipOne": "{pack} の単語はもう全部持っているので、とばしました。",
+  "course.skipMany": "{packs} ほか{n}パックの単語はもう全部持っているので、とばしました。",
+  "course.listSeparator": "、", // between pack names in the skip note
+  "course.offerTitle": "次のパックの準備ができました！",
+  "course.offerBody": "{pack} をマイデッキに追加しますか？",
+  "course.later": "あとで",
+  "course.levelSheetTitle": "レベルを選ぶ", // DRAFT
+  "course.recommended": "おすすめ", // DRAFT (tag on the level the level check picked)
+  "course.currentLevel": "いまのレベル", // DRAFT (tag on the level of the running course)
+  "course.packCount": "{n}パック", // DRAFT
+  "course.levelDesc.beginner": "小学校〜中1レベルのよく使う単語",
+  "course.levelDesc.intermediate": "中2〜中3レベルの単語",
+  "course.levelDesc.advanced": "高校レベルの単語",
+  "course.levelDesc.expert": "高校上級レベルの単語",
+  "course.changeConfirm": "{level} のパック1から始めます。マイデッキのカードやパックは消えません。よろしいですか？", // DRAFT
+  "course.startLevel": "このレベルにする", // DRAFT
+  "settings.course": "コース",
+  "settings.courseNone": "コースはまだ選んでいません。", // DRAFT
+  "settings.courseChangeLevel": "レベルを変える",
+  "settings.courseChooseLevel": "レベルを選ぶ", // DRAFT
+  "settings.coursePause": "一時停止",
+  "settings.courseRetest": "レベルチェックをもう一度",
+  "settings.courseNote": "レベルを変えたり一時停止したりしても、マイデッキのカードやパックは消えません。", // DRAFT
+  "errors.courseFailed": "コースの操作ができませんでした。もう一度ためしてください。", // DRAFT
+  "errors.courseNotStarted": "コースがまだ始まっていません。", // DRAFT
+  "errors.coursePaused": "コースは一時停止中です。", // DRAFT
+  "errors.courseNotNextPack": "このパックは今は追加できません。画面を更新してください。", // DRAFT
+  "errors.courseBacklog": "復習待ちのカードが多いので、先に復習しよう。", // DRAFT
 };

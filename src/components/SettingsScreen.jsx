@@ -6,7 +6,9 @@ import { isUnlocked, unlockLabel } from '../lib/themeUnlocks';
 import { AnswerModeSwitch } from './MyCardsTab';
 import ThemePreview from './ThemePreview';
 import ToggleSwitch from './ToggleSwitch';
-import { t, tx } from '../i18n';
+import { localName } from '../lib/library';
+import { nextPackPercent } from '../lib/course';
+import { t, tx, getLang } from '../i18n';
 
 // Round badge in the bottom-right corner of a theme tile: a check (selected) or a lock (locked).
 function TileBadge({ kind }) {
@@ -192,6 +194,53 @@ function ClassesSection({ classes, onJoinClass }) {
   );
 }
 
+// コース: the course now (level, pack, progress) and レベルを変える / 一時停止・再開 /
+// レベルチェックをもう一度. course = { status (course_status()), onChangeLevel, onTogglePause,
+// onLevelCheck, busy, error } or null (no course feature: the section is hidden). Leaving or
+// changing a course never removes cards or packs.
+export function CourseSection({ course }) {
+  const status = course?.status;
+  if (!status) return null;
+  const level = status.level;
+  const current = status.current;
+  return (
+    <Section title={t("settings.course")}>
+      {level ? (
+        <div style={{ display: "grid", gap: 4 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: colors.text }}>
+            {localName(level.name, getLang())}
+            {status.paused && <span style={{ marginLeft: 8, fontSize: 13, color: colors.muted }}>{t("course.paused")}</span>}
+          </div>
+          {current && (
+            <div style={{ fontSize: 14, color: colors.muted }}>
+              {t("course.packPosition", { pack: current.name, total: level.pack_count })}
+              {!status.complete && <> · {t("course.toNext", { n: nextPackPercent(status.ready_share) })}</>}
+            </div>
+          )}
+          {status.complete && <div style={{ fontSize: 14, color: colors.gold }}>{t("course.complete")}</div>}
+        </div>
+      ) : (
+        <div style={{ fontSize: 14, color: colors.muted }}>{t("settings.courseNone")}</div>
+      )}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <button onClick={course.onChangeLevel} disabled={course.busy} style={{ ...btnGhost, minHeight: 44 }}>
+          {level ? t("settings.courseChangeLevel") : t("settings.courseChooseLevel")}
+        </button>
+        {level && (
+          <button onClick={course.onTogglePause} disabled={course.busy} style={{ ...btnGhost, minHeight: 44 }}>
+            {status.paused ? t("course.resume") : t("settings.coursePause")}
+          </button>
+        )}
+        <button onClick={course.onLevelCheck} disabled={course.busy} style={{ ...btnGhost, minHeight: 44 }}>
+          {status.placement || level ? t("settings.courseRetest") : t("course.levelCheck")}
+        </button>
+      </div>
+      <span style={{ fontSize: 12, color: colors.muted }}>{t("settings.courseNote")}</span>
+      {course.error && <div role="alert" style={{ fontSize: 14, color: colors.danger }}>{course.error}</div>}
+    </Section>
+  );
+}
+
 // 設定 screen (view "settings" in App.jsx).
 // themes: themeList() rows (null while loading); themesFailed: theme_unlocks couldn't be read (then
 // themes holds only Midnight). currentTheme: the key in use; rank: the student's rank (null while
@@ -208,6 +257,7 @@ export default function SettingsScreen({
   canSpeak = false, autoPlay = false, onAutoPlayChange = () => {}, slowSpeech = false, onSlowSpeechChange = () => {},
   lang = "ja", onLangChange = () => {},
   classes = null, onJoinClass = () => {},
+  course = null,
   onBack, wide = false,
 }) {
   const [lockedNote, setLockedNote] = useState(null);
@@ -250,6 +300,8 @@ export default function SettingsScreen({
         <SessionSizeSwitch size={sessionSize} onChange={onSessionSizeChange} />
         <AnswerModeSwitch mode={answerMode} onChange={onAnswerModeChange} handwritingEnabled={handwritingEnabled} wide={wide} />
       </Section>
+
+      <CourseSection course={course} />
 
       {canSpeak && (
         <Section title={t("settings.speech")}>

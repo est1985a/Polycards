@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { pickDashboardPopup, DASHBOARD_POPUPS } from "./dashboardPopups.js";
 
 const base = { signedIn: true, view: "dashboard", activeTab: "myCards" };
-const all = { rosterJoin: true, awards: true, rankUp: true, themeUnlock: true };
+const all = { rosterJoin: true, awards: true, rankUp: true, themeUnlock: true, courseOffer: true };
 
 describe("pickDashboardPopup", () => {
   it("shows nothing when nothing is waiting", () => {
@@ -13,7 +13,8 @@ describe("pickDashboardPopup", () => {
     expect(pickDashboardPopup({ ...base, ...all })).toBe("rosterJoin");
     expect(pickDashboardPopup({ ...base, ...all, rosterJoin: false })).toBe("awards");
     expect(pickDashboardPopup({ ...base, rankUp: true, themeUnlock: true })).toBe("rankUp");
-    expect(pickDashboardPopup({ ...base, themeUnlock: true })).toBe("themeUnlock");
+    expect(pickDashboardPopup({ ...base, themeUnlock: true, courseOffer: true })).toBe("themeUnlock");
+    expect(pickDashboardPopup({ ...base, courseOffer: true })).toBe("courseOffer");
   });
 
   it("never returns two at once: every subset gives exactly one name (or none)", () => {
@@ -26,16 +27,23 @@ describe("pickDashboardPopup", () => {
     }
   });
 
-  it("roster join and awards show on any tab; rank-up and themes only on My Cards", () => {
+  it("the course offer waits for every other pop-up", () => {
+    for (const other of ["rosterJoin", "awards", "rankUp", "themeUnlock"]) {
+      expect(pickDashboardPopup({ ...base, courseOffer: true, [other]: true })).toBe(other);
+    }
+  });
+
+  it("roster join and awards show on any tab; rank-up, themes and the course offer only on My Cards", () => {
     const other = { ...base, activeTab: "cardSets" };
     expect(pickDashboardPopup({ ...other, rosterJoin: true })).toBe("rosterJoin");
     expect(pickDashboardPopup({ ...other, awards: true })).toBe("awards");
     expect(pickDashboardPopup({ ...other, rankUp: true })).toBe(null);
     expect(pickDashboardPopup({ ...other, themeUnlock: true })).toBe(null);
+    expect(pickDashboardPopup({ ...other, courseOffer: true })).toBe(null);
   });
 
   it("shows nothing while something else is open or away from the dashboard", () => {
-    for (const key of ["planOpen", "aboutOpen", "packResult", "joinOpen", "signupOpen", "liveJoin"]) {
+    for (const key of ["planOpen", "aboutOpen", "packResult", "joinOpen", "signupOpen", "liveJoin", "levelSheet"]) {
       expect(pickDashboardPopup({ ...base, ...all, [key]: true })).toBe(null);
     }
     expect(pickDashboardPopup({ ...base, ...all, view: "study" })).toBe(null);
