@@ -1527,4 +1527,30 @@ export default {
   "errors.coursePaused": "コースは一時停止中です。", // DRAFT
   "errors.courseNotNextPack": "このパックは今は追加できません。画面を更新してください。", // DRAFT
   "errors.courseBacklog": "復習待ちのカードが多いので、先に復習しよう。", // DRAFT
+
+  // First-run flow and the level check (src/components/Onboarding.jsx). Lines marked DRAFT are Claude's.
+  "onboarding.welcomeTitle": "Polyvoへようこそ！",
+  "onboarding.welcomeBody": "英単語をカードで覚えるアプリです。まず、あなたにぴったりのコースを見つけよう。",
+  "onboarding.begin": "はじめる",
+  "onboarding.endTitle": "さっそく最初の復習をしよう！",
+  "onboarding.review": "復習する",
+  "onboarding.later": "あとで",
+  "placement.title": "レベルチェック",
+  "placement.intro": "英単語の意味を選んでね。わからないときは「わからない」を押そう。テストではないので、成績には関係ありません。（約2分）",
+  "placement.start": "スタート",
+  "placement.pickSelf": "自分でレベルを選ぶ",
+  "placement.question": "この単語の意味は？",
+  "placement.dontKnow": "わからない",
+  "placement.progress": "{level}  {n} / {total}", // e.g. 基本の単語 2 / 5 (the question number within the level)
+  "placement.optionsLabel": "答えの選択肢", // DRAFT (read aloud)
+  "placement.loading": "問題を用意しています…", // DRAFT
+  "placement.loadFailed": "問題を読み込めませんでした。", // DRAFT
+  "placement.retry": "もう一度", // DRAFT
+  "placement.resultTitle": "あなたにおすすめのコース",
+  "placement.startCourse": "このコースではじめる",
+  "placement.otherLevel": "ほかのレベルにする",
+  "placement.later": "あとで",
+  "pack.continue": "次へ", // the pack opening's only button during the first-run flow
+  "about.course.heading": "コース", // DRAFT
+  "about.course.p1": "コースを選ぶと、覚えた分だけ次のパックが届きます。設定からレベルを変えたり、一時停止したりできます。",
 };

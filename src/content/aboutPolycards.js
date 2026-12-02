@@ -23,6 +23,11 @@ export const ABOUT = {
       paragraphs: ['about.packs.p1', 'about.packs.p2'],
     },
     {
+      icon: '🧭',
+      heading: 'about.course.heading',
+      paragraphs: ['about.course.p1'],
+    },
+    {
       icon: '🔁',
       heading: 'about.review.heading',
       paragraphsBefore: ['about.review.before'],

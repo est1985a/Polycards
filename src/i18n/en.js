@@ -1529,4 +1529,30 @@ export default {
   "errors.coursePaused": "Your course is paused.", // DRAFT
   "errors.courseNotNextPack": "This pack can't be added right now. Please reload.", // DRAFT
   "errors.courseBacklog": "You have a lot of cards waiting. Review them first.", // DRAFT
+
+  // First-run flow and the level check (all DRAFT)
+  "onboarding.welcomeTitle": "Welcome to Polyvo!", // DRAFT
+  "onboarding.welcomeBody": "Polyvo helps you learn English words with cards. First, let's find the right course for you.", // DRAFT
+  "onboarding.begin": "Start", // DRAFT
+  "onboarding.endTitle": "Let's do your first review!", // DRAFT
+  "onboarding.review": "Review", // DRAFT
+  "onboarding.later": "Later", // DRAFT
+  "placement.title": "Level check", // DRAFT
+  "placement.intro": "Choose the meaning of each English word. If you don't know, press \"I don't know.\" This is not a test and doesn't affect your grades. (About 2 minutes)", // DRAFT
+  "placement.start": "Start", // DRAFT
+  "placement.pickSelf": "Choose a level myself", // DRAFT
+  "placement.question": "What does this word mean?", // DRAFT
+  "placement.dontKnow": "I don't know", // DRAFT
+  "placement.progress": "{level}  {n} / {total}",
+  "placement.optionsLabel": "Answer choices", // DRAFT
+  "placement.loading": "Getting the questions ready…", // DRAFT
+  "placement.loadFailed": "The questions couldn't be loaded.", // DRAFT
+  "placement.retry": "Try again", // DRAFT
+  "placement.resultTitle": "Your recommended course", // DRAFT
+  "placement.startCourse": "Start this course", // DRAFT
+  "placement.otherLevel": "Choose another level", // DRAFT
+  "placement.later": "Later", // DRAFT
+  "pack.continue": "Next", // DRAFT
+  "about.course.heading": "Course", // DRAFT
+  "about.course.p1": "Choose a course, and a new pack arrives each time you've learned enough. You can change the level or pause it in Settings.", // DRAFT
 };

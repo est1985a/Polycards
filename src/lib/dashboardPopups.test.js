@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { pickDashboardPopup, DASHBOARD_POPUPS } from "./dashboardPopups.js";
 
 const base = { signedIn: true, view: "dashboard", activeTab: "myCards" };
-const all = { rosterJoin: true, awards: true, rankUp: true, themeUnlock: true, courseOffer: true };
+const all = { rosterJoin: true, onboarding: true, awards: true, rankUp: true, themeUnlock: true, courseOffer: true };
 
 describe("pickDashboardPopup", () => {
   it("shows nothing when nothing is waiting", () => {
@@ -11,7 +11,8 @@ describe("pickDashboardPopup", () => {
 
   it("keeps the order roster join → awards → rank-up → theme unlock", () => {
     expect(pickDashboardPopup({ ...base, ...all })).toBe("rosterJoin");
-    expect(pickDashboardPopup({ ...base, ...all, rosterJoin: false })).toBe("awards");
+    expect(pickDashboardPopup({ ...base, ...all, rosterJoin: false })).toBe("onboarding");
+    expect(pickDashboardPopup({ ...base, ...all, rosterJoin: false, onboarding: false })).toBe("awards");
     expect(pickDashboardPopup({ ...base, rankUp: true, themeUnlock: true })).toBe("rankUp");
     expect(pickDashboardPopup({ ...base, themeUnlock: true, courseOffer: true })).toBe("themeUnlock");
     expect(pickDashboardPopup({ ...base, courseOffer: true })).toBe("courseOffer");
@@ -28,9 +29,22 @@ describe("pickDashboardPopup", () => {
   });
 
   it("the course offer waits for every other pop-up", () => {
-    for (const other of ["rosterJoin", "awards", "rankUp", "themeUnlock"]) {
+    for (const other of ["rosterJoin", "onboarding", "awards", "rankUp", "themeUnlock"]) {
       expect(pickDashboardPopup({ ...base, courseOffer: true, [other]: true })).toBe(other);
     }
+  });
+
+  it("the first-run flow waits for the roster join; awards, rank-up and themes wait for it", () => {
+    expect(pickDashboardPopup({ ...base, rosterJoin: true, onboarding: true })).toBe("rosterJoin");
+    for (const later of ["awards", "rankUp", "themeUnlock", "courseOffer"]) {
+      expect(pickDashboardPopup({ ...base, onboarding: true, [later]: true })).toBe("onboarding");
+    }
+  });
+
+  it("the first-run flow shows only on My Cards (awards can show on another tab meanwhile)", () => {
+    const other = { ...base, activeTab: "class" };
+    expect(pickDashboardPopup({ ...other, onboarding: true })).toBe(null);
+    expect(pickDashboardPopup({ ...other, onboarding: true, awards: true })).toBe("awards");
   });
 
   it("roster join and awards show on any tab; rank-up, themes and the course offer only on My Cards", () => {

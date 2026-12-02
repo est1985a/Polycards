@@ -68,10 +68,11 @@ import { schoolMenuState, pendingSchoolName } from './lib/schools';
 import AwardPopup from './components/AwardPopup';
 import RosterJoinPopup from './components/RosterJoinPopup';
 import { pickDashboardPopup } from './lib/dashboardPopups';
-import { shouldAutoAdvance, shouldOffer, courseLevels } from './lib/course';
+import { shouldAutoAdvance, shouldOffer, courseLevels, firstRunDue } from './lib/course';
 import CourseCard from './components/CourseCard';
 import CourseOfferSheet from './components/CourseOfferSheet';
 import CourseLevelSheet from './components/CourseLevelSheet';
+import LevelCheck, { WelcomeSheet, FirstReviewSheet } from './components/Onboarding';
 import { rosterJoinStart, rosterJoinNext } from './lib/rosterJoin';
 import DictionarySearch from './components/DictionarySearch';
 import WordSheet from './components/WordSheet';
@@ -247,6 +248,12 @@ function App() {
   const [levelSheet, setLevelSheet] = useState(null); // { confirm }
   const [offerClosedFor, setOfferClosedFor] = useState(null);
   const offerMarkedFor = useRef(null);
+  // The first-run flow / the level check: { step: 'welcome' | 'check' | 'end', kind: 'first_run' |
+  // 'invite' | 'other' } or null. Only 'first_run' goes through the pop-up queue; the others were
+  // opened by the student (course card, Settings). onboardingClosed: finished or closed this
+  // sign-in, so it doesn't come back before course_status reloads.
+  const [onboarding, setOnboarding] = useState(null);
+  const [onboardingClosed, setOnboardingClosed] = useState(false);
   const autoAdvanceFor = useRef(null);
   const [packFromClass, setPackFromClass] = useState(false); // the pack was added from the クラス tab (課題)
   // Where the open word list came from: 'cardSets' (Word Packs), 'dictionary' (the word pop-up: back = 戻る
@@ -335,6 +342,7 @@ function App() {
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
         setRosterJoin(null); rosterClaimedFor.current = null;
         setCourse(null); setCourseNote(null); setCourseError(""); setLevelSheet(null); setOfferClosedFor(null);
+        setOnboarding(null); setOnboardingClosed(false);
         offerMarkedFor.current = null; autoAdvanceFor.current = null;
         setLivePlay(null);
         setGameChoice({ ticked: [] }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
@@ -742,10 +750,15 @@ function App() {
   // that rank too, so the theme-unlock pop-up never follows it. Closing it updates the screen.
   // One pop-up at a time, in a fixed order (src/lib/dashboardPopups.js).
   const offerReady = shouldOffer(courseData) && offerClosedFor !== courseData.next.deck_id;
+  // The first-run flow: brand-new students only (course_status decides: never teachers, never
+  // students who already have packs or cards), once.
+  const firstRunWaiting = firstRunDue({ status: courseData, isTeacher, closed: onboardingClosed, running: !!onboarding });
+  const levelCheckOpen = !!onboarding && onboarding.kind !== "first_run";
   const dashboardPopup = pickDashboardPopup({
     signedIn: !!session, view, activeTab, planOpen, aboutOpen, packResult, joinOpen, signupOpen,
-    liveJoin: !!liveJoin, levelSheet: !!levelSheet,
-    rosterJoin: !!rosterJoinState, awards: awardRows.length > 0, rankUp: !!rankUpCandidate, themeUnlock: !!unlock,
+    liveJoin: !!liveJoin, levelSheet: !!levelSheet || levelCheckOpen,
+    rosterJoin: !!rosterJoinState, onboarding: firstRunWaiting || onboarding?.kind === "first_run",
+    awards: awardRows.length > 0, rankUp: !!rankUpCandidate, themeUnlock: !!unlock,
     courseOffer: offerReady,
   });
   // The offer pop-up counts as shown for today as soon as it is up.
@@ -980,6 +993,43 @@ function App() {
     }
     setCourseBusy(false);
     loadCourse();
+  }
+
+  // The first-run flow and the level check ------------------------------------------------
+  // Finished or closed (× / Escape / あとで): counts as done, so it never comes back by itself.
+  function finishOnboarding(kind) {
+    setOnboarding(null);
+    if (kind === "first_run") {
+      setOnboardingClosed(true);
+      api.markCourse("onboarding_first_run").then(loadCourse);
+    } else if (kind === "invite") {
+      api.markCourse("onboarding_invite").then(loadCourse);
+    }
+  }
+
+  // このコースではじめる (or a level picked by hand): save the result, start the course and take its
+  // first pack with the pack opening. In the first-run flow the end card follows the pack opening.
+  async function chooseFromLevelCheck(kind, levelId, placement) {
+    api.saveCoursePlacement(placement).catch((e) => console.error(e));
+    await startCourseAt(levelId);
+    if (kind === "first_run") {
+      setOnboardingClosed(true);
+      setOnboarding({ step: "end", kind });
+      api.markCourse("onboarding_first_run");
+    } else {
+      if (kind === "invite") api.markCourse("onboarding_invite");
+      setOnboarding(null);
+    }
+  }
+
+  // あとで on the result: no course for now.
+  function laterFromLevelCheck(kind, placement) {
+    api.saveCoursePlacement(placement).catch((e) => console.error(e));
+    finishOnboarding(kind);
+  }
+
+  function openLevelCheck() {
+    setOnboarding({ step: "check", kind: courseData?.invite ? "invite" : "other" });
   }
 
   // 閉じる on the "choose a course" / invite card: hidden for good (Settings still has the course).
@@ -1658,7 +1708,7 @@ function App() {
                         note={courseNote}
                         busy={courseBusy}
                         error={courseError}
-                        onLevelCheck={() => setLevelSheet({ confirm: false })}
+                        onLevelCheck={openLevelCheck}
                         onClose={closeCourseInvite}
                         onAdd={(deckId) => addCoursePack(deckId).catch(() => {})}
                         onResume={toggleCoursePause}
@@ -1731,6 +1781,21 @@ function App() {
                   <RankUpSheet view={rankUpShown} onUseTheme={chooseTheme} onEquip={equipFromRankUp} onClose={closeRankUp} />
                 )}
                 {/* New theme unlocked: only on My Cards, never during a review. */}
+                {dashboardPopup === "onboarding" && (onboarding?.step ?? "welcome") === "welcome" && (
+                  <WelcomeSheet onStart={() => setOnboarding({ step: "check", kind: "first_run" })} onClose={() => finishOnboarding("first_run")} />
+                )}
+                {dashboardPopup === "onboarding" && onboarding?.step === "check" && (
+                  <LevelCheck
+                    levels={courseLevels(collectionsData)}
+                    loadQuestions={(levelId) => api.fetchPlacementQuestions(levelId, 5)}
+                    onChoose={(levelId, placement) => chooseFromLevelCheck("first_run", levelId, placement)}
+                    onLater={(placement) => laterFromLevelCheck("first_run", placement)}
+                    onClose={() => finishOnboarding("first_run")}
+                  />
+                )}
+                {dashboardPopup === "onboarding" && onboarding?.step === "end" && (
+                  <FirstReviewSheet onReview={() => { setOnboarding(null); startReview(); }} onLater={() => setOnboarding(null)} />
+                )}
                 {dashboardPopup === "courseOffer" && (
                   <CourseOfferSheet
                     pack={courseData.next.name}
@@ -1779,7 +1844,7 @@ function App() {
                       error: courseError,
                       onChangeLevel: () => setLevelSheet({ confirm: true }),
                       onTogglePause: toggleCoursePause,
-                      onLevelCheck: () => setLevelSheet({ confirm: true }),
+                      onLevelCheck: openLevelCheck,
                     } : null}
                     onBack={leaveScreenNow}
                     wide={wide}
@@ -1921,6 +1986,15 @@ function App() {
       {session && signupOpen && (
         <TeacherSignupSheet onClose={() => setSignupOpen(false)} onFinished={refreshTeacherStatus} />
       )}
+      {session && levelCheckOpen && onboarding.step === "check" && (
+        <LevelCheck
+          levels={courseLevels(collectionsData)}
+          loadQuestions={(levelId) => api.fetchPlacementQuestions(levelId, 5)}
+          onChoose={(levelId, placement) => chooseFromLevelCheck(onboarding.kind, levelId, placement)}
+          onLater={(placement) => laterFromLevelCheck(onboarding.kind, placement)}
+          onClose={() => finishOnboarding(onboarding.kind)}
+        />
+      )}
       {session && levelSheet && (
         <CourseLevelSheet
           levels={courseLevels(collectionsData)}
@@ -1963,7 +2037,12 @@ function App() {
           onClose={() => setDictWord(null)}
         />
       )}
-      {packResult && <PackOpening summary={packResult} onClose={closePack} onReview={reviewPack} onGoToMyDeck={goToMyDeck} />}
+      {packResult && (
+        <PackOpening
+          summary={packResult} onClose={closePack} onReview={reviewPack} onGoToMyDeck={goToMyDeck}
+          onContinue={onboarding?.kind === "first_run" ? closePack : null}
+        />
+      )}
     </div>
   );
 }

@@ -79,3 +79,10 @@ export function skipNote(skipped) {
   if (list.length === 1) return { names: list, more: 0 };
   return { names: list.slice(0, 2), more: Math.max(0, list.length - 2) };
 }
+
+// The first-run flow starts by itself only for a brand-new student: course_status() says first_run
+// (no packs, no cards, not done before, not a teacher), the app doesn't think it's a teacher either,
+// and it wasn't finished / closed in this sign-in or already running.
+export function firstRunDue({ status, isTeacher = false, closed = false, running = false }) {
+  return !!status?.first_run && !status.is_teacher && !isTeacher && !closed && !running;
+}
