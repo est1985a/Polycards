@@ -754,6 +754,14 @@ const CLASS_ERRORS = {
   bad_packs: "errors.liveBadPacks",
   bad_settings: "errors.liveFailed",
   not_enough_words: "errors.liveNotEnoughWords",
+  // Course (supabase/polyvo-course.sql)
+  bad_level: "errors.courseFailed",
+  course_not_started: "errors.courseNotStarted",
+  course_paused: "errors.coursePaused",
+  not_next_pack: "errors.courseNotNextPack",
+  course_backlog: "errors.courseBacklog",
+  bad_mark: "errors.courseFailed",
+  bad_placement: "errors.courseFailed",
 };
 
 // The known code in a database error (e.g. "bad_code"), or null. The LONGEST code found in the
@@ -1563,4 +1571,53 @@ export function subscribeLive(topic, onEvent, onStatus = () => {}) {
       try { supabase.removeChannel(channel); } catch { /* already gone */ }
     }
   };
+}
+
+
+// ---------------------------------------------------------------------
+// Course (コース) and the first-run flow (supabase/polyvo-course.sql). The database decides
+// readiness, the backlog guard and the next pack; the app only shows them.
+// ---------------------------------------------------------------------
+
+// Everything the course card, the offer pop-up and the first-run flow need. Never throws:
+// null = no course feature (e.g. the SQL isn't run yet), so nothing course-related shows.
+export async function fetchCourseStatus(sessionSize) {
+  const { data, error } = await supabase.rpc('course_status', { p_session_size: sessionSize });
+  if (error) {
+    console.warn("Could not load the course: " + error.message);
+    return null;
+  }
+  return data && typeof data === 'object' ? data : null;
+}
+
+// Start (or change to) a Core level, from its first pack. Never removes cards or packs.
+export async function startCourse(levelId) {
+  await callClass('course_start', { p_level: levelId });
+}
+
+// Take the next course pack (or the current one again). The database checks it is the right
+// pack; the app adds it afterwards with addDeckToMyCards (nothing to add when in_my_deck).
+export async function advanceCourse(deckId, sessionSize) {
+  return callClass('course_advance', { p_deck: deckId, p_session_size: sessionSize });
+}
+
+export async function setCoursePaused(paused) {
+  await callClass('course_set_paused', { p_paused: !!paused });
+}
+
+// Remembers that something was shown or done ('onboarding_first_run', 'onboarding_invite',
+// 'tour', 'invite_closed', 'offer', 'gacha_hint'). Never throws.
+export async function markCourse(what) {
+  const { error } = await supabase.rpc('course_mark', { p_what: what });
+  if (error) console.error("Could not save the course mark: " + error.message);
+}
+
+export async function saveCoursePlacement(result) {
+  await callClass('course_save_placement', { p_result: result });
+}
+
+// Level check questions: [{ word_id, english, audio_path, pos, options: [4 Japanese], answer }].
+export async function fetchPlacementQuestions(levelId, count = 5) {
+  const data = await callClass('placement_questions', { p_level: levelId, p_count: count });
+  return Array.isArray(data) ? data : [];
 }

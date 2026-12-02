@@ -1477,4 +1477,99 @@ export default {
   "live.raceLabel": "Race standings",
   "live.correctLabel": "Correct",
   "live.bestCombo": "Best combo",
+
+  // Course (all DRAFT)
+  "course.title": "Course", // DRAFT
+  "course.chooseTitle": "Choose a course", // DRAFT
+  "course.inviteTitle": "New: Courses", // DRAFT
+  "course.inviteBody": "Take the level check to find the right course for you.", // DRAFT
+  "course.tryIt": "Try it", // DRAFT
+  "course.levelCheck": "Level check", // DRAFT
+  "course.showTour": "Show the tour", // DRAFT
+  "course.close": "Close", // DRAFT
+  "course.packPosition": "{pack} / {total}",
+  "course.toNext": "Next pack: {n}%", // DRAFT
+  "course.toNextAria": "Progress to the next pack", // DRAFT
+  "course.addNow": "Add the next pack now", // DRAFT
+  "course.readyTitle": "Your next pack is here!", // DRAFT
+  "course.add": "+ Add", // DRAFT
+  "course.adding": "Adding…", // DRAFT
+  "course.blocked": plural("Review first ({n} card waiting)", "Review first ({n} cards waiting)"), // DRAFT
+  "course.paused": "Paused", // DRAFT
+  "course.resume": "Resume", // DRAFT
+  "course.complete": "Course complete! You have added every pack there is. We'll tell you when new packs arrive.", // DRAFT
+  "course.readdBody": "\"{pack}\" isn't in My Deck. You can add it again.", // DRAFT
+  "course.levelClear": "{level} cleared!", // DRAFT
+  "course.levelNext": "Next up: {level}.", // DRAFT
+  "course.skipOne": "You already have every word in {pack}, so we skipped it.", // DRAFT
+  "course.skipMany": plural("You already have every word in {packs} and {n} more pack, so we skipped them.", "You already have every word in {packs} and {n} more packs, so we skipped them."), // DRAFT
+  "course.listSeparator": ", ",
+  "course.offerTitle": "Your next pack is ready!", // DRAFT
+  "course.offerBody": "Add {pack} to My Deck?", // DRAFT
+  "course.later": "Later", // DRAFT
+  "course.levelSheetTitle": "Choose a level", // DRAFT
+  "course.recommended": "Recommended", // DRAFT
+  "course.currentLevel": "Current", // DRAFT
+  "course.packCount": plural("{n} pack", "{n} packs"), // DRAFT
+  "course.levelDesc.beginner": "Common words for elementary school to 1st year of JHS", // DRAFT
+  "course.levelDesc.intermediate": "Words for 2nd and 3rd year of JHS", // DRAFT
+  "course.levelDesc.advanced": "High school words", // DRAFT
+  "course.levelDesc.expert": "Advanced high school words", // DRAFT
+  "course.changeConfirm": "You'll start from pack 1 of {level}. Your cards and packs in My Deck stay. OK?", // DRAFT
+  "course.startLevel": "Choose this level", // DRAFT
+  "settings.course": "Course", // DRAFT
+  "settings.courseNone": "You haven't chosen a course yet.", // DRAFT
+  "settings.courseChangeLevel": "Change level", // DRAFT
+  "settings.courseChooseLevel": "Choose a level", // DRAFT
+  "settings.coursePause": "Pause", // DRAFT
+  "settings.courseRetest": "Take the level check again", // DRAFT
+  "settings.courseNote": "Changing the level or pausing never removes cards or packs from My Deck.", // DRAFT
+  "errors.courseFailed": "Something went wrong with the course. Please try again.", // DRAFT
+  "errors.courseNotStarted": "You haven't started a course yet.", // DRAFT
+  "errors.coursePaused": "Your course is paused.", // DRAFT
+  "errors.courseNotNextPack": "This pack can't be added right now. Please reload.", // DRAFT
+  "errors.courseBacklog": "You have a lot of cards waiting. Review them first.", // DRAFT
+
+  // First-run flow and the level check (all DRAFT)
+  "onboarding.welcomeTitle": "Welcome to Polyvo!", // DRAFT
+  "onboarding.welcomeBody": "Polyvo helps you learn English words with cards. First, let's find the right course for you.", // DRAFT
+  "onboarding.begin": "Start", // DRAFT
+  "onboarding.endTitle": "Let's do your first review!", // DRAFT
+  "onboarding.review": "Review", // DRAFT
+  "onboarding.later": "Later", // DRAFT
+  "placement.title": "Level check", // DRAFT
+  "placement.intro": "Choose the meaning of each English word. If you don't know, press \"I don't know.\" This is not a test and doesn't affect your grades. (About 2 minutes)", // DRAFT
+  "placement.start": "Start", // DRAFT
+  "placement.pickSelf": "Choose a level myself", // DRAFT
+  "placement.question": "What does this word mean?", // DRAFT
+  "placement.dontKnow": "I don't know", // DRAFT
+  "placement.progress": "{level}  {n} / {total}",
+  "placement.optionsLabel": "Answer choices", // DRAFT
+  "placement.loading": "Getting the questions ready…", // DRAFT
+  "placement.loadFailed": "The questions couldn't be loaded.", // DRAFT
+  "placement.retry": "Try again", // DRAFT
+  "placement.resultTitle": "Your recommended course", // DRAFT
+  "placement.startCourse": "Start this course", // DRAFT
+  "placement.otherLevel": "Choose another level", // DRAFT
+  "placement.later": "Later", // DRAFT
+  "pack.continue": "Next", // DRAFT
+  "about.course.heading": "Course", // DRAFT
+  "about.course.p1": "Choose a course, and a new pack arrives each time you've learned enough. You can change the level or pause it in Settings.", // DRAFT
+
+  // Tour (all DRAFT)
+  "tour.review": "Start your review here! A little every day is the best way to learn.", // DRAFT
+  "tour.course": "This is your course. As you learn the cards, new packs arrive.", // DRAFT
+  "tour.cardSets": "Textbook words and theme packs are here. You can add any pack you like.", // DRAFT
+  "tour.player": "Reviewing earns EXP, and your rank goes up.", // DRAFT
+  "tour.training": "Practice words with games.", // DRAFT
+  "tour.class": "Your class's assignments and rankings are here.", // DRAFT
+  "tour.about": "If you're not sure about something, look here.", // DRAFT
+  "tour.gachaHint": "You got a gacha ticket! Spin the gacha here to get a Polyavatar.", // DRAFT
+  "tour.next": "Next", // DRAFT
+  "tour.skip": "Skip", // DRAFT
+  "tour.finish": "Let's go!", // DRAFT
+  "tour.ok": "OK", // DRAFT
+  "tour.label": "Tour", // DRAFT
+  "tour.stepOf": "Step {n} of {total}", // DRAFT
+  "menu.replayTour": "Show the tour again", // DRAFT
 };

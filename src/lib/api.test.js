@@ -1293,3 +1293,50 @@ describe('live quiz', () => {
     expect(await api.liveQuizWinners('q1')).toEqual([]);
   });
 });
+
+describe('course', () => {
+  it('fetchCourseStatus sends the session size and never throws', async () => {
+    result = { data: { level: null, first_run: true }, error: null };
+    expect(await api.fetchCourseStatus(30)).toEqual({ level: null, first_run: true });
+    expect(calls).toContainEqual(['rpc', 'course_status', { p_session_size: 30 }]);
+    result = { data: null, error: { message: 'function course_status does not exist' } };
+    expect(await api.fetchCourseStatus(20)).toBeNull();
+  });
+
+  it('advanceCourse names the pack and turns database errors into messages with a code', async () => {
+    result = { data: { deck_id: 'd1', name: 'Beginner 1' }, error: null };
+    expect(await api.advanceCourse('d1', 20)).toEqual({ deck_id: 'd1', name: 'Beginner 1' });
+    expect(calls).toContainEqual(['rpc', 'course_advance', { p_deck: 'd1', p_session_size: 20 }]);
+    result = { data: null, error: { message: 'course_backlog' } };
+    await expect(api.advanceCourse('d1', 20)).rejects.toMatchObject({ code: 'course_backlog' });
+    result = { data: null, error: { message: 'not_next_pack' } };
+    await expect(api.advanceCourse('d2', 20)).rejects.toMatchObject({ code: 'not_next_pack' });
+  });
+
+  it('start, pause, placement and questions call their RPCs', async () => {
+    result = { data: null, error: null };
+    await api.startCourse('L1');
+    await api.setCoursePaused(true);
+    await api.saveCoursePlacement({ v: 1 });
+    expect(calls).toContainEqual(['rpc', 'course_start', { p_level: 'L1' }]);
+    expect(calls).toContainEqual(['rpc', 'course_set_paused', { p_paused: true }]);
+    expect(calls).toContainEqual(['rpc', 'course_save_placement', { p_result: { v: 1 } }]);
+    result = { data: [{ english: 'dog', options: ['a', 'b', 'c', 'd'], answer: 2 }], error: null };
+    expect(await api.fetchPlacementQuestions('L1', 5)).toHaveLength(1);
+    expect(calls).toContainEqual(['rpc', 'placement_questions', { p_level: 'L1', p_count: 5 }]);
+  });
+
+  it('markCourse never throws', async () => {
+    result = { data: null, error: { message: 'bad_mark' } };
+    await expect(api.markCourse('offer')).resolves.toBeUndefined();
+    expect(calls).toContainEqual(['rpc', 'course_mark', { p_what: 'offer' }]);
+  });
+
+  it('the course functions never write cards or packs themselves', async () => {
+    result = { data: {}, error: null };
+    await api.fetchCourseStatus(20);
+    await api.advanceCourse('d1', 20);
+    expect(calls.filter((c) => c[0] === 'from')).toEqual([]);
+  });
+});
+

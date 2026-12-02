@@ -73,7 +73,7 @@ const confirmBtn = { flex: 1, minHeight: 44, padding: "0 12px", whiteSpace: "now
 //   'teacher' | 'hidden', schoolMenuState()), pendingName, isPlatformAdmin }.
 // cancelConfirming: the リクエストを取り消しますか？ step is showing; cancelBusy / cancelError for it.
 export function AccountMenu({
-  user, rank = null, confirming = false, onStats, onJoinLive = null, onJoinClass, onSettings, onHelp, onAskSignOut, onSignOut, onCancelSignOut,
+  user, rank = null, confirming = false, onStats, onJoinLive = null, onJoinClass, onSettings, onHelp, onReplayTour = null, onAskSignOut, onSignOut, onCancelSignOut,
   school = null, cancelConfirming = false, cancelBusy = false, cancelError = null,
   onRegisterTeacher, onAskCancelRequest, onCancelRequest, onBackFromCancel, onAdmin,
 }) {
@@ -135,6 +135,9 @@ export function AccountMenu({
           )}
           <button role="menuitem" onClick={onSettings} style={menuItem}>{t("menu.settings")}</button>
           <button role="menuitem" onClick={onHelp} style={menuItem}>{t("menu.help")}</button>
+          {onReplayTour && (
+            <button role="menuitem" onClick={onReplayTour} style={menuItem}>{t("menu.replayTour")}</button>
+          )}
           {school?.isPlatformAdmin && (
             <button role="menuitem" onClick={onAdmin} style={menuItem}>{t("menu.admin")}</button>
           )}
@@ -149,7 +152,8 @@ export function AccountMenu({
 // Round button with the user's initial; opens the account menu.
 // dot: a small accent dot when a newly unlocked theme hasn't been seen in settings yet.
 // school: see AccountMenu, plus onRegister(), onCancel() (a promise) and onAdmin().
-export function AccountButton({ user, rank = null, dot = false, onSignOut, onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, onOpenLiveJoin = null, school = null }) {
+// onReplayTour: ツアーをもう一度 (students only; null = no item).
+export function AccountButton({ user, rank = null, dot = false, onSignOut, onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, onOpenLiveJoin = null, onReplayTour = null, school = null }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [cancelConfirming, setCancelConfirming] = useState(false);
@@ -208,6 +212,7 @@ export function AccountButton({ user, rank = null, dot = false, onSignOut, onOpe
             onJoinLive={onOpenLiveJoin ? () => { close(); onOpenLiveJoin(); } : null}
             onJoinClass={() => { close(); onOpenJoinClass?.(); }}
             onHelp={() => { close(); onOpenHelp?.(); }}
+            onReplayTour={onReplayTour ? () => { close(); onReplayTour(); } : null}
             school={school}
             cancelConfirming={cancelConfirming}
             cancelBusy={cancelBusy}
@@ -235,6 +240,7 @@ export function GachaButton({ tickets = 0, pulse = false, onOpen }) {
   return (
     <button
       onClick={onOpen}
+      data-tour="gacha"
       className={pulse && has ? "gacha-pulse" : undefined}
       aria-label={has ? t("header.gachaTickets", { n: tickets }) : t("header.gacha")}
       style={{
@@ -273,7 +279,7 @@ export function GachaButton({ tickets = 0, pulse = false, onOpen }) {
 export default function Header({
   variant = "compact", user, onSignOut, onHome, wide = false, gacha = null, pulseGacha = false, onOpenGacha,
   rank = null, newTheme = false, onOpenStats, onOpenSettings, onOpenHelp, onOpenJoinClass, onOpenLiveJoin = null, tight = false,
-  search = null, school = null,
+  search = null, school = null, onReplayTour = null,
 }) {
   const side = wide ? wideLayout.gutter : gutter;
   // zIndex 25: above everything sticky or fixed on the page (word list bar 5, drill button and tabs 10),
@@ -288,7 +294,7 @@ export default function Header({
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {search && !wide && search}
           <GachaButton tickets={gacha?.tickets ?? 0} pulse={pulseGacha} onOpen={onOpenGacha} />
-          <AccountButton user={user} rank={rank} dot={newTheme} onSignOut={onSignOut} onOpenStats={onOpenStats} onOpenSettings={onOpenSettings} onOpenHelp={onOpenHelp} onOpenJoinClass={onOpenJoinClass} onOpenLiveJoin={onOpenLiveJoin} school={school} />
+          <AccountButton user={user} rank={rank} dot={newTheme} onSignOut={onSignOut} onOpenStats={onOpenStats} onOpenSettings={onOpenSettings} onOpenHelp={onOpenHelp} onOpenJoinClass={onOpenJoinClass} onOpenLiveJoin={onOpenLiveJoin} onReplayTour={onReplayTour} school={school} />
         </div>
       )}
     </div>

@@ -93,16 +93,19 @@ function FanCard({ item, index, pos, phase, known, card }) {
 // summary: from packSummary() in src/lib/packOpening.js.
 // Buttons: 今すぐ復習する (onReview: review this pack now), or マイデッキへ (onGoToMyDeck) when every
 // word was already owned, plus あとで (onClose: stay on the pack). The main one gets focus (closeRef).
-export function PackSummaryPanel({ summary, onClose, onReview, onGoToMyDeck, closeRef }) {
+// onContinue (the first-run flow): one 次へ button instead, which goes on with the flow.
+export function PackSummaryPanel({ summary, onClose, onReview, onGoToMyDeck, onContinue = null, closeRef }) {
   const { newCount, ownedCount, known, allOwned, items } = summary;
   const owned = items.filter((w) => w.owned);
   // Ignore taps on the buttons for a moment, so the second tap of a double tap (skip) can't press one.
   const shownAt = useRef(0);
   useEffect(() => { shownAt.current = Date.now(); }, []);
   const guarded = (fn) => () => { if (fn && !closeTooSoon(shownAt.current)) fn(); };
-  const main = allOwned
-    ? { label: t("pack.goToMyDeck"), onClick: onGoToMyDeck }
-    : { label: t("pack.reviewNow"), onClick: onReview };
+  const main = onContinue
+    ? { label: t("pack.continue"), onClick: onContinue }
+    : allOwned
+      ? { label: t("pack.goToMyDeck"), onClick: onGoToMyDeck }
+      : { label: t("pack.reviewNow"), onClick: onReview };
   return (
     <div
       className="gacha-reveal-in"
@@ -153,12 +156,14 @@ export function PackSummaryPanel({ summary, onClose, onReview, onGoToMyDeck, clo
             {main.label}
           </button>
         )}
-        <button
-          ref={main.onClick ? undefined : closeRef} onClick={guarded(onClose)}
-          style={{ ...btnGhost, minHeight: 44, borderRadius: 999 }}
-        >
-          {t("pack.later")}
-        </button>
+        {!onContinue && (
+          <button
+            ref={main.onClick ? undefined : closeRef} onClick={guarded(onClose)}
+            style={{ ...btnGhost, minHeight: 44, borderRadius: 999 }}
+          >
+            {t("pack.later")}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -167,7 +172,7 @@ export function PackSummaryPanel({ summary, onClose, onReview, onGoToMyDeck, clo
 // Full-screen pack opening after Add to My Cards: the pack shakes and tears open, the deck's
 // cards fan out, owned ones turn gray (所持済み), new ones fly into the deck, then the summary.
 // About 2.7 s; tap to skip. Reduce motion goes straight to the summary.
-export default function PackOpening({ summary, onClose, onReview = null, onGoToMyDeck = null }) {
+export default function PackOpening({ summary, onClose, onReview = null, onGoToMyDeck = null, onContinue = null }) {
   const [skipAnimation] = useState(() => reduceMotionOn());
   const [fit] = useState(() => packFit(typeof window !== "undefined" ? window.innerWidth : 1024));
   const [phase, setPhase] = useState(skipAnimation ? "done" : "shake");
@@ -205,7 +210,7 @@ export default function PackOpening({ summary, onClose, onReview = null, onGoToM
       }}
     >
       {done ? (
-        <PackSummaryPanel summary={summary} onClose={onClose} onReview={onReview} onGoToMyDeck={onGoToMyDeck} closeRef={closeRef} />
+        <PackSummaryPanel summary={summary} onClose={onClose} onReview={onReview} onGoToMyDeck={onGoToMyDeck} onContinue={onContinue} closeRef={closeRef} />
       ) : (
         <div style={{ width: "100%", display: "grid", justifyItems: "center", gap: 12, cursor: "pointer" }}>
           {/* Full width up to STAGE.width, so the fan stays centered on narrow phones. */}

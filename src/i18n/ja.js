@@ -1474,4 +1474,100 @@ export default {
   "live.raceLabel": "レースの順位",
   "live.correctLabel": "正解",
   "live.bestCombo": "ベストコンボ",
+
+  // Course (コース): the card on My Deck, the next-pack pop-up, the level picker, Settings → コース
+  // (supabase/polyvo-course.sql). Lines marked DRAFT are Claude's wording (Andre to check).
+  "course.title": "コース",
+  "course.chooseTitle": "コースを選ぼう",
+  "course.inviteTitle": "新機能：コース",
+  "course.inviteBody": "レベルチェックで、自分にぴったりのコースを選べます。",
+  "course.tryIt": "やってみる",
+  "course.levelCheck": "レベルチェック",
+  "course.showTour": "ツアーを見る",
+  "course.close": "閉じる",
+  "course.packPosition": "{pack} / {total}", // "Intermediate 7 / 56"
+  "course.toNext": "次のパックまで {n}%",
+  "course.toNextAria": "次のパックまでの進み具合", // DRAFT (read aloud for the bar)
+  "course.addNow": "今すぐ次のパックを追加",
+  "course.readyTitle": "次のパックが届きました！",
+  "course.add": "＋ 追加する",
+  "course.adding": "追加中…", // DRAFT
+  "course.blocked": "先に復習しよう（復習待ち {n}枚）",
+  "course.paused": "一時停止中",
+  "course.resume": "再開",
+  "course.complete": "コース完了！今あるパックはすべて追加しました。新しいパックが届いたらお知らせします。",
+  "course.readdBody": "「{pack}」がマイデッキにありません。もう一度追加できます。", // DRAFT (the current pack was removed)
+  "course.levelClear": "{level} クリア！",
+  "course.levelNext": "次は {level} です。",
+  "course.skipOne": "{pack} の単語はもう全部持っているので、とばしました。",
+  "course.skipMany": "{packs} ほか{n}パックの単語はもう全部持っているので、とばしました。",
+  "course.listSeparator": "、", // between pack names in the skip note
+  "course.offerTitle": "次のパックの準備ができました！",
+  "course.offerBody": "{pack} をマイデッキに追加しますか？",
+  "course.later": "あとで",
+  "course.levelSheetTitle": "レベルを選ぶ", // DRAFT
+  "course.recommended": "おすすめ", // DRAFT (tag on the level the level check picked)
+  "course.currentLevel": "いまのレベル", // DRAFT (tag on the level of the running course)
+  "course.packCount": "{n}パック", // DRAFT
+  "course.levelDesc.beginner": "小学校〜中1レベルのよく使う単語",
+  "course.levelDesc.intermediate": "中2〜中3レベルの単語",
+  "course.levelDesc.advanced": "高校レベルの単語",
+  "course.levelDesc.expert": "高校上級レベルの単語",
+  "course.changeConfirm": "{level} のパック1から始めます。マイデッキのカードやパックは消えません。よろしいですか？", // DRAFT
+  "course.startLevel": "このレベルにする", // DRAFT
+  "settings.course": "コース",
+  "settings.courseNone": "コースはまだ選んでいません。", // DRAFT
+  "settings.courseChangeLevel": "レベルを変える",
+  "settings.courseChooseLevel": "レベルを選ぶ", // DRAFT
+  "settings.coursePause": "一時停止",
+  "settings.courseRetest": "レベルチェックをもう一度",
+  "settings.courseNote": "レベルを変えたり一時停止したりしても、マイデッキのカードやパックは消えません。", // DRAFT
+  "errors.courseFailed": "コースの操作ができませんでした。もう一度ためしてください。", // DRAFT
+  "errors.courseNotStarted": "コースがまだ始まっていません。", // DRAFT
+  "errors.coursePaused": "コースは一時停止中です。", // DRAFT
+  "errors.courseNotNextPack": "このパックは今は追加できません。画面を更新してください。", // DRAFT
+  "errors.courseBacklog": "復習待ちのカードが多いので、先に復習しよう。", // DRAFT
+
+  // First-run flow and the level check (src/components/Onboarding.jsx). Lines marked DRAFT are Claude's.
+  "onboarding.welcomeTitle": "Polyvoへようこそ！",
+  "onboarding.welcomeBody": "英単語をカードで覚えるアプリです。まず、あなたにぴったりのコースを見つけよう。",
+  "onboarding.begin": "はじめる",
+  "onboarding.endTitle": "さっそく最初の復習をしよう！",
+  "onboarding.review": "復習する",
+  "onboarding.later": "あとで",
+  "placement.title": "レベルチェック",
+  "placement.intro": "英単語の意味を選んでね。わからないときは「わからない」を押そう。テストではないので、成績には関係ありません。（約2分）",
+  "placement.start": "スタート",
+  "placement.pickSelf": "自分でレベルを選ぶ",
+  "placement.question": "この単語の意味は？",
+  "placement.dontKnow": "わからない",
+  "placement.progress": "{level}  {n} / {total}", // e.g. 基本の単語 2 / 5 (the question number within the level)
+  "placement.optionsLabel": "答えの選択肢", // DRAFT (read aloud)
+  "placement.loading": "問題を用意しています…", // DRAFT
+  "placement.loadFailed": "問題を読み込めませんでした。", // DRAFT
+  "placement.retry": "もう一度", // DRAFT
+  "placement.resultTitle": "あなたにおすすめのコース",
+  "placement.startCourse": "このコースではじめる",
+  "placement.otherLevel": "ほかのレベルにする",
+  "placement.later": "あとで",
+  "pack.continue": "次へ", // the pack opening's only button during the first-run flow
+  "about.course.heading": "コース", // DRAFT
+  "about.course.p1": "コースを選ぶと、覚えた分だけ次のパックが届きます。設定からレベルを変えたり、一時停止したりできます。",
+
+  // Spotlight tour of the dashboard (SpotlightTour.jsx) and the gacha hint. Lines marked DRAFT are Claude's.
+  "tour.review": "ここから復習！毎日少しずつ続けるのが、いちばんの近道です。",
+  "tour.course": "コースの進み具合です。カードを覚えてくると、次のパックが届きます。",
+  "tour.cardSets": "教科書の単語やテーマ別のパックはここ。好きなパックも追加できます。",
+  "tour.player": "復習するとEXPがたまって、ランクが上がります。",
+  "tour.training": "ゲームで単語を練習しよう。",
+  "tour.class": "クラスの課題やランキングはここ。",
+  "tour.about": "わからないことがあったら、ここを見てね。",
+  "tour.gachaHint": "ガチャ券ゲット！ここでガチャを回して、ポリアバターを手に入れよう。",
+  "tour.next": "次へ",
+  "tour.skip": "スキップ",
+  "tour.finish": "はじめよう！",
+  "tour.ok": "OK", // DRAFT (the gacha hint's only button)
+  "tour.label": "ツアー", // DRAFT (read aloud: the bubble's name)
+  "tour.stepOf": "{n} / {total}", // read aloud for the step dots
+  "menu.replayTour": "ツアーをもう一度",
 };

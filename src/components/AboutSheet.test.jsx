@@ -25,13 +25,13 @@ describe('AboutSheet', () => {
     expect(html).toContain('aria-label="閉じる (Close)"');
   });
 
-  it('shows the title, subtitle, the intro and the nine numbered sections ①–⑨ in order', () => {
+  it('shows the title, subtitle, the intro and the ten numbered sections ①–⑩ in order', () => {
     const html = render();
     expect(html).toContain('Polyvoとは？');
     expect(html).toContain('ポリボのしくみ');
     expect(html).toContain('英単語をカードで覚えるアプリです');
-    expect(ABOUT.sections).toHaveLength(9);
-    const headings = ['パックを選ぶ', 'マイデッキで復習', '正直に答えよう', '答え方を選ぶ', 'EXPとランク', 'ガチャ券とポリアバター', '練習＆ゲーム', 'クラス', '自分の記録'];
+    expect(ABOUT.sections).toHaveLength(10);
+    const headings = ['パックを選ぶ', 'コース', 'マイデッキで復習', '正直に答えよう', '答え方を選ぶ', 'EXPとランク', 'ガチャ券とポリアバター', '練習＆ゲーム', 'クラス', '自分の記録'];
     let last = -1;
     headings.forEach((heading, i) => {
       const at = html.search(new RegExp(`<h3[^>]*><span aria-hidden="true"[^>]*>[^<]+</span><span[^>]*>${String.fromCharCode(0x2460 + i)} </span>${heading}</h3>`));
