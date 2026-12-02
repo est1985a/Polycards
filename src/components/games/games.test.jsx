@@ -11,6 +11,18 @@ const { ReadyPanel, GameResult } = await import('./GameScreen');
 const { MatchBoard } = await import('./MatchRush');
 const { AnswerRow } = await import('./Scramble');
 const { OptionButton } = await import('./ListeningPick');
+const { default: Memory } = await import('./Memory');
+const { memoryStart } = await import('../../lib/games/memory');
+const { SpeedQuestion } = await import('./SpeedQuiz');
+const { default: PosSort, PosBin } = await import('./PosSort');
+const { posSortStart } = await import('../../lib/games/possort');
+const { default: WordRain, RainModeSwitch } = await import('./WordRain');
+const { rainStart, typedCatches } = await import('../../lib/games/rain');
+const { speedStart } = await import('../../lib/games/speed');
+const { default: FillGap, GapSentence } = await import('./FillGap');
+const { gapStart, findGap } = await import('../../lib/games/gap');
+const { gameWord } = await import('../../lib/games/words');
+const { setLang } = await import('../../i18n');
 const { GamePickerBody } = await import('./GamePickerSheet');
 const MyCardsTab = (await import('../MyCardsTab')).default;
 const { matchStart, buildBoards } = await import('../../lib/games/match');
@@ -125,6 +137,31 @@ describe('ready screen and result', () => {
   });
 });
 
+describe('score games', () => {
+  it('Speed Quiz result: only the count (always 60 s), and the best as 正解 N', () => {
+    const h = renderToStaticMarkup(<GameResult game="speed" result={{ score: 23, ms: 60000 }} total={40} singlePack best={{ score: 25, ms: 60000 }}
+      saved={{ best_ms: 60000, best_score: 25, plays: 2, is_new_best: false }} onAgain={() => {}} onBack={() => {}} />);
+    expect(h).toContain('正解');
+    expect(h).toContain('>23</div>');
+    expect(h).not.toContain('60.0秒');
+    expect(h).not.toContain('/ 40');
+    expect(h).toContain('ベスト 正解 25');
+  });
+
+  it('a failed save (null, e.g. before the SQL is run) still shows the result, without ベスト更新！', () => {
+    const h = renderToStaticMarkup(<GameResult game="listening" result={{ score: 7, ms: 50000 }} total={10} singlePack best={null}
+      saved={null} onAgain={() => {}} onBack={() => {}} />);
+    expect(h).toContain('7 / 10');
+    expect(h).not.toContain('ベスト更新！');
+    expect(h).toContain('もう一度');
+  });
+
+  it('the ready screen can show an extra control above スタート', () => {
+    const h = renderToStaticMarkup(<ReadyPanel game="match" title="Unit 1" count={6} best={null} singlePack extra={<span id="extra-x" />} onStart={() => {}} />);
+    expect(h.indexOf('extra-x')).toBeLessThan(h.indexOf('>スタート<'));
+  });
+});
+
 describe('game boards', () => {
   const words = Array.from({ length: 6 }, (_, i) => ({ id: `w${i}`, en: `word${i}`, jp: `ことば${i}`, alts: [], pos: null, audioPath: null }));
 
@@ -140,6 +177,105 @@ describe('game boards', () => {
     expect(h.match(/border:2px dashed/g)).toHaveLength(9);
   });
 
+  it('Memory: 12 face-down cards, 4 across on wide screens, the words hidden', () => {
+    const h = renderToStaticMarkup(<Memory start={memoryStart(words, seededRandom(3))} wide onProgress={() => {}} onDone={() => {}} />);
+    expect(h.match(/class="memory-card"/g)).toHaveLength(12);
+    expect(h).toContain('repeat(4, minmax(0, 1fr))');
+    expect(h.match(/aria-pressed="false"/g)).toHaveLength(12);
+    expect(h).toContain('aria-label="カード 1（うら）"');
+    expect(h).not.toContain('class="memory-card-inner is-up"');
+  });
+
+  it('Speed Quiz: the English word, its 品詞 chip and 4 meanings; after a wrong pick, ✓ on the right one', () => {
+    const ws = words.map((x, i) => ({ ...x, pos: i === 0 ? 'noun' : null }));
+    const q = speedStart(ws, seededRandom(2)).question;
+    const h = renderToStaticMarkup(<SpeedQuestion question={q} wide onPick={() => {}} />);
+    expect(h).toContain(`>${q.word.en}</span>`);
+    expect(h.match(/lang="ja"/g)).toHaveLength(4);
+    expect(h).not.toContain('✓');
+    const wrong = q.options.find((o) => o.id !== q.word.id);
+    const after = renderToStaticMarkup(<SpeedQuestion question={q} chosen={wrong.id} wide onPick={() => {}} />);
+    expect(after).toContain('✓');
+    expect(after).toContain('ざんねん…');
+  });
+
+  it('品詞ソート: English + Japanese, a (?) button and one bin per part of speech', () => {
+    const ws = [{ ...words[0], pos: 'noun' }, { ...words[1], pos: 'verb' }];
+    const h = renderToStaticMarkup(<PosSort start={posSortStart(ws, ['noun', 'verb', 'adjective'])} wide onPenalty={() => {}} onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toContain('>word0</span>');
+    expect(h).toContain('>ことば0</span>');
+    expect(h).toContain('aria-label="品詞の説明を見る"');
+    for (const label of ['名詞', '動詞', '形容詞']) expect(h).toContain(`>${label}</button>`);
+    expect(h).toContain('repeat(3, minmax(0, 1fr))');
+    expect(renderToStaticMarkup(<PosBin pos="noun" state="hint" onTap={() => {}} />)).toContain('solid');
+  });
+
+  it('Word Rain, tap: the falling meaning, 3 hearts and 4 English buttons', () => {
+    const h = renderToStaticMarkup(<WordRain start={rainStart(words, words, 'tap', seededRandom(1))} wide onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toContain('data-rain-field');
+    expect(h).toContain('aria-label="ライフ 3"');
+    expect(h.match(/♥/g)).toHaveLength(3);
+    expect(h.match(/<button[^>]*lang="en"/g)).toHaveLength(4);
+    expect(h).not.toContain('<input');
+  });
+
+  it('Word Rain, typing: one English text box (no buttons), and an alternate answer catches the word', () => {
+    const ws = [{ id: 'p', en: 'pretty', jp: 'かわいい', alts: ['cute'], pos: 'adjective', audioPath: null }, ...words.slice(1)];
+    const start = rainStart(ws, ws, 'typing', seededRandom(1));
+    const h = renderToStaticMarkup(<WordRain start={start} wide inputRef={{ current: null }} onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toMatch(/<input[^>]*autoComplete="off"/i);
+    expect(h).toContain('lang="en"');
+    expect(h).toContain('placeholder="英語でタイプ"');
+    expect(h.match(/<button[^>]*lang="en"/g)).toBe(null);
+    expect(typedCatches('cute', ws[0])).toBe(true);
+    expect(typedCatches('prety', ws[0])).toBe(false);
+  });
+
+  it('Word Rain ready switch: タップ / タイピング, the chosen one pressed', () => {
+    const h = renderToStaticMarkup(<RainModeSwitch mode="typing" onChange={() => {}} />);
+    expect(h).toMatch(/aria-pressed="false"[^>]*>.*タップ/);
+    expect(h).toMatch(/aria-pressed="true"[^>]*>.*タイピング/);
+    expect(h).toContain('aria-label="答え方"');
+  });
+
+  const gapWords = ['dog', 'cat', 'bird', 'fish', 'frog'].map((e, i) => gameWord({
+    id: `g${i}`, english: e, japanese: `動物${i}`, alt_answers: [], pos: 'noun', plural: `${e}s`,
+    example_en: `I saw two ${e}s in the park.`, example_ja: `公園で${i}を2匹見ました。`,
+  }));
+
+  it('穴うめ, tap: the sentence with a gap, (dog) under it, the translation, 4 English choices in the same form', () => {
+    const h = renderToStaticMarkup(<FillGap start={gapStart(gapWords, gapWords, 'tap', seededRandom(1))} wide onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toContain('data-gap');
+    expect(h).toContain('aria-label="空らん"');
+    expect(h).toMatch(/\((dog|cat|bird|fish|frog)\)/);
+    expect(h).toContain('公園で');
+    const choices = [...h.matchAll(/<button[^>]*lang="en"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
+    expect(choices).toHaveLength(4);
+    for (const c of choices) expect(c).toMatch(/s$/);
+    expect(h).not.toContain('<input');
+  });
+
+  it('穴うめ, typing: one box and わからない; after answering the gap shows the word', () => {
+    const h = renderToStaticMarkup(<FillGap start={gapStart(gapWords, gapWords, 'typing', seededRandom(1))} inputRef={{ current: null }} onProgress={() => {}} onDone={() => {}} />);
+    expect(h).toMatch(/<input[^>]*autoComplete="off"/i);
+    expect(h).toContain('placeholder="空らんの英語をタイプ"');
+    expect(h).toContain('>わからない</button>');
+    const q = findGap(gapWords[0]);
+    expect(renderToStaticMarkup(<GapSentence question={q} filled="dogs" />)).toContain('>dogs</span>');
+  });
+
+  it('穴うめ in English mode', () => {
+    setLang('en');
+    try {
+      const h = renderToStaticMarkup(<FillGap start={gapStart(gapWords, gapWords, 'typing', seededRandom(1))} inputRef={{ current: null }} onProgress={() => {}} onDone={() => {}} />);
+      expect(h).toContain('aria-label="blank"');
+      expect(h).toContain('placeholder="Type the missing word"');
+      expect(renderToStaticMarkup(<ReadyPanel game="gap" title="Unit 1" count={10} singlePack onStart={() => {}} />)).toContain('Fill the Gap');
+    } finally {
+      setLang('ja');
+    }
+  });
+
   it('Listening: the right answer gets ✓ after answering', () => {
     expect(renderToStaticMarkup(<OptionButton text="犬" state="right" disabled onPick={() => {}} />)).toContain('✓');
     expect(renderToStaticMarkup(<OptionButton text="犬" state="idle" onPick={() => {}} />)).not.toContain('✓');
@@ -151,7 +287,7 @@ describe('game picker and My Deck rows', () => {
     const h = renderToStaticMarkup(<GamePickerBody deckName="Unit 1" message="単語が足りません" onPick={() => {}} />);
     expect(h).toContain('Unit 1');
     expect(h).toContain('単語が足りません');
-    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ']) expect(h).toContain(name);
+    for (const name of ['マッチラッシュ', 'リスニング', '並べかえ', '神経衰弱', 'スピードクイズ', '穴うめ', '品詞ソート', 'ワードレイン']) expect(h).toContain(name);
   });
 
   it('My Deck: a game button at the start of each pack row (far from ×), not on 追加した単語', () => {

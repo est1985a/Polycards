@@ -204,6 +204,29 @@ export default {
   "games.listening.description": "音声を聞いて、正しい意味を選ぼう！",
   "games.scramble.name": "並べかえ",
   "games.scramble.description": "文字を並べかえて英単語をつくろう！",
+  "games.memory.name": "神経衰弱", // DRAFT
+  "games.memory.description": "カードをめくって、英語と日本語のペアを見つけよう！", // DRAFT
+  "games.memory.pairs": "ペア {n} / {total}", // DRAFT: Memory progress
+  "games.memory.cardAria": "カード {n}（うら）", // DRAFT: read aloud for a face-down card
+  "games.speed.name": "スピードクイズ", // DRAFT
+  "games.speed.description": "60秒で、英単語の意味をできるだけたくさん答えよう！", // DRAFT
+  "games.timeLeft": "のこり時間", // DRAFT: read aloud for Speed Quiz's countdown
+  "games.possort.name": "品詞ソート", // DRAFT
+  "games.possort.description": "単語を正しい品詞のグループに分けよう！", // DRAFT
+  "games.possort.help": "品詞の説明を見る", // DRAFT: aria-label of the (?) button
+  "games.possort.binsLabel": "品詞のグループ", // DRAFT: read aloud for the bins
+  "games.rain.name": "ワードレイン", // DRAFT
+  "games.rain.description": "落ちてくる意味に合う英単語を答えよう！", // DRAFT
+  "games.rain.modeLabel": "答え方", // DRAFT: タップ / タイピング switch on the ready screen
+  "games.rain.lives": "ライフ {n}", // DRAFT: read aloud for the hearts
+  "games.rain.typeHere": "英語でタイプ", // DRAFT: placeholder of the typing box
+  "games.gap.name": "穴うめ", // DRAFT
+  "games.gap.description": "日本語訳を見て、例文の空らんに入る英単語を答えよう！", // DRAFT
+  "games.gap.modeLabel": "答え方", // DRAFT: タップ / タイピング switch on the ready screen
+  "games.gap.typeHere": "空らんの英語をタイプ", // DRAFT: placeholder of the typing box
+  "games.gap.close": "おしい！もう一度", // DRAFT: a close spelling, one more try
+  "games.gap.blank": "空らん", // DRAFT: read aloud for the gap in the sentence
+  "games.gap.hint": "もとの形：{word}", // DRAFT: read aloud for the small (run) under the gap
   "games.choose.title": "単語をえらぶ",
   "games.choose.limit": "パックは5つまで",
   "games.choose.count": "{n}/5",
@@ -528,7 +551,7 @@ export default {
   "about.training.heading": "練習＆ゲーム", // was トレーニング (tab renamed 2026-11-30)
   "about.training.p1": "「練習＆ゲーム」タブで、アルファベットの書き方を練習できます。",
   "about.training.p2": "大文字・小文字をそれぞれ26文字ぜんぶ書けたら、ガチャ券が1枚ずつもらえます。",
-  "about.training.p3": "ゲーム（マッチラッシュ・リスニング・並べかえ）で、パックの単語を楽しく練習できます。ゲームの結果はマイデッキのレベルに影響しません。", // DRAFT
+  "about.training.p3": "ゲーム（マッチラッシュ・リスニング・並べかえ・神経衰弱・スピードクイズ・穴うめ・品詞ソート・ワードレイン）で、パックの単語を楽しく練習できます。ゲームの結果はマイデッキのレベルに影響しません。", // DRAFT
   "about.class.heading": "クラス",
   "about.class.p1": "メニューの「クラスに参加」で、先生から聞いた参加コードを入力すると、先生のクラスに入れます。",
   "about.class.p2": "「クラス」タブで、今週のクラスランキング（タイピング・手書きで正しく答えた数、ニックネームで表示、月曜日にリセット）や、先生からの課題が見られます。",

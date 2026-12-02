@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Polyvo: check the practice-game personal bests (2026-11-30)
--- Run AFTER polyvo-game-bests.sql. Changes nothing: everything it makes is
+-- Run AFTER polyvo-game-bests.sql and polyvo-game-bests-v2.sql (the four new
+-- games, 2026-12-01). Changes nothing: everything it makes is
 -- rolled back at the end (two throwaway accounts zz-game-check-…@polycards.test
 -- and their bests).
 --
@@ -69,7 +70,10 @@ begin
     -- Bad values are refused
     foreach v_text in array array[
       'bogus|0|30000|bad_game', 'match|0|999|bad_result', 'match|0|3600001|bad_result', 'match|3|30000|bad_result',
-      'listening|51|30000|bad_result', 'listening|-1|30000|bad_result'] loop
+      'listening|201|30000|bad_result', 'listening|-1|30000|bad_result',
+      'memory|3|30000|bad_result', 'possort|3|30000|bad_result', 'speed|201|60000|bad_result',
+      'rain|-1|30000|bad_result', 'rain_typing|201|30000|bad_result', 'rain_tap|0|30000|bad_game',
+      'gap|-1|30000|bad_result', 'gap_typing|201|30000|bad_result', 'gap_tap|0|30000|bad_game'] loop
       declare
         p text[] := string_to_array(v_text, '|');
         v_err text;
@@ -113,9 +117,46 @@ begin
     v_j := public.save_game_result(v_deck2, 'listening', 9, 90000);
     v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 9 and (v_j->>'plays')::int = 4 then 'PASS' else 'FAIL' end) || '  listening: more correct is better even if slower ' || v_j::text || E'\n';
 
-    -- The student reads exactly their own 3 rows; the other student's best is unchanged
+    -- Memory and Part-of-Speech Sort: lower time wins
+    v_j := public.save_game_result(v_deck, 'memory', 0, 50000);
+    v_j := public.save_game_result(v_deck, 'memory', 0, 42000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_ms')::int = 42000 and (v_j->>'plays')::int = 2 then 'PASS' else 'FAIL' end) || '  memory: faster is a new best ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'possort', 0, 30000);
+    v_j := public.save_game_result(v_deck, 'possort', 0, 35000);
+    v_out := v_out || (case when not (v_j->>'is_new_best')::boolean and (v_j->>'best_ms')::int = 30000 then 'PASS' else 'FAIL' end) || '  possort: slower keeps the best ' || v_j::text || E'\n';
+
+    -- Speed Quiz: more correct wins (scores above 50 are fine now)
+    v_j := public.save_game_result(v_deck, 'speed', 60, 60000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 60 then 'PASS' else 'FAIL' end) || '  speed: 60 correct is saved ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'speed', 59, 60000);
+    v_out := v_out || (case when not (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 60 then 'PASS' else 'FAIL' end) || '  speed: fewer correct is not better ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'speed', 61, 60000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 61 then 'PASS' else 'FAIL' end) || '  speed: more correct is better ' || v_j::text || E'\n';
+
+    -- Word Rain: tap and typing keep separate bests on the same pack
+    v_j := public.save_game_result(v_deck, 'rain', 15, 80000);
+    v_j := public.save_game_result(v_deck, 'rain_typing', 9, 120000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'plays')::int = 1 then 'PASS' else 'FAIL' end) || '  rain_typing: its own best next to rain ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'rain_typing', 9, 110000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_ms')::int = 110000 then 'PASS' else 'FAIL' end) || '  rain_typing: same correct, faster is better ' || v_j::text || E'\n';
+    select count(*) into v_n from public.user_game_bests where game = 'rain' and best_score = 15;
+    v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  rain (tap) best untouched by typing games' || E'\n';
+
+    -- 穴うめ / Fill the Gap: a score game; tap and typing keep separate bests
+    v_j := public.save_game_result(v_deck, 'gap', 7, 90000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 7 then 'PASS' else 'FAIL' end) || '  gap: first play is saved ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'gap', 8, 120000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'best_score')::int = 8 then 'PASS' else 'FAIL' end) || '  gap: more correct is better, even if slower ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'gap', 8, 130000);
+    v_out := v_out || (case when not (v_j->>'is_new_best')::boolean and (v_j->>'best_ms')::int = 120000 then 'PASS' else 'FAIL' end) || '  gap: same correct, slower keeps the best ' || v_j::text || E'\n';
+    v_j := public.save_game_result(v_deck, 'gap_typing', 5, 150000);
+    v_out := v_out || (case when (v_j->>'is_new_best')::boolean and (v_j->>'plays')::int = 1 then 'PASS' else 'FAIL' end) || '  gap_typing: its own best next to gap ' || v_j::text || E'\n';
+    select count(*) into v_n from public.user_game_bests where game = 'gap' and best_score = 8;
+    v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  gap (tap) best untouched by typing games' || E'\n';
+
+    -- The student reads exactly their own 10 rows; the other student's best is unchanged
     select count(*) into v_n from public.user_game_bests;
-    v_out := v_out || (case when v_n = 3 then 'PASS' else 'FAIL' end) || format('  student sees only own bests (%s rows)', v_n) || E'\n';
+    v_out := v_out || (case when v_n = 10 then 'PASS' else 'FAIL' end) || format('  student sees only own bests (%s rows)', v_n) || E'\n';
     reset role;
     select count(*) into v_n from public.user_game_bests where user_id = v_other and best_ms = 20000;
     v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  the other student''s best is untouched' || E'\n';
@@ -127,6 +168,22 @@ begin
     v_out := v_out || (case when v_ok then 'PASS' else 'FAIL' end) || '  answer_log unchanged' || E'\n';
     select count(*) = v_gacha0 into v_ok from public.user_gacha;
     v_out := v_out || (case when v_ok then 'PASS' else 'FAIL' end) || '  user_gacha unchanged' || E'\n';
+
+    -- The table itself refuses an unknown game id and a score over 200 (as the table owner)
+    begin
+      insert into public.user_game_bests (user_id, deck_id, game, best_ms) values (v_me, v_deck2, 'bogus', 30000);
+      v_text := 'no error';
+    exception when check_violation then v_text := 'check_violation';
+    when others then v_text := sqlerrm;
+    end;
+    v_out := v_out || (case when v_text = 'check_violation' then 'PASS' else 'FAIL' end) || '  table CHECK refuses an unknown game (' || v_text || ')' || E'\n';
+    begin
+      insert into public.user_game_bests (user_id, deck_id, game, best_ms, best_score) values (v_me, v_deck2, 'speed', 60000, 201);
+      v_text := 'no error';
+    exception when check_violation then v_text := 'check_violation';
+    when others then v_text := sqlerrm;
+    end;
+    v_out := v_out || (case when v_text = 'check_violation' then 'PASS' else 'FAIL' end) || '  table CHECK refuses a score over 200 (' || v_text || ')' || E'\n';
 
     -- anon can't save
     set local role anon;

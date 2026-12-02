@@ -2,7 +2,7 @@ import { colors, fontBody } from '../styles/theme';
 import { t } from '../i18n';
 
 // Small line icons (24 × 24 grid, currentColor).
-function TapIcon() {
+export function TapIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11" />

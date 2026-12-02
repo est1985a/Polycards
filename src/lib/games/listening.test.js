@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { pickOptions, buildListening } from './listening';
 import { seededRandom } from './random';
+import { conflicts } from './match';
 
 const w = (id, en, jp, pos = null, alts = []) => ({ id, en, jp, pos, alts, audioPath: `${id}.mp3` });
 
@@ -36,6 +37,16 @@ describe('pickOptions', () => {
       const ids = pickOptions(pool[0], pool, rng).map((o) => o.id);
       expect(ids).not.toContain('c');
       expect(ids).not.toContain('k');
+    }
+  });
+
+  it('no two options conflict with each other either (so they also work in English)', () => {
+    const pool = [w('a', 'dog', '犬'), w('s1', 'store', '店'), w('s2', 'store', '蓄える'), w('p', 'pretty', 'かわいい', null, ['cute']),
+      w('c', 'cute', 'キュートな'), w('k', 'kind', 'やさしい'), w('k2', 'gentle', 'やさしい')];
+    const rng = seededRandom(3);
+    for (let i = 0; i < 200; i++) {
+      const opts = pickOptions(pool[0], pool, rng);
+      for (const x of opts) for (const y of opts) expect(conflicts(x, y), `${x.en} / ${y.en}`).toBe(false);
     }
   });
 

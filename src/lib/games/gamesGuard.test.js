@@ -48,7 +48,8 @@ const spies = Object.fromEntries([...ALLOWED_API, ...FORBIDDEN_API].map((n) => [
 vi.mock('../api', () => spies);
 vi.mock('../speech', () => ({ speakWord: vi.fn(), stopSpeaking: vi.fn() }));
 
-const word = (i, extra = {}) => ({ id: `w${i}`, english: `word${i}`, japanese: `ことば${i}`, alt_answers: [], audio_path: `w${i}.mp3`, pos: 'noun', ...extra });
+const word = (i, extra = {}) => ({ id: `w${i}`, english: `word${i}`, japanese: `ことば${i}`, alt_answers: [], audio_path: `w${i}.mp3`, pos: 'noun',
+  example_en: `I like word${i} a lot.`, example_ja: `ことば${i}が好きです。`, ...extra });
 
 describe('playing every game calls nothing but the allowed api', () => {
   beforeEach(() => {
@@ -59,7 +60,7 @@ describe('playing every game calls nothing but the allowed api', () => {
     spies.saveGameResult.mockResolvedValue({ best_ms: 1000, best_score: 0, plays: 1, is_new_best: true });
   });
 
-  it('loads, sets up and plays Match Rush, Listening Pick and Scramble to the end', async () => {
+  it('loads, sets up and plays every game to the end', async () => {
     const { wordCache } = await import('./load');
     const { setupGame, playRound } = await import('./play');
     const { matchTap } = await import('./match');
@@ -94,6 +95,51 @@ describe('playing every game calls nothing but the allowed api', () => {
       }
       expect(isSolved(st)).toBe(true);
     }
+
+    // Memory: every pair found, with a mismatch first
+    const { memoryTap, memoryHide } = await import('./memory');
+    let me = setupGame('memory', words, true).start;
+    const [c0, c1] = me.cards.filter((c) => c.side === 'en');
+    me = memoryHide(memoryTap(memoryTap(me, c0.key), c1.key));
+    for (const c of me.cards.filter((x) => x.side === 'en')) {
+      me = memoryTap(memoryTap(me, c.key), me.cards.find((x) => x.wordId === c.wordId && x.side === 'jp').key);
+    }
+    expect(me.done).toBe(true);
+
+    // Speed Quiz: 50 questions
+    const { speedStart, speedAdvance } = await import('./speed');
+    let sp = speedStart(setupGame('speed', words, true).words);
+    for (let k = 0; k < 50; k++) sp = speedAdvance(sp);
+    expect(sp.n).toBe(51);
+
+    // 品詞ソート: the guard words are all nouns, so add verbs to get two bins; one wrong tap, then all right
+    const { posSortTap } = await import('./possort');
+    const mixed = words.map((x, i) => ({ ...x, pos: i % 2 ? 'verb' : 'noun' }));
+    let ps = setupGame('possort', mixed, true).start;
+    ps = posSortTap(ps, ps.words[0].pos === 'noun' ? 'verb' : 'noun');
+    while (!ps.done) ps = posSortTap(ps, ps.words[ps.index].pos);
+    expect(ps.penaltyMs).toBe(2000);
+
+    // Word Rain, both modes: a miss, then every word caught
+    const { rainCatch, rainMiss, rainAdvance } = await import('./rain');
+    for (const mode of ['tap', 'typing']) {
+      let r = setupGame('rain', words, true, Math.random, { mode }).start;
+      r = rainAdvance(rainMiss(r));
+      while (!r.done) r = rainCatch(r);
+      expect(r).toMatchObject({ lives: 2, caught: 19 });
+    }
+
+    // 穴うめ, both modes: one wrong answer, then every question right
+    const { gapPick, gapTyped, gapGiveUp, gapAdvance, gapCheck } = await import('./gap');
+    let g = setupGame('gap', words, true, Math.random, { mode: 'tap' }).start;
+    expect(g.items.length).toBe(10);
+    g = gapAdvance(gapPick(g, g.items[0].options.find((o) => o.id !== g.items[0].word.id).id));
+    while (!g.done) g = gapPick(g, g.items[g.index].word.id);
+    expect(g.correct).toBe(9);
+    let gt = setupGame('gap', words, true, Math.random, { mode: 'typing' }).start;
+    gt = gapAdvance(gapGiveUp(gt));
+    while (!gt.done) gt = gapTyped(gt, gapCheck(gt.items[gt.index].question.answer, gt.items[gt.index]));
+    expect(gt.correct).toBe(9);
 
     for (const name of FORBIDDEN_API) expect(spies[name], name).not.toHaveBeenCalled();
     expect(spies.saveGameResult).not.toHaveBeenCalled(); // only GameScreen saves, at the end

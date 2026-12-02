@@ -36,6 +36,7 @@ import GamePickerSheet from './components/games/GamePickerSheet';
 import { wordCache } from './lib/games/load';
 import { enoughWords } from './lib/games/words';
 import { bestsByDeck } from './lib/games/scoring';
+import { bestIdFor } from './lib/games/play';
 import { MAX_PACKS, GAMES_ENABLED } from './lib/games/config';
 import ClassTab from './components/ClassTab';
 import AbcPractice from './components/AbcPractice';
@@ -1546,7 +1547,7 @@ function App() {
                       myDecks={myDecks}
                       singleWordCount={singleWordCount}
                       ticked={gameChoice.ticked}
-                      bests={bestsByDeck(gameBests, trainingPath.game)}
+                      bests={bestsByDeck(gameBests, bestIdFor(trainingPath.game))}
                       cache={gameCache}
                       onToggle={toggleGamePack}
                       tab={trainingPath.tab}
@@ -1711,7 +1712,7 @@ function App() {
                     title={gamePlay.title}
                     baseWords={gamePlay.words}
                     deckId={gamePlay.deckId}
-                    best={gamePlay.deckId ? bestsByDeck(gameBests, gamePlay.game)[gamePlay.deckId] ?? null : null}
+                    bestFor={(id) => (gamePlay.deckId ? bestsByDeck(gameBests, id)[gamePlay.deckId] ?? null : null)}
                     speech={speech}
                     wide={wide}
                     onBack={leaveGame}

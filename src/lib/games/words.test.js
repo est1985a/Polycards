@@ -9,7 +9,9 @@ const many = (n, extra = {}) => Array.from({ length: n }, (_, i) => gameWord(row
 describe('gameWord', () => {
   it('keeps what the games need', () => {
     expect(gameWord(row('a', 'dog', '犬', { alt_answers: ['puppy', ' '], audio_path: 'a.mp3', pos: 'noun' })))
-      .toEqual({ id: 'a', en: 'dog', jp: '犬', alts: ['puppy'], audioPath: 'a.mp3', pos: 'noun' });
+      .toMatchObject({ id: 'a', en: 'dog', jp: '犬', alts: ['puppy'], audioPath: 'a.mp3', pos: 'noun', exampleEn: null, exampleJa: null, formKind: null });
+    expect(gameWord(row('c', 'ran', '走った（runの過去形）', { example_en: ' I ran. ', example_ja: '走った。', verb_past: 'x', plural: ' ' })))
+      .toMatchObject({ exampleEn: 'I ran.', exampleJa: '走った。', formKind: 'past', forms: { past: 'x', plural: null, pp: null, ing: null, third: null } });
     expect(gameWord(row('b', 'x', 'y', { alt_answers: null, pos: 'nonsense' }))).toMatchObject({ alts: [], audioPath: null, pos: null });
   });
 });
@@ -86,6 +88,23 @@ describe('scoring', () => {
     expect(isBetter('listening', { score: 8, ms: 90000 }, { score: 7, ms: 20000 })).toBe(true);
     expect(isBetter('listening', { score: 8, ms: 20000 }, { score: 8, ms: 21000 })).toBe(true);
     expect(isBetter('listening', { score: 7, ms: 1000 }, { score: 8, ms: 60000 })).toBe(false);
+  });
+  it('every best id: score games by correct then time, the rest by time', () => {
+    for (const g of ['listening', 'speed', 'rain', 'rain_typing']) {
+      expect(isBetter(g, { score: 9, ms: 90000 }, { score: 8, ms: 20000 }), g).toBe(true);
+      expect(isBetter(g, { score: 8, ms: 20000 }, { score: 8, ms: 21000 }), g).toBe(true);
+      expect(isBetter(g, { score: 8, ms: 60000 }, { score: 8, ms: 60000 }), g).toBe(false);
+      expect(isBetter(g, { score: 7, ms: 1000 }, { score: 8, ms: 60000 }), g).toBe(false);
+    }
+    for (const g of ['match', 'scramble', 'memory', 'possort']) {
+      expect(isBetter(g, { score: 0, ms: 30000 }, { score: 0, ms: 31000 }), g).toBe(true);
+      expect(isBetter(g, { score: 0, ms: 31000 }, { score: 0, ms: 30000 }), g).toBe(false);
+    }
+  });
+  it('bestsByDeck keeps the two Word Rain ids apart', () => {
+    const rows = [{ deck_id: 'd1', game: 'rain', best_ms: 50000, best_score: 12 }, { deck_id: 'd1', game: 'rain_typing', best_ms: 90000, best_score: 7 }];
+    expect(bestsByDeck(rows, 'rain')).toEqual({ d1: { score: 12, ms: 50000 } });
+    expect(bestsByDeck(rows, 'rain_typing')).toEqual({ d1: { score: 7, ms: 90000 } });
   });
   it('seconds and saved rows', () => {
     expect(seconds(42345)).toBe('42.3');

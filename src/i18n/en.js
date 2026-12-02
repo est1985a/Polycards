@@ -216,6 +216,29 @@ export default {
   "games.listening.description": "Listen and choose the right meaning!",
   "games.scramble.name": "Scramble",
   "games.scramble.description": "Put the letters in order to spell the word!",
+  "games.memory.name": "Memory", // DRAFT
+  "games.memory.description": "Turn over the cards and find the English and Japanese pairs!", // DRAFT
+  "games.memory.pairs": "Pairs {n} / {total}", // DRAFT
+  "games.memory.cardAria": "Card {n} (face down)", // DRAFT
+  "games.speed.name": "Speed Quiz", // DRAFT
+  "games.speed.description": "Choose the meanings of as many English words as you can in 60 seconds!", // DRAFT
+  "games.timeLeft": "Time left", // DRAFT
+  "games.possort.name": "Part-of-Speech Sort", // DRAFT
+  "games.possort.description": "Sort the words into the right part-of-speech groups!", // DRAFT
+  "games.possort.help": "What are the parts of speech?", // DRAFT
+  "games.possort.binsLabel": "Part-of-speech groups", // DRAFT
+  "games.rain.name": "Word Rain", // DRAFT
+  "games.rain.description": "Answer with the English word before the meaning lands!", // DRAFT
+  "games.rain.modeLabel": "How to answer", // DRAFT
+  "games.rain.lives": plural("{n} life left", "{n} lives left"), // DRAFT
+  "games.rain.typeHere": "Type in English", // DRAFT
+  "games.gap.name": "Fill the Gap", // DRAFT
+  "games.gap.description": "Read the Japanese and find the English word that fills the gap!", // DRAFT
+  "games.gap.modeLabel": "How to answer", // DRAFT
+  "games.gap.typeHere": "Type the missing word", // DRAFT
+  "games.gap.close": "So close! Try again", // DRAFT
+  "games.gap.blank": "blank", // DRAFT
+  "games.gap.hint": "base form: {word}", // DRAFT
   "games.choose.title": "Choose your words",
   "games.choose.limit": "Up to 5 packs",
   "games.choose.count": "{n}/5",
@@ -538,7 +561,7 @@ export default {
   "about.training.heading": "Train & Play",
   "about.training.p1": "Practice writing the alphabet in the Train & Play tab.", // DRAFT (tab renamed)
   "about.training.p2": "Write all 26 capital letters and all 26 small letters, and you get 1 gacha ticket for each.", // DRAFT
-  "about.training.p3": "Practice your pack words with games (Match Rush, Listening Pick and Scramble). Games don't change your My Deck levels.", // DRAFT
+  "about.training.p3": "Practice your pack words with games (Match Rush, Listening Pick, Scramble, Memory, Speed Quiz, Fill the Gap, Part-of-Speech Sort and Word Rain). Games don't change your My Deck levels.", // DRAFT
   "about.class.heading": "Class",
   "about.class.p1": "To join your teacher's class, open the menu, tap \"Join a class,\" and enter the join code from your teacher.",
   "about.class.p2": "In the Class tab, you can see this week's class ranking (words answered correctly by typing and handwriting, with nicknames, reset every Monday) and assignments from your teacher.",
