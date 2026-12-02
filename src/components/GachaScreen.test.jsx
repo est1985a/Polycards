@@ -28,6 +28,12 @@ describe('GachaOdds', () => {
     expect(html).toMatch(/data-rarity="normal" data-empty=""[^>]*opacity:0.4/);
     expect(html).not.toMatch(/data-rarity="rare" data-empty/);
   });
+
+  it('never shows Special, which only comes from ranks, not the gacha', () => {
+    const html = renderToStaticMarkup(<GachaOdds odds={{ normal: 69, rare: 25, super_rare: 5, secret: 1, special: 0 }} />);
+    expect(html).not.toContain('data-rarity="special"');
+    expect(html.match(/data-rarity="/g)).toHaveLength(4);
+  });
 });
 
 describe('PullButton', () => {
