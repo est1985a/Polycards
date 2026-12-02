@@ -64,7 +64,9 @@ describe('GachaScreen', () => {
   it('shows tickets, the collection link and progress to the next ticket', () => {
     for (const wide of [false, true]) {
       const html = renderToStaticMarkup(<GachaScreen status={status} pulling={false} wide={wide} />);
-      expect(html).toContain('ポリアバター図鑑 4 / 50 →');
+      expect(html).toMatch(/<button[^>]*class="collection-pill"[^>]*data-no-press=""[^>]*aria-label="ポリアバター図鑑 4 \/ 50"/);
+      expect(html).toContain('ポリアバター図鑑</span>');
+      expect(html).toContain('>4/50</span>');
       expect(html).toContain('× 2');
       expect(html).toMatch(/次のガチャ券まで あと .*30.* レビュー/);
       expect(html).toContain('100 レビューごとに 1枚（1日1枚まで）');
@@ -157,6 +159,13 @@ describe('Christmas 2026 event (whichever event is running)', () => {
       expect(html).not.toContain('ハロウィン');
       expect(html).not.toContain('data-icon="pumpkin"');
     }
+  });
+
+  it('snows only while the Christmas event runs', () => {
+    expect(screen({ ...base, event })).toContain('data-snow');
+    expect(screen({ ...base, event: { ...event, ends_at: '2020-01-01T00:00:00Z' } })).not.toContain('data-snow');
+    expect(screen({ ...base, event: { ...event, series: 'Halloween 2026' } })).not.toContain('data-snow');
+    expect(screen(base)).not.toContain('data-snow');
   });
 
   it('no sign and no share box when no event is running (event null)', () => {

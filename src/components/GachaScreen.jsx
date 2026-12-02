@@ -1,5 +1,7 @@
-import { colors, fontDisplay, panel, btnLink } from '../styles/theme';
-import { RARITY_ORDER, rarityInfo, eventSeries, ticketProgress, spellingProgress, runningEventInfo, runningEventSeries, eventEndDate, eventShare, eventColor } from '../lib/gacha';
+import { colors, fontDisplay, panel } from '../styles/theme';
+import { RARITY_ORDER, rarityInfo, eventSeries, ticketProgress, spellingProgress, runningEventInfo, runningEventSeries, eventEndDate, eventShare, eventColor, eventSnow } from '../lib/gacha';
+import CollectionPill from './CollectionPill';
+import SnowOverlay from './SnowOverlay';
 import GachaMachine from './GachaMachine';
 import { TicketIcon, EventIcon } from './GachaIcons';
 import { t, tx } from '../i18n';
@@ -135,11 +137,12 @@ export default function GachaScreen({ status, pulling, error, onPull, onOpenColl
 
   const content = (
     <div style={{ display: "grid", gap: 16, textAlign: "left" }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 30 }}>{t("gacha.title")}</h2>
-        <button onClick={onOpenCollection} style={{ ...btnLink, fontSize: 15, color: colors.text, minHeight: 44 }}>
-          {t("gacha.collectionLink", { owned: status.owned, total: status.total })}
-        </button>
+      {eventSnow(status) && <SnowOverlay />}{/* Christmas snow: fixed, out of the layout; remove with its import */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 30, flexShrink: 0 }}>{t("gacha.title")}</h2>
+        <div style={{ marginLeft: "auto" }}>
+          <CollectionPill owned={status.owned} total={status.total} onClick={onOpenCollection} />
+        </div>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 8, color: colors.gold }}>

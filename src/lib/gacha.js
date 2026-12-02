@@ -87,7 +87,8 @@ export function spellingProgress(status) {
 // set can be pulled only during its own event; afterwards students keep and see what they own.
 export const EVENT_SERIES = {
   'Halloween 2026': { key: 'halloween2026', mark: '2026', icon: 'pumpkin' },
-  'Christmas 2026': { key: 'christmas2026', mark: '2026', icon: 'tree' },
+  // snow: the gacha screen shows falling snow (SnowOverlay.jsx) while this event runs.
+  'Christmas 2026': { key: 'christmas2026', mark: '2026', icon: 'tree', snow: true },
 };
 
 // The Halloween orange: Midnight's gold mixed with its danger (there is no orange theme role), the
@@ -134,6 +135,13 @@ export function runningEventSeries(status, now = Date.now()) {
 // event is running or the app doesn't know this event (no texts for it).
 export function runningEventInfo(status, now = Date.now()) {
   return eventSeries(runningEventSeries(status, now) ?? '');
+}
+
+// True when the gacha screen should show snow: the running event has snow: true in EVENT_SERIES.
+// Built on eventActive(), so it stops by itself when the event ends (the database sends no event,
+// or ends_at has passed on a screen left open). The one place a future event turns snow on.
+export function eventSnow(status, now = Date.now()) {
+  return runningEventInfo(status, now)?.snow === true;
 }
 
 // True for an event series whose event isn't running (ended, or not started yet). Only once the

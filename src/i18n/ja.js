@@ -402,7 +402,7 @@ export default {
 
   // Gacha screen and the pull result
   "gacha.title": "ガチャ",
-  "gacha.collectionLink": "ポリアバター図鑑 {owned} / {total} →", // link to the collection: avatars owned / all avatars
+  "gacha.collectionButtonAria": "ポリアバター図鑑 {owned} / {total}", // read aloud for the arcade button that opens the collection: owned / all
   "gacha.tickets": "ガチャ券",
   "gacha.ticketCount": "× {n}",
   "gacha.pull": "ガチャを回す",
