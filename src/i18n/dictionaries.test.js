@@ -20,7 +20,7 @@ describe('ja.js and en.js', () => {
   });
 
   // Date formatters are functions too, but have no {n}.
-  const DATE_KEYS = ['time.monthDay', 'stats.date', 'stats.monthTitle', 'collection.obtainedOn', 'gacha.event.halloween'];
+  const DATE_KEYS = ['time.monthDay', 'stats.date', 'stats.monthTitle', 'collection.obtainedOn', 'gacha.event.sign.halloween2026', 'gacha.event.sign.christmas2026'];
 
   it('English plural functions return text that still has {n} (the date is plain text)', () => {
     for (const [key, entry] of Object.entries(en)) {

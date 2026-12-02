@@ -1,6 +1,6 @@
 // Tests for the gacha helpers. Run with: npm test
 import { describe, it, expect, vi } from 'vitest';
-import { ticketProgress, spellingProgress, groupCollection, collectionRows, collectionTotals, rarityCounts, tileState, singleFlight, sparkleLayout, obtainedDate, specialTier, specialColor, RARITY_ORDER, eventSeries, eventActive, eventEndDate, eventShare, seriesTitle } from './gacha';
+import { ticketProgress, spellingProgress, groupCollection, collectionRows, collectionTotals, rarityCounts, tileState, singleFlight, sparkleLayout, obtainedDate, specialTier, specialColor, RARITY_ORDER, eventSeries, eventActive, eventEndDate, eventShare, seriesTitle, eventColor, pumpkinColor, treeColor, runningEventSeries, runningEventInfo, eventEnded, visibleCollection, EVENT_SERIES } from './gacha';
 import { setLang } from '../i18n';
 import { metalColors } from '../styles/theme';
 
@@ -192,7 +192,7 @@ describe('Halloween 2026 event', () => {
   });
 
   it('knows which avatars belong to an event', () => {
-    expect(eventSeries(halloween[0])).toEqual({ key: 'halloween2026', mark: '2026' });
+    expect(eventSeries(halloween[0])).toEqual({ key: 'halloween2026', mark: '2026', icon: 'pumpkin' });
     expect(eventSeries('Halloween 2026')?.key).toBe('halloween2026');
     expect(eventSeries(rows[0])).toBeNull();
     expect(eventSeries(null)).toBeNull();
@@ -223,5 +223,90 @@ describe('Halloween 2026 event', () => {
     expect(eventShare({ event: { share: 50 } })).toBe(50);
     expect(eventShare({ event: { share: 0 } })).toBe(0);
     expect(eventShare({})).toBe(0);
+  });
+});
+
+describe('event sets only during their own event (Christmas 2026)', () => {
+  const ends = '2026-12-30T14:59:59+00:00'; // 2026-12-30 23:59:59 Japan time
+  const christmasOn = { event: { series: 'Christmas 2026', active: true, ends_at: ends, share: 50, owned: 0, total: 6 } };
+  const noEvent = { event: null };
+  const during = Date.parse('2026-12-10T00:00:00Z');
+  const after = Date.parse('2026-12-31T00:00:00Z');
+  const a = (id, series, rarity, owned) => ({ id, series, rarity, owned });
+  const series1 = [a(1, 'Series 1', 'normal', true), a(2, 'Series 1', 'rare', false)];
+  const halloween = [
+    a(51, 'Halloween 2026', 'super_rare', true), a(52, 'Halloween 2026', 'rare', false), a(53, 'Halloween 2026', 'rare', false),
+    a(54, 'Halloween 2026', 'normal', true), a(55, 'Halloween 2026', 'normal', false), a(56, 'Halloween 2026', 'normal', false),
+  ];
+  const christmas = [
+    a(61, 'Christmas 2026', 'super_rare', false), a(62, 'Christmas 2026', 'rare', false), a(63, 'Christmas 2026', 'rare', false),
+    a(64, 'Christmas 2026', 'normal', false), a(65, 'Christmas 2026', 'normal', false), a(66, 'Christmas 2026', 'normal', false),
+  ];
+  const all = [...christmas, ...halloween, ...series1];
+
+  it('knows both events, each with its own icon and color', () => {
+    expect(EVENT_SERIES['Christmas 2026']).toEqual({ key: 'christmas2026', mark: '2026', icon: 'tree' });
+    expect(eventColor('Christmas 2026')).toBe(treeColor);
+    expect(eventColor({ series: 'Halloween 2026' })).toBe(pumpkinColor);
+    expect(treeColor).not.toBe(pumpkinColor);
+  });
+
+  it('the running event comes from gacha_status (none when event is null or its end has passed)', () => {
+    expect(runningEventSeries(christmasOn, during)).toBe('Christmas 2026');
+    expect(runningEventInfo(christmasOn, during)?.key).toBe('christmas2026');
+    expect(runningEventSeries(christmasOn, after)).toBeNull();
+    expect(runningEventSeries(noEvent, during)).toBeNull();
+    expect(runningEventInfo(noEvent, during)).toBeNull();
+    expect(runningEventInfo({ event: { ...christmasOn.event, series: 'Unknown Event' } }, during)).toBeNull();
+  });
+
+  it('an event that is not running has ended; nothing has ended while the status is unknown', () => {
+    expect(eventEnded('Halloween 2026', christmasOn, during)).toBe(true);
+    expect(eventEnded('Christmas 2026', christmasOn, during)).toBe(false);
+    expect(eventEnded('Christmas 2026', christmasOn, after)).toBe(true);
+    expect(eventEnded('Christmas 2026', noEvent, during)).toBe(true);
+    expect(eventEnded('Series 1', noEvent, during)).toBe(false);
+    expect(eventEnded('Halloween 2026', null, during)).toBe(false);
+  });
+
+  it('drops only the unowned avatars of ended events', () => {
+    const shown = visibleCollection(all, christmasOn, during);
+    expect(shown.map((r) => r.id)).toEqual([61, 62, 63, 64, 65, 66, 51, 54, 1, 2]);
+    expect(collectionTotals(shown)).toEqual({ owned: 3, total: 10 });
+    expect(visibleCollection(null, christmasOn, during)).toBeNull();
+    // status not loaded yet: everything stays
+    expect(visibleCollection(all, null, during)).toHaveLength(all.length);
+  });
+
+  it('sections: Christmas N / 6 while on, Halloween only the owned ones and marked ended', () => {
+    const groups = groupCollection(all, christmasOn, during);
+    expect(groups.map((s) => s.series)).toEqual(['Series 1', 'Christmas 2026', 'Halloween 2026']);
+    // the running event comes first whatever the database order
+    expect(groupCollection([...halloween, ...christmas, ...series1], christmasOn, during).map((s) => s.series))
+      .toEqual(['Series 1', 'Christmas 2026', 'Halloween 2026']);
+    expect(groups[1]).toMatchObject({ ended: false, owned: 0, total: 6 });
+    expect(groups[1].groups.map((g) => g.rarity)).toEqual(['normal', 'rare', 'super_rare']);
+    expect(groups[2]).toMatchObject({ ended: true, owned: 2, total: 2 });
+    expect(groups[0].ended).toBe(false);
+  });
+
+  it('an ended event with nothing owned has no section', () => {
+    const none = halloween.map((r) => ({ ...r, owned: false }));
+    const groups = groupCollection([...none, ...series1], christmasOn, during);
+    expect(groups.map((s) => s.series)).toEqual(['Series 1']);
+  });
+
+  it('after the Christmas end date the Christmas set is ended too', () => {
+    const owned = christmas.map((r) => ({ ...r, owned: r.id === 64 }));
+    const groups = groupCollection([...owned, ...series1], noEvent, after);
+    expect(groups.find((s) => s.series === 'Christmas 2026')).toMatchObject({ ended: true, owned: 1, total: 1 });
+  });
+
+  it('translates the Christmas heading', () => {
+    setLang('ja');
+    expect(seriesTitle('Christmas 2026')).toBe('クリスマス 2026');
+    setLang('en');
+    expect(seriesTitle('Christmas 2026')).toBe('Christmas 2026');
+    setLang('ja');
   });
 });

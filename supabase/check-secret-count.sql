@@ -1,6 +1,8 @@
 -- =====================================================================
 -- Polyvo: check that students can't count the Secret Polyavatars (2026-11-01)
--- Run AFTER polycards-hide-secret-count.sql. Changes nothing: the one check
+-- Run AFTER polycards-hide-secret-count.sql (and, since 2026-12-02, after
+-- polycards-christmas-2026.sql: an unowned Polyavatar of an event that isn't
+-- running doesn't count either). Changes nothing: the one check
 -- that writes something (pretending the student owns every Secret) is undone
 -- straight away.
 --
@@ -27,11 +29,17 @@ begin
   if v_student is null then raise exception 'No account found for "%"', v_who; end if;
 
   -- What the student should see (worked out here, with full access)
+  -- owned, or a non-Secret of a series with no event or a running one
   select count(*) into v_expected from public.avatars a
-  where a.active and (a.rarity <> 'secret'
-                      or exists (select 1 from public.user_avatars ua where ua.user_id = v_student and ua.avatar_id = a.id));
+  where a.active
+    and (exists (select 1 from public.user_avatars ua where ua.user_id = v_student and ua.avatar_id = a.id)
+         or (a.rarity <> 'secret'
+             and not exists (select 1 from public.gacha_events e
+                             where e.series = a.series and not (now() between e.starts_at and e.ends_at))));
   select count(*) into v_missing from public.avatars a
   where a.active and a.rarity = 'secret'
+    and not exists (select 1 from public.gacha_events e
+                    where e.series = a.series and not (now() between e.starts_at and e.ends_at))
     and not exists (select 1 from public.user_avatars ua where ua.user_id = v_student and ua.avatar_id = a.id);
   v_out := v_out || 'INFO  expected total ' || v_expected || '; Secrets still missing: ' || (case when v_missing > 0 then 'some' else 'none' end) || E'\n';
 

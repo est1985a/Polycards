@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { closeSheet } from '../lib/transitions';
 import { colors, fontBody, fontDisplay } from '../styles/theme';
-import { rarityInfo, rarityGlow, obtainedDate, eventSeries, pumpkinColor } from '../lib/gacha';
+import { rarityInfo, rarityGlow, obtainedDate, eventSeries, eventColor } from '../lib/gacha';
 import { shouldCloseSheet } from '../lib/sheet';
 import AvatarShowcase from './AvatarShowcase';
-import { PumpkinIcon } from './GachaIcons';
+import { EventIcon } from './GachaIcons';
 import { t } from '../i18n';
 
 // The card itself (without the portal, so tests can render it as plain markup).
@@ -41,20 +41,20 @@ export function AvatarViewerBox({ avatar, onClose, closeRef = null }) {
       {(date || event) && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 8 }}>
           {date && <span style={{ fontSize: 14, color: colors.muted }}>{t("collection.obtainedOn", date)}</span>}
-          {/* Event Polyavatars (Halloween 2026): a small mark with the event year. */}
+          {/* Event Polyavatars: a small mark with the event's icon and year. */}
           {event && (
             <span
               data-event-mark=""
               role="img"
-              aria-label={t("collection.eventMarkLabel")}
+              aria-label={t(`collection.eventMarkLabel.${event.key}`)}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px 2px 4px", borderRadius: 10,
-                border: `2px solid ${pumpkinColor}`, background: colors.surface2,
+                border: `2px solid ${eventColor(avatar)}`, background: colors.surface2,
                 fontFamily: fontDisplay, fontWeight: 700, fontSize: 13, color: colors.text,
               }}
             >
-              <PumpkinIcon size={16} />
-              {t("collection.eventMark")}
+              <EventIcon series={avatar.series} size={16} />
+              {event.mark}
             </span>
           )}
         </div>

@@ -428,9 +428,12 @@ export default {
   "gacha.percent": "{n}%",
   "gacha.noRepeats": "You never get the same Polyavatar twice. It's always a new one!",
   "gacha.event.limited": "Limited time", // DRAFT
-  "gacha.event.halloween": ({ month, day } = {}) => `Halloween Polyavatars are in the gacha until ${MONTHS[Number(month) - 1] ?? month} ${day}!`, // DRAFT
-  "gacha.event.share": "Halloween 2026", // DRAFT
-  "gacha.event.shareNote": "Chance of a Halloween Polyavatar", // DRAFT
+  "gacha.event.sign.halloween2026": ({ month, day } = {}) => `Halloween Polyavatars are in the gacha until ${MONTHS[Number(month) - 1] ?? month} ${day}!`, // DRAFT
+  "gacha.event.sign.christmas2026": ({ month, day } = {}) => `Christmas Polyavatars are in the gacha until ${MONTHS[Number(month) - 1] ?? month} ${day}!`, // DRAFT
+  "gacha.event.shareTitle.halloween2026": "Halloween 2026", // DRAFT
+  "gacha.event.shareTitle.christmas2026": "Christmas 2026", // DRAFT
+  "gacha.event.shareNote.halloween2026": "Chance of a Halloween Polyavatar", // DRAFT
+  "gacha.event.shareNote.christmas2026": "Chance of a Christmas Polyavatar", // DRAFT
   "gacha.result": "Gacha result",
   "gacha.tapToSkip": "Tap to skip",
   "gacha.new": "NEW!",
@@ -461,8 +464,11 @@ export default {
   "collection.specialIntro": "One every 10 Ranks from Rank 80", // DRAFT
   "collection.specialHow": "Reach Rank {n} to unlock", // DRAFT
   "collection.series.halloween2026": "Halloween 2026", // DRAFT
-  "collection.eventMark": "2026",
-  "collection.eventMarkLabel": "Halloween 2026 event Polyavatar", // DRAFT
+  "collection.series.christmas2026": "Christmas 2026", // DRAFT
+  "collection.eventEnded": "Event ended", // DRAFT
+  "collection.seriesOwned": plural("{n} Polyavatar", "{n} Polyavatars"), // DRAFT
+  "collection.eventMarkLabel.halloween2026": "Halloween 2026 event Polyavatar", // DRAFT
+  "collection.eventMarkLabel.christmas2026": "Christmas 2026 event Polyavatar", // DRAFT
 
   // Rarity names
   "rarity.normal": "Normal",

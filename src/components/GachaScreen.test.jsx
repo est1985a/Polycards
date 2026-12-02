@@ -3,8 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import GachaScreen, { GachaOdds, PullButton } from './GachaScreen';
 import GachaMachine from './GachaMachine';
-import { PumpkinIcon } from './GachaIcons';
-import { pumpkinColor } from '../lib/gacha';
+import { PumpkinIcon, ChristmasTreeIcon, EventIcon } from './GachaIcons';
+import { pumpkinColor, treeColor } from '../lib/gacha';
 import { themes } from '../themes';
 import { setLang } from '../i18n';
 
@@ -137,6 +137,63 @@ describe('Halloween 2026 event', () => {
     setLang('ja');
     expect(html).toContain('Limited time');
     expect(html).toContain('Halloween Polyavatars are in the gacha until Nov 8!');
+  });
+});
+
+describe('Christmas 2026 event (whichever event is running)', () => {
+  const event = { series: 'Christmas 2026', starts_at: '2026-12-02T00:00:00Z', ends_at: '2099-12-30T14:59:59+00:00', active: true, share: 50, owned: 0, total: 6 };
+  const base = {
+    tickets: 2, owned: 4, total: 61, reviews_per_ticket: 100, reviews_to_next_ticket: 40,
+    spelling_points_per_ticket: 150, spelling_to_next_ticket: 100,
+    odds: { normal: 69.3, rare: 25.1, super_rare: 5, secret: 0.5 },
+  };
+  const screen = (status, wide = false) => renderToStaticMarkup(<GachaScreen status={status} onPull={() => {}} onOpenCollection={() => {}} wide={wide} />);
+
+  it('shows the Christmas sign (tree, 12月30日) and the Christmas share, never Halloween', () => {
+    for (const wide of [false, true]) {
+      const html = screen({ ...base, event }, wide);
+      expect(html).toMatch(/data-event-sign[^]*data-icon="tree"[^]*クリスマスのポリアバターが12月30日までガチャに登場中！/);
+      expect(html).toMatch(/data-event-odds[^]*data-icon="tree"[^]*クリスマス 2026[^]*クリスマスのポリアバターが出る確率[^]*50%/);
+      expect(html).not.toContain('ハロウィン');
+      expect(html).not.toContain('data-icon="pumpkin"');
+    }
+  });
+
+  it('no sign and no share box when no event is running (event null)', () => {
+    const html = screen({ ...base, event: null });
+    expect(html).not.toContain('data-event-sign');
+    expect(html).not.toContain('data-event-odds');
+  });
+
+  it('no sign for an event the app does not know', () => {
+    const html = screen({ ...base, event: { ...event, series: 'Some Future Event' } });
+    expect(html).not.toContain('data-event-sign');
+    expect(html).not.toContain('data-event-odds');
+  });
+
+  it('has the English text too', () => {
+    setLang('en');
+    const html = screen({ ...base, event });
+    setLang('ja');
+    expect(html).toContain('Christmas Polyavatars are in the gacha until Dec 30!');
+    expect(html).toContain('Chance of a Christmas Polyavatar');
+  });
+});
+
+describe('ChristmasTreeIcon', () => {
+  it('is always drawn in Midnight colors (green tiers, gold star) and never squashed', () => {
+    const html = renderToStaticMarkup(<ChristmasTreeIcon size={32} />);
+    expect(html).toContain(`--right:${themes.midnight.colors.right}`);
+    expect(html).toContain(`--gold:${themes.midnight.colors.gold}`);
+    expect(html).toContain('flex-shrink:0');
+    expect(html).toContain('width="32"');
+    expect(treeColor).toContain(themes.midnight.colors.right);
+    expect(treeColor).not.toContain('var(');
+  });
+
+  it('EventIcon picks the tree for Christmas and the pumpkin for Halloween', () => {
+    expect(renderToStaticMarkup(<EventIcon series="Christmas 2026" />)).toContain('data-icon="tree"');
+    expect(renderToStaticMarkup(<EventIcon series="Halloween 2026" />)).toContain('data-icon="pumpkin"');
   });
 });
 

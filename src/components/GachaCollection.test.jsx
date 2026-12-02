@@ -127,13 +127,61 @@ describe('GachaCollection: Halloween 2026', () => {
   it('has its own section after Series 1 with a translated heading, N / 6, and ★ / ★★ / ★★★', () => {
     const html = renderToStaticMarkup(<GachaCollection rows={[...halloween, owned, unowned]} onEquip={() => {}} onBack={() => {}} />);
     expect(html.indexOf('Series 1')).toBeLessThan(html.indexOf('ハロウィン 2026'));
-    expect(html).toMatch(/ハロウィン 2026<\/h3><span data-series-count=""[^>]*>2 \/ 6</);
+    expect(html).toMatch(/ハロウィン 2026<\/h3><\/div><span data-series-count=""[^>]*>2 \/ 6</);
     const section = html.slice(html.indexOf('ハロウィン 2026'));
     expect(section.indexOf('★<')).toBeLessThan(section.indexOf('★★<'));
     expect(section.indexOf('★★<')).toBeLessThan(section.indexOf('★★★'));
     // Not owned yet: an ordinary silhouette (not the locked ??? tile)
     expect(section).toContain('data-tile="silhouette"');
     expect(section).not.toContain('???');
+  });
+});
+
+describe('GachaCollection: events that are not running', () => {
+  const ev = (series, prefix, id, rarity, isOwned) => ({
+    id, slug: isOwned ? `${prefix}-${id}` : null, rarity, series, owned: isOwned, equipped: false,
+    name_ja: isOwned ? 'x' : null, name_en: isOwned ? `${prefix} ${id}` : null, image_url: `/avatars/${prefix}-${id}.svg`,
+  });
+  const halloween = [[51, 'super_rare', true], [52, 'rare', false], [53, 'rare', false], [54, 'normal', true], [55, 'normal', false], [56, 'normal', false]]
+    .map(([id, r, o]) => ev('Halloween 2026', 'halloween', id, r, o));
+  const christmas = [[61, 'super_rare'], [62, 'rare'], [63, 'rare'], [64, 'normal'], [65, 'normal'], [66, 'normal']]
+    .map(([id, r]) => ev('Christmas 2026', 'christmas', id, r, false));
+  const status = { event: { series: 'Christmas 2026', active: true, ends_at: '2099-12-30T14:59:59+00:00', share: 50, owned: 0, total: 6 } };
+  const render = (rows, st = status) => renderToStaticMarkup(<GachaCollection rows={rows} status={st} onEquip={() => {}} onBack={() => {}} />);
+  const section = (html, series) => {
+    const start = html.indexOf(`data-series="${series}"`);
+    return start < 0 ? null : html.slice(start, html.indexOf('</section>', start));
+  };
+
+  it('Christmas: 0 / 6 silhouettes; Halloween: only the 2 owned, 期間終了 and 2体', () => {
+    setLang('ja');
+    const html = render([...christmas, ...halloween, owned, unowned]);
+    const xmas = section(html, 'Christmas 2026');
+    expect(xmas).toMatch(/クリスマス 2026<\/h3><\/div><span data-series-count=""[^>]*>0 \/ 6</);
+    expect(xmas.split('data-tile="silhouette"').length - 1).toBe(6);
+    expect(xmas).not.toContain('data-event-ended');
+    const hw = section(html, 'Halloween 2026');
+    expect(hw).toContain('data-event-ended');
+    expect(hw).toContain('期間終了');
+    expect(hw).toMatch(/data-series-count=""[^>]*>2体</);
+    expect(hw).not.toContain('/ 6');
+    expect(hw.split('data-tile="owned"').length - 1).toBe(2);
+    expect(hw).not.toContain('data-tile="silhouette"');
+    // Header: owned 3 (2 Halloween + Shiba) of 10 (6 Christmas + 2 Halloween + 2 Series 1)
+    expect(html).toMatch(/ポリアバター図鑑<\/h2><span[^>]*>3 \/ 10</);
+  });
+
+  it('no Halloween section for a student who owns none of it', () => {
+    const html = render([...christmas, ...halloween.map((r) => ({ ...r, owned: false })), owned]);
+    expect(section(html, 'Halloween 2026')).toBeNull();
+  });
+
+  it('English: "Event ended" and "2 Polyavatars"', () => {
+    setLang('en');
+    const hw = section(render([...christmas, ...halloween, owned]), 'Halloween 2026');
+    expect(hw).toContain('Event ended');
+    expect(hw).toContain('2 Polyavatars');
+    setLang('ja');
   });
 });
 

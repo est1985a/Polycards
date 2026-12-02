@@ -417,9 +417,13 @@ export default {
   "gacha.percent": "{n}%",
   "gacha.noRepeats": "同じポリアバターは出ません。毎回新しいポリアバター！",
   "gacha.event.limited": "期間限定", // pill on the event sign by the gacha machine
-  "gacha.event.halloween": "ハロウィンのポリアバターが{month}月{day}日までガチャに登場中！", // event sign; {month} is 1–12, the last day (Japan time)
-  "gacha.event.share": "ハロウィン 2026", // odds box: chance the Polyavatar comes from the Halloween set
-  "gacha.event.shareNote": "ハロウィンのポリアバターが出る確率", // under that box
+  // One set of keys per event (the key from EVENT_SERIES in gacha.js).
+  "gacha.event.sign.halloween2026": "ハロウィンのポリアバターが{month}月{day}日までガチャに登場中！", // event sign; {month} is 1–12, the last day (Japan time)
+  "gacha.event.sign.christmas2026": "クリスマスのポリアバターが{month}月{day}日までガチャに登場中！", // DRAFT (same pattern as Halloween)
+  "gacha.event.shareTitle.halloween2026": "ハロウィン 2026", // odds box: chance the Polyavatar comes from the event set
+  "gacha.event.shareTitle.christmas2026": "クリスマス 2026",
+  "gacha.event.shareNote.halloween2026": "ハロウィンのポリアバターが出る確率", // under that box
+  "gacha.event.shareNote.christmas2026": "クリスマスのポリアバターが出る確率", // DRAFT (same pattern as Halloween)
   "gacha.result": "ガチャの結果", // read aloud for the result pop-up
   "gacha.tapToSkip": "タップでスキップ", // under the capsule animation
   "gacha.new": "NEW!",
@@ -450,8 +454,12 @@ export default {
   "collection.specialIntro": "ランク80から10ランクごとにゲット", // next to the Special heading
   "collection.specialHow": "ランク{n}になるとゲット！", // a Special not reached yet
   "collection.series.halloween2026": "ハロウィン 2026", // heading of the Halloween 2026 event section
-  "collection.eventMark": "2026", // small event mark next to 入手日 in the large view (Halloween 2026)
-  "collection.eventMarkLabel": "ハロウィン 2026 イベントのポリアバター", // read aloud for that mark
+  "collection.series.christmas2026": "クリスマス 2026", // heading of the Christmas 2026 event section
+  "collection.eventEnded": "期間終了", // small tag on the heading of an event section whose event is over
+  "collection.seriesOwned": "{n}体", // count of an ended event section: only how many the student owns
+  // read aloud for the small event mark next to 入手日 in the large view
+  "collection.eventMarkLabel.halloween2026": "ハロウィン 2026 イベントのポリアバター",
+  "collection.eventMarkLabel.christmas2026": "クリスマス 2026 イベントのポリアバター", // DRAFT (same pattern as Halloween)
 
   // Rarity names (gacha screen, result, collection)
   "rarity.normal": "ノーマル",
