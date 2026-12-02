@@ -413,7 +413,7 @@ export default {
 
   // Gacha screen and the pull result
   "gacha.title": "Gacha",
-  "gacha.collectionLink": "Polyavatar Collection {owned} / {total} →",
+  "gacha.collectionButtonAria": "Polyavatar Collection, {owned} of {total}", // DRAFT
   "gacha.tickets": "Gacha tickets",
   "gacha.ticketCount": "× {n}",
   "gacha.pull": "Spin the gacha",

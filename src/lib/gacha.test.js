@@ -1,6 +1,6 @@
 // Tests for the gacha helpers. Run with: npm test
 import { describe, it, expect, vi } from 'vitest';
-import { ticketProgress, spellingProgress, groupCollection, collectionRows, collectionTotals, rarityCounts, tileState, singleFlight, sparkleLayout, obtainedDate, specialTier, specialColor, RARITY_ORDER, eventSeries, eventActive, eventEndDate, eventShare, seriesTitle, eventColor, pumpkinColor, treeColor, runningEventSeries, runningEventInfo, eventEnded, visibleCollection, EVENT_SERIES } from './gacha';
+import { ticketProgress, spellingProgress, groupCollection, collectionRows, collectionTotals, rarityCounts, tileState, singleFlight, sparkleLayout, obtainedDate, specialTier, specialColor, RARITY_ORDER, eventSeries, eventActive, eventEndDate, eventShare, seriesTitle, eventColor, pumpkinColor, treeColor, runningEventSeries, runningEventInfo, eventEnded, visibleCollection, EVENT_SERIES, eventSnow } from './gacha';
 import { setLang } from '../i18n';
 import { metalColors } from '../styles/theme';
 
@@ -245,7 +245,7 @@ describe('event sets only during their own event (Christmas 2026)', () => {
   const all = [...christmas, ...halloween, ...series1];
 
   it('knows both events, each with its own icon and color', () => {
-    expect(EVENT_SERIES['Christmas 2026']).toEqual({ key: 'christmas2026', mark: '2026', icon: 'tree' });
+    expect(EVENT_SERIES['Christmas 2026']).toEqual({ key: 'christmas2026', mark: '2026', icon: 'tree', snow: true });
     expect(eventColor('Christmas 2026')).toBe(treeColor);
     expect(eventColor({ series: 'Halloween 2026' })).toBe(pumpkinColor);
     expect(treeColor).not.toBe(pumpkinColor);
@@ -308,5 +308,22 @@ describe('event sets only during their own event (Christmas 2026)', () => {
     setLang('en');
     expect(seriesTitle('Christmas 2026')).toBe('Christmas 2026');
     setLang('ja');
+  });
+});
+
+describe('eventSnow (snow on the gacha screen)', () => {
+  const christmas = { series: 'Christmas 2026', ends_at: '2026-12-30T14:59:59+00:00', active: true, share: 50 };
+  const during = Date.parse('2026-12-10T00:00:00Z');
+
+  it('is on only while a snowy event (Christmas) runs', () => {
+    expect(eventSnow({ event: christmas }, during)).toBe(true);
+    expect(eventSnow({ event: { ...christmas, series: 'Halloween 2026' } }, during)).toBe(false);
+    expect(eventSnow({ event: null }, during)).toBe(false);
+    expect(eventSnow(null, during)).toBe(false);
+  });
+
+  it('switches off by itself after Dec 30 23:59:59 JST', () => {
+    expect(eventSnow({ event: christmas }, Date.parse('2026-12-30T14:59:59Z'))).toBe(true);
+    expect(eventSnow({ event: christmas }, Date.parse('2026-12-30T15:00:00Z'))).toBe(false);
   });
 });
