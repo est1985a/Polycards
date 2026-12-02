@@ -41,4 +41,10 @@ describe('AvatarViewerBox', () => {
     expect(html).toMatch(/入手日：2026年10月27日[^]*data-event-mark[^]*aria-label="ハロウィン 2026 イベントのポリアバター"[^]*2026<\/span>/);
     expect(box(shiba)).not.toContain('data-event-mark');
   });
+
+  it('marks Christmas 2026 Polyavatars with the tree and 2026', () => {
+    const html = box({ ...shiba, rarity: 'normal', series: 'Christmas 2026', slug: 'christmas-tree', name_en: 'Christmas Tree', name_ja: 'クリスマスツリー' });
+    expect(html).toMatch(/data-event-mark[^]*aria-label="クリスマス 2026 イベントのポリアバター"[^]*data-icon="tree"[^]*2026<\/span>/);
+    expect(html).not.toContain('data-icon="pumpkin"');
+  });
 });

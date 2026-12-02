@@ -1,17 +1,18 @@
 import { colors, fontDisplay, panel, btnLink } from '../styles/theme';
-import { RARITY_ORDER, rarityInfo, ticketProgress, spellingProgress, eventActive, eventEndDate, eventShare, pumpkinColor } from '../lib/gacha';
+import { RARITY_ORDER, rarityInfo, eventSeries, ticketProgress, spellingProgress, runningEventInfo, runningEventSeries, eventEndDate, eventShare, eventColor } from '../lib/gacha';
 import GachaMachine from './GachaMachine';
-import { TicketIcon, PumpkinIcon } from './GachaIcons';
+import { TicketIcon, EventIcon } from './GachaIcons';
 import { t, tx } from '../i18n';
 
 // 出る確率: one box per rarity with today's chance (from gacha_status; it changes as the
 // collection fills up). A rarity at 0% is dimmed.
-// During the Halloween event: eventPct = the chance (percent) the Polyavatar comes from the
-// Halloween set, shown as its own box (the rarity boxes already include the boost).
+// During an event: eventPct = the chance (percent) the Polyavatar comes from the event set
+// (series = the running event), shown as its own box (the rarity boxes already include the boost).
 // Only the rarities the gacha can give: Specials come from ranks (80, 90 … 120), never a pull.
 const GACHA_RARITIES = RARITY_ORDER.filter((rarity) => rarity !== 'special');
 
-export function GachaOdds({ odds = {}, eventPct = 0 }) {
+export function GachaOdds({ odds = {}, eventPct = 0, series = null }) {
+  const ev = eventSeries(series);
   return (
     <div style={{ ...panel, display: "grid", gap: 12, textAlign: "left" }}>
       <div style={{ fontWeight: 700, fontSize: 15 }}>{t("gacha.odds")}</div>
@@ -38,18 +39,18 @@ export function GachaOdds({ odds = {}, eventPct = 0 }) {
             </div>
           );
         })}
-        {eventPct > 0 && (
+        {ev && eventPct > 0 && (
           <div
             data-event-odds=""
             style={{
               gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 10,
-              background: colors.surface2, border: `2px solid ${pumpkinColor}`, borderRadius: 14, padding: "10px 12px",
+              background: colors.surface2, border: `2px solid ${eventColor(series)}`, borderRadius: 14, padding: "10px 12px",
             }}
           >
-            <PumpkinIcon size={32} />
+            <EventIcon series={series} size={32} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, color: colors.text }}>{t("gacha.event.share")}</div>
-              <div style={{ fontSize: 12, color: colors.muted }}>{t("gacha.event.shareNote")}</div>
+              <div style={{ fontSize: 13, color: colors.text }}>{t(`gacha.event.shareTitle.${ev.key}`)}</div>
+              <div style={{ fontSize: 12, color: colors.muted }}>{t(`gacha.event.shareNote.${ev.key}`)}</div>
             </div>
             <div style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 24, color: colors.text }}>{t("gacha.percent", { n: eventPct })}</div>
           </div>
@@ -60,28 +61,33 @@ export function GachaOdds({ odds = {}, eventPct = 0 }) {
   );
 }
 
-// 期間限定 sign by the machine while the event is on: pumpkin, pill and the last day.
+// 期間限定 sign by the machine while an event is on: the event's icon, pill and the last day.
+// Nothing when no event the app knows is running.
 export function EventSign({ status }) {
+  const ev = runningEventInfo(status);
+  if (!ev) return null;
+  const series = runningEventSeries(status);
+  const color = eventColor(series);
   const date = eventEndDate(status);
   return (
     <div
       data-event-sign=""
       style={{
         display: "flex", alignItems: "center", gap: 12, textAlign: "left", boxSizing: "border-box", width: "100%",
-        background: colors.surface2, border: `2px solid ${pumpkinColor}`, borderRadius: 16, padding: "10px 14px",
+        background: colors.surface2, border: `2px solid ${color}`, borderRadius: 16, padding: "10px 14px",
       }}
     >
-      <PumpkinIcon size={32} />
+      <EventIcon series={series} size={32} />
       <div style={{ display: "grid", gap: 4, minWidth: 0 }}>
         <span
           style={{
-            justifySelf: "start", padding: "1px 10px", borderRadius: 10, border: `2px solid ${pumpkinColor}`, color: colors.text,
+            justifySelf: "start", padding: "1px 10px", borderRadius: 10, border: `2px solid ${color}`, color: colors.text,
             fontSize: 12, fontWeight: 700,
           }}
         >
           {t("gacha.event.limited")}
         </span>
-        {date && <span style={{ fontSize: 14, lineHeight: 1.4, color: colors.text }}>{t("gacha.event.halloween", date)}</span>}
+        {date && <span style={{ fontSize: 14, lineHeight: 1.4, color: colors.text }}>{t(`gacha.event.sign.${ev.key}`, date)}</span>}
       </div>
     </div>
   );
@@ -123,8 +129,8 @@ export default function GachaScreen({ status, pulling, error, onPull, onOpenColl
   const capped = status.next_ticket_tomorrow === true;
   // Spelling tickets have no daily cap, so there is no "tomorrow" state here.
   const spell = spellingProgress(status);
-  // Limited-time event (Halloween 2026): sign by the machine and its share in the odds.
-  const showEvent = eventActive(status);
+  // Limited-time event (whichever is running now): sign by the machine and its share in the odds.
+  const showEvent = runningEventInfo(status) != null;
   const sign = showEvent ? <EventSign status={status} /> : null;
 
   const content = (
@@ -175,7 +181,7 @@ export default function GachaScreen({ status, pulling, error, onPull, onOpenColl
         <div style={{ fontSize: 13, color: colors.muted }}>{t("gacha.spellPerTicket", { n: spell.per })}</div>
       </div>
 
-      <GachaOdds odds={status.odds} eventPct={showEvent ? eventShare(status) : 0} />
+      <GachaOdds odds={status.odds} eventPct={showEvent ? eventShare(status) : 0} series={runningEventSeries(status)} />
     </div>
   );
 

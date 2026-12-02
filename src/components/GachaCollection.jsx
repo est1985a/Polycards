@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { colors, fontDisplay, panel } from '../styles/theme';
 import BackButton from './BackButton';
-import { rarityInfo, rarityGlow, groupCollection, collectionTotals, rarityCounts, tileState, specialColor, seriesTitle, eventSeries } from '../lib/gacha';
+import { rarityInfo, rarityGlow, groupCollection, collectionTotals, rarityCounts, tileState, specialColor, seriesTitle, eventSeries, visibleCollection } from '../lib/gacha';
 import AvatarPicture from './AvatarPicture';
 import AvatarViewer from './AvatarViewer';
 import { t } from '../i18n';
@@ -155,7 +155,11 @@ function SummaryPanel({ rows, equipped, onView, avatarRef }) {
 // ポリアバター図鑑. rows: from gacha_collection (null while loading).
 // wide: summary panel on the left, avatars on the right.
 // from: where it was opened ("gacha" → ← ガチャ, "dashboard" → ← 戻る); onBack goes back there.
-export default function GachaCollection({ rows, equippingId, onEquip, onBack, from = "gacha", wide = false }) {
+// status: gacha_status (null while loading), to know which event is running: an event that isn't
+// running shows only the owned Polyavatars, with 期間終了 and how many the student has.
+export default function GachaCollection({ rows: allRows, status = null, equippingId, onEquip, onBack, from = "gacha", wide = false }) {
+  // Unowned Polyavatars of an event that isn't running don't show or count.
+  const rows = visibleCollection(allRows, status);
   // Missing Secrets don't count in the total, so students can't tell how many exist.
   const { owned, total } = collectionTotals(rows);
   const equipped = (rows || []).find((r) => r.equipped) || null;
@@ -166,14 +170,28 @@ export default function GachaCollection({ rows, equippingId, onEquip, onBack, fr
 
   const groups = (
     <div style={{ display: "grid", gap: 20, textAlign: "left" }}>
-      {groupCollection(rows).map((s) => (
-        <section key={s.series} style={{ display: "grid", gap: 12 }}>
+      {groupCollection(rows, status).map((s) => (
+        <section key={s.series} data-series={s.series} style={{ display: "grid", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
-            <h3 style={{ margin: 0, fontSize: 18 }}>{seriesTitle(s.series)}</h3>
-            {/* Event sets show how many of the set the student has (e.g. 2 / 6). */}
+            <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "4px 10px", minWidth: 0 }}>
+              <h3 style={{ margin: 0, fontSize: 18 }}>{seriesTitle(s.series)}</h3>
+              {s.ended && (
+                <span
+                  data-event-ended=""
+                  style={{
+                    padding: "1px 8px", borderRadius: 10, border: `1px solid ${colors.line}`, color: colors.muted,
+                    fontSize: 12, fontWeight: 700, whiteSpace: "nowrap",
+                  }}
+                >
+                  {t("collection.eventEnded")}
+                </span>
+              )}
+            </div>
+            {/* Event sets show how many of the set the student has (e.g. 2 / 6); an ended event only
+                how many they own (e.g. 2体), since the rest can't be collected any more. */}
             {eventSeries(s.series) && (
-              <span data-series-count="" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 16, color: colors.gold }}>
-                {s.owned} / {s.total}
+              <span data-series-count="" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 16, color: colors.gold, whiteSpace: "nowrap" }}>
+                {s.ended ? t("collection.seriesOwned", { n: s.owned }) : `${s.owned} / ${s.total}`}
               </span>
             )}
           </div>

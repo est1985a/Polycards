@@ -1641,6 +1641,7 @@ function App() {
                 ) : (
                   <GachaCollection
                     rows={collection}
+                    status={gacha}
                     equippingId={equippingId}
                     onEquip={equip}
                     from={collectionFrom}

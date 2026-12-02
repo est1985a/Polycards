@@ -81,20 +81,32 @@ export function spellingProgress(status) {
   return { toNext, per, fraction: Math.min(1, Math.max(0, (per - toNext) / per)) };
 }
 
-// Limited-time event sets: avatars.series → its i18n key (heading) and the small event mark
-// shown in the large viewer. The database decides when an event is on (gacha_status().event).
+// Limited-time event sets: avatars.series → its i18n key (heading and event texts), the small
+// event mark shown in the large viewer and its icon (EventIcon in GachaIcons.jsx). The database
+// decides when an event is on (gacha_status().event = the event running now, or null). An event
+// set can be pulled only during its own event; afterwards students keep and see what they own.
 export const EVENT_SERIES = {
-  'Halloween 2026': { key: 'halloween2026', mark: '2026' },
+  'Halloween 2026': { key: 'halloween2026', mark: '2026', icon: 'pumpkin' },
+  'Christmas 2026': { key: 'christmas2026', mark: '2026', icon: 'tree' },
 };
 
 // The Halloween orange: Midnight's gold mixed with its danger (there is no orange theme role), the
 // same in every theme. Used for the pumpkin and the borders of the event sign, odds box and mark.
 export const pumpkinColor = mix(themes.midnight.colors.gold, themes.midnight.colors.danger, 72);
 
+// The Christmas green: Midnight's right (green) with a little of its accent, the same in every theme.
+// Used for the tree and the borders of the Christmas sign, odds box and mark.
+export const treeColor = mix(themes.midnight.colors.right, themes.midnight.colors.accent, 75);
+
 // The event info of an avatar (or a series name), or null for ordinary series.
 export function eventSeries(avatarOrSeries) {
   const series = typeof avatarOrSeries === 'string' ? avatarOrSeries : avatarOrSeries?.series;
   return (series && EVENT_SERIES[series]) || null;
+}
+
+// The border color of an event's sign, odds box and mark.
+export function eventColor(avatarOrSeries) {
+  return eventSeries(avatarOrSeries)?.icon === 'tree' ? treeColor : pumpkinColor;
 }
 
 // The heading of a collection section: Special and event sets have translated names.
@@ -113,6 +125,32 @@ export function eventActive(status, now = Date.now()) {
   return Number.isNaN(end) || now <= end;
 }
 
+// The series of the event running now, or null.
+export function runningEventSeries(status, now = Date.now()) {
+  return eventActive(status, now) ? status.event.series ?? null : null;
+}
+
+// The event shown on the gacha screen (sign and odds box): its EVENT_SERIES info, or null when no
+// event is running or the app doesn't know this event (no texts for it).
+export function runningEventInfo(status, now = Date.now()) {
+  return eventSeries(runningEventSeries(status, now) ?? '');
+}
+
+// True for an event series whose event isn't running (ended, or not started yet). Only once the
+// gacha status has loaded (status null = unknown = not ended), so nothing hides while loading.
+export function eventEnded(series, status, now = Date.now()) {
+  if (!eventSeries(series) || status == null) return false;
+  return runningEventSeries(status, now) !== series;
+}
+
+// The collection rows to use: unowned rows of an event that isn't running are left out (they can't
+// be pulled any more, so they never count). The database already leaves them out; this also covers
+// the old gacha_collection (before polycards-christmas-2026.sql). Owned rows always stay.
+export function visibleCollection(rows, status, now = Date.now()) {
+  if (!rows) return rows;
+  return rows.filter((r) => r.owned || !eventEnded(r.series, status, now));
+}
+
 // The last day of the event in Japan time, as { month (1–12), day }, or null.
 export function eventEndDate(status) {
   const end = status?.event?.ends_at ? Date.parse(status.event.ends_at) : NaN;
@@ -121,7 +159,7 @@ export function eventEndDate(status) {
   return { month, day };
 }
 
-// The Halloween share in the odds (percent), 0 when there is no boost.
+// The event set's share in the odds (percent), 0 when there is no boost.
 export function eventShare(status) {
   const n = Number(status?.event?.share ?? 0);
   return Number.isFinite(n) && n > 0 ? n : 0;
@@ -168,11 +206,13 @@ export function collectionTotals(rows) {
 // Collection rows → [{ series, owned, total, groups: [{ rarity, avatars }] }], keeping the database
 // order inside each part. Rarities go ★ → Secret in every series (event sets too).
 // Missing Secrets become one ??? per series (collectionRows) and don't count in the series total.
-export function groupCollection(rows) {
+// status (gacha_status, optional): an event that isn't running keeps only the owned rows and its
+// section gets ended: true (shown with 期間終了 and only the owned count); with none owned, no section.
+export function groupCollection(rows, status = null, now = Date.now()) {
   const series = [];
-  for (const row of collectionRows(rows)) {
+  for (const row of collectionRows(visibleCollection(rows, status, now))) {
     let s = series.find((x) => x.series === row.series);
-    if (!s) series.push((s = { series: row.series, owned: 0, total: 0, groups: [] }));
+    if (!s) series.push((s = { series: row.series, owned: 0, total: 0, ended: eventEnded(row.series, status, now), groups: [] }));
     if (!missingSecret(row)) s.total += 1;
     if (row.owned) s.owned += 1;
     let g = s.groups.find((x) => x.rarity === row.rarity);
@@ -184,7 +224,8 @@ export function groupCollection(rows) {
   }
   return series
     .map((s, i) => ({ s, i }))
-    .sort((a, b) => seriesRank(a.s.series) - seriesRank(b.s.series) || a.i - b.i)
+    // (ended event sets after the running one)
+    .sort((a, b) => seriesRank(a.s.series) - seriesRank(b.s.series) || Number(a.s.ended) - Number(b.s.ended) || a.i - b.i)
     .map(({ s }) => s);
 }
 
