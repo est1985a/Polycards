@@ -43,7 +43,7 @@ export default function PlayerStats({ stats, avatar = null, wide = false, onOpen
     : {};
 
   return (
-    <div {...cardProps} style={{ ...panel, display: "grid", gap: 14, cursor: onOpenStats ? "pointer" : undefined }}>
+    <div {...cardProps} data-tour="player" style={{ ...panel, display: "grid", gap: 14, cursor: onOpenStats ? "pointer" : undefined }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
         {onOpenCollection ? (
           <button

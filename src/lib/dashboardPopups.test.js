@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { pickDashboardPopup, DASHBOARD_POPUPS } from "./dashboardPopups.js";
 
 const base = { signedIn: true, view: "dashboard", activeTab: "myCards" };
-const all = { rosterJoin: true, onboarding: true, awards: true, rankUp: true, themeUnlock: true, courseOffer: true };
+const all = { rosterJoin: true, onboarding: true, awards: true, rankUp: true, themeUnlock: true, courseOffer: true, gachaHint: true };
 
 describe("pickDashboardPopup", () => {
   it("shows nothing when nothing is waiting", () => {
@@ -15,7 +15,8 @@ describe("pickDashboardPopup", () => {
     expect(pickDashboardPopup({ ...base, ...all, rosterJoin: false, onboarding: false })).toBe("awards");
     expect(pickDashboardPopup({ ...base, rankUp: true, themeUnlock: true })).toBe("rankUp");
     expect(pickDashboardPopup({ ...base, themeUnlock: true, courseOffer: true })).toBe("themeUnlock");
-    expect(pickDashboardPopup({ ...base, courseOffer: true })).toBe("courseOffer");
+    expect(pickDashboardPopup({ ...base, courseOffer: true, gachaHint: true })).toBe("courseOffer");
+    expect(pickDashboardPopup({ ...base, gachaHint: true })).toBe("gachaHint");
   });
 
   it("never returns two at once: every subset gives exactly one name (or none)", () => {
@@ -54,6 +55,7 @@ describe("pickDashboardPopup", () => {
     expect(pickDashboardPopup({ ...other, rankUp: true })).toBe(null);
     expect(pickDashboardPopup({ ...other, themeUnlock: true })).toBe(null);
     expect(pickDashboardPopup({ ...other, courseOffer: true })).toBe(null);
+    expect(pickDashboardPopup({ ...other, gachaHint: true })).toBe(null);
   });
 
   it("shows nothing while something else is open or away from the dashboard", () => {

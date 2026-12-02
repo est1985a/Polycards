@@ -1553,4 +1553,21 @@ export default {
   "pack.continue": "次へ", // the pack opening's only button during the first-run flow
   "about.course.heading": "コース", // DRAFT
   "about.course.p1": "コースを選ぶと、覚えた分だけ次のパックが届きます。設定からレベルを変えたり、一時停止したりできます。",
+
+  // Spotlight tour of the dashboard (SpotlightTour.jsx) and the gacha hint. Lines marked DRAFT are Claude's.
+  "tour.review": "ここから復習！毎日少しずつ続けるのが、いちばんの近道です。",
+  "tour.course": "コースの進み具合です。カードを覚えてくると、次のパックが届きます。",
+  "tour.cardSets": "教科書の単語やテーマ別のパックはここ。好きなパックも追加できます。",
+  "tour.player": "復習するとEXPがたまって、ランクが上がります。",
+  "tour.training": "ゲームで単語を練習しよう。",
+  "tour.class": "クラスの課題やランキングはここ。",
+  "tour.about": "わからないことがあったら、ここを見てね。",
+  "tour.gachaHint": "ガチャ券ゲット！ここでガチャを回して、ポリアバターを手に入れよう。",
+  "tour.next": "次へ",
+  "tour.skip": "スキップ",
+  "tour.finish": "はじめよう！",
+  "tour.ok": "OK", // DRAFT (the gacha hint's only button)
+  "tour.label": "ツアー", // DRAFT (read aloud: the bubble's name)
+  "tour.stepOf": "{n} / {total}", // read aloud for the step dots
+  "menu.replayTour": "ツアーをもう一度",
 };

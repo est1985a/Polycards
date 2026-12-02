@@ -1555,4 +1555,21 @@ export default {
   "pack.continue": "Next", // DRAFT
   "about.course.heading": "Course", // DRAFT
   "about.course.p1": "Choose a course, and a new pack arrives each time you've learned enough. You can change the level or pause it in Settings.", // DRAFT
+
+  // Tour (all DRAFT)
+  "tour.review": "Start your review here! A little every day is the best way to learn.", // DRAFT
+  "tour.course": "This is your course. As you learn the cards, new packs arrive.", // DRAFT
+  "tour.cardSets": "Textbook words and theme packs are here. You can add any pack you like.", // DRAFT
+  "tour.player": "Reviewing earns EXP, and your rank goes up.", // DRAFT
+  "tour.training": "Practice words with games.", // DRAFT
+  "tour.class": "Your class's assignments and rankings are here.", // DRAFT
+  "tour.about": "If you're not sure about something, look here.", // DRAFT
+  "tour.gachaHint": "You got a gacha ticket! Spin the gacha here to get a Polyavatar.", // DRAFT
+  "tour.next": "Next", // DRAFT
+  "tour.skip": "Skip", // DRAFT
+  "tour.finish": "Let's go!", // DRAFT
+  "tour.ok": "OK", // DRAFT
+  "tour.label": "Tour", // DRAFT
+  "tour.stepOf": "Step {n} of {total}", // DRAFT
+  "menu.replayTour": "Show the tour again", // DRAFT
 };

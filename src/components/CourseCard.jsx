@@ -49,7 +49,9 @@ const linkButton = { ...btnLink, minHeight: 44, padding: "0 4px", fontSize: 13 }
 // onLevelCheck: open the level check; onClose: hide the "choose a course" / invite card;
 // onTour: show the tour (null = no button); onAdd(deckId): take that pack (the next one, or the
 // current one again); onResume: un-pause; busy: an add is running; error: text under the buttons.
-export default function CourseCard({ status, note = null, busy = false, error = "", onLevelCheck, onClose, onTour = null, onAdd, onResume }) {
+// reviewed: the student has done a first review (a card at Lv1+); until then there is no
+// 今すぐ次のパックを追加 link, so a brand-new student can't pile up packs on day one.
+export default function CourseCard({ status, note = null, busy = false, error = "", reviewed = true, onLevelCheck, onClose, onTour = null, onAdd, onResume }) {
   const state = cardState(status);
   if (state === "hidden") return null;
   const lang = getLang();
@@ -90,7 +92,7 @@ export default function CourseCard({ status, note = null, busy = false, error = 
               <span>{t("course.toNext", { n: percent })}</span>
             </div>
             <Bar percent={percent} />
-            {next && !status.blocked_by_backlog && (
+            {next && reviewed && !status.blocked_by_backlog && (
               <div>
                 <button onClick={() => onAdd(next.deck_id)} disabled={busy} style={linkButton}>{t("course.addNow")}</button>
               </div>

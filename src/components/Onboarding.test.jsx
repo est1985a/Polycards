@@ -60,3 +60,29 @@ describe('who gets the first-run flow', () => {
     expect(firstRunDue({ status: fresh, running: true })).toBe(false);
   });
 });
+
+describe('the tour bubble', async () => {
+  const { TourBubble } = await import('./SpotlightTour');
+  const bubble = (props) => renderToStaticMarkup(<TourBubble text="ここから復習！" index={0} total={7} onNext={() => {}} onSkip={() => {}} {...props} />);
+  it('is a dialog with its text for screen readers, 次へ and スキップ', () => {
+    const html = bubble();
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('ここから復習！');
+    expect(html).toContain('>次へ</button>');
+    expect(html).toContain('>スキップ</button>');
+    expect(html).toContain('aria-label="1 / 7"');
+  });
+  it('the last step says はじめよう！ (no スキップ)', () => {
+    const html = bubble({ index: 6 });
+    expect(html).toContain('>はじめよう！</button>');
+    expect(html).not.toContain('スキップ');
+  });
+  it('a one-step hint has a single OK and no dots', () => {
+    const html = bubble({ total: 1 });
+    expect(html).toContain('>OK</button>');
+    expect(html).not.toContain('スキップ');
+    expect(html).not.toContain('aria-label="1 / 1"');
+  });
+});

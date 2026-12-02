@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COURSE, CORE_ROOT_ID, cardState, nextPackPercent, shouldAutoAdvance, shouldOffer, skipNote, courseLevels, levelKey } from './course';
+import { COURSE, CORE_ROOT_ID, hasReviewed, gachaHintDue, cardState, nextPackPercent, shouldAutoAdvance, shouldOffer, skipNote, courseLevels, levelKey } from './course';
 
 const level = { id: 'L2', name: '標準の単語 / Intermediate', index: 2, pack_count: 56 };
 const current = { id: 'D7', name: 'Intermediate 7', index_in_level: 7, in_my_deck: true };
@@ -101,5 +101,26 @@ describe('courseLevels', () => {
   });
   it('level keys for the descriptions', () => {
     expect([1, 2, 3, 4, 5].map(levelKey)).toEqual(['beginner', 'intermediate', 'advanced', 'expert', null]);
+  });
+});
+
+describe('the gacha hint', () => {
+  const status = { onboarding_kind: 'first_run', gacha_hint_at: null };
+  const reviewed = [10, 3, 0, 0, 0, 0, 0, 0, 0];
+  it('after the first review, with a ticket, for first-run students, once', () => {
+    expect(gachaHintDue({ status, tickets: 1, levelCounts: reviewed })).toBe(true);
+    expect(gachaHintDue({ status, tickets: 1, levelCounts: reviewed, done: true })).toBe(false);
+    expect(gachaHintDue({ status: { ...status, gacha_hint_at: '2026-12-02' }, tickets: 1, levelCounts: reviewed })).toBe(false);
+  });
+  it('not before a review, without a ticket, or for students who didn\'t come through the first-run flow', () => {
+    expect(gachaHintDue({ status, tickets: 1, levelCounts: [20, 0, 0, 0, 0, 0, 0, 0, 0] })).toBe(false);
+    expect(gachaHintDue({ status, tickets: 0, levelCounts: reviewed })).toBe(false);
+    expect(gachaHintDue({ status: { onboarding_kind: 'invite' }, tickets: 1, levelCounts: reviewed })).toBe(false);
+    expect(gachaHintDue({ status: null, tickets: 1, levelCounts: reviewed })).toBe(false);
+  });
+  it('hasReviewed: any card at Lv1 or higher', () => {
+    expect(hasReviewed(null)).toBe(false);
+    expect(hasReviewed([5, 0, 0, 0, 0, 0, 0, 0, 0])).toBe(false);
+    expect(hasReviewed([5, 0, 0, 0, 0, 0, 0, 0, 1])).toBe(true);
   });
 });

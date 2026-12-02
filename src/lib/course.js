@@ -86,3 +86,14 @@ export function skipNote(skipped) {
 export function firstRunDue({ status, isTeacher = false, closed = false, running = false }) {
   return !!status?.first_run && !status.is_teacher && !isTeacher && !closed && !running;
 }
+
+// A first review has happened: at least one card at Lv1 or higher (levelCounts from App's stats).
+export function hasReviewed(levelCounts) {
+  return Array.isArray(levelCounts) && levelCounts.slice(1).some((n) => n > 0);
+}
+
+// The one-time gacha hint: students who came through the first-run flow, after their first review,
+// once a ticket is waiting, never twice.
+export function gachaHintDue({ status, tickets = 0, levelCounts = null, done = false }) {
+  return status?.onboarding_kind === "first_run" && !status.gacha_hint_at && !done && tickets > 0 && hasReviewed(levelCounts);
+}

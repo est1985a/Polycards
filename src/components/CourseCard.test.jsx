@@ -47,8 +47,9 @@ describe('CourseCard', () => {
     expect(html).toContain('次のパックまで 50%');
     expect(html).toContain('aria-valuenow="50"');
     expect(html).toContain('今すぐ次のパックを追加');
-    // not while the backlog guard is on
+    // not while the backlog guard is on, and not before the first review
     expect(render(running({ blocked_by_backlog: true }))).not.toContain('今すぐ次のパックを追加');
+    expect(render(running(), { reviewed: false })).not.toContain('今すぐ次のパックを追加');
   });
 
   it('ready, blocked, paused, re-add, complete', () => {

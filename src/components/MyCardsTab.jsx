@@ -17,6 +17,7 @@ export function ReviewButton({ dueCount, loading, onReview, nextReview = null, o
   const total = extraDueTotal(dueCount, sessionSize);
   return (
     <button
+      data-tour="review"
       onClick={ready ? onReview : onOpenPlan}
       disabled={loading || !(ready || showsPlan)}
       aria-haspopup={showsPlan ? "dialog" : undefined}
@@ -113,6 +114,7 @@ export function AnswerModeSwitch({ mode = "off", onChange, handwritingEnabled = 
 export function AboutButton({ onOpen, labelKey = "about.button", ariaKey = "about.buttonLabel" }) {
   return (
     <button
+      data-tour="about"
       onClick={onOpen}
       aria-label={t(ariaKey)}
       aria-haspopup="dialog"

@@ -97,6 +97,7 @@ export default function Tabs({ tabs, active, onChange, wide = false, dots = {} }
         return (
           <button
             key={tab.id}
+            data-tour={tab.id}
             onClick={() => onChange(tab.id)}
             aria-current={isActive ? "page" : undefined}
             style={{

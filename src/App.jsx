@@ -68,11 +68,13 @@ import { schoolMenuState, pendingSchoolName } from './lib/schools';
 import AwardPopup from './components/AwardPopup';
 import RosterJoinPopup from './components/RosterJoinPopup';
 import { pickDashboardPopup } from './lib/dashboardPopups';
-import { shouldAutoAdvance, shouldOffer, courseLevels, firstRunDue } from './lib/course';
+import { shouldAutoAdvance, shouldOffer, courseLevels, firstRunDue, hasReviewed, gachaHintDue } from './lib/course';
 import CourseCard from './components/CourseCard';
 import CourseOfferSheet from './components/CourseOfferSheet';
 import CourseLevelSheet from './components/CourseLevelSheet';
 import LevelCheck, { WelcomeSheet, FirstReviewSheet } from './components/Onboarding';
+import SpotlightTour from './components/SpotlightTour';
+import { tourSteps, GACHA_HINT_STEPS } from './lib/tour';
 import { rosterJoinStart, rosterJoinNext } from './lib/rosterJoin';
 import DictionarySearch from './components/DictionarySearch';
 import WordSheet from './components/WordSheet';
@@ -254,6 +256,10 @@ function App() {
   // sign-in, so it doesn't come back before course_status reloads.
   const [onboarding, setOnboarding] = useState(null);
   const [onboardingClosed, setOnboardingClosed] = useState(false);
+  // The spotlight tour started from the account menu or the course invite (the first-run flow runs
+  // its own as a step), and the one-time gacha hint after the first review (done this sign-in).
+  const [tourRun, setTourRun] = useState(false);
+  const [gachaHintDone, setGachaHintDone] = useState(false);
   const autoAdvanceFor = useRef(null);
   const [packFromClass, setPackFromClass] = useState(false); // the pack was added from the クラス tab (課題)
   // Where the open word list came from: 'cardSets' (Word Packs), 'dictionary' (the word pop-up: back = 戻る
@@ -342,7 +348,7 @@ function App() {
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
         setRosterJoin(null); rosterClaimedFor.current = null;
         setCourse(null); setCourseNote(null); setCourseError(""); setLevelSheet(null); setOfferClosedFor(null);
-        setOnboarding(null); setOnboardingClosed(false);
+        setOnboarding(null); setOnboardingClosed(false); setTourRun(false); setGachaHintDone(false);
         offerMarkedFor.current = null; autoAdvanceFor.current = null;
         setLivePlay(null);
         setGameChoice({ ticked: [] }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
@@ -754,12 +760,22 @@ function App() {
   // students who already have packs or cards), once.
   const firstRunWaiting = firstRunDue({ status: courseData, isTeacher, closed: onboardingClosed, running: !!onboarding });
   const levelCheckOpen = !!onboarding && onboarding.kind !== "first_run";
+  // The tour needs to know whether the student is in a class (the クラス step): it waits for the list.
+  const tourWanted = tourRun || onboarding?.step === "tour";
+  useEffect(() => {
+    if (tourWanted && myClasses === null) loadMyClasses();
+  }, [tourWanted, myClasses, loadMyClasses]);
+  const tourStepList = tourSteps({ inClass: Array.isArray(myClasses) && myClasses.length > 0 });
+  // The gacha hint: once, for students who came through the first-run flow, when the first review
+  // has earned a ticket.
+  const reviewedOnce = hasReviewed(stats?.levelCounts);
+  const gachaHintWaiting = gachaHintDue({ status: courseData, tickets: gacha?.tickets ?? 0, levelCounts: stats?.levelCounts, done: gachaHintDone });
   const dashboardPopup = pickDashboardPopup({
     signedIn: !!session, view, activeTab, planOpen, aboutOpen, packResult, joinOpen, signupOpen,
-    liveJoin: !!liveJoin, levelSheet: !!levelSheet || levelCheckOpen,
+    liveJoin: !!liveJoin, levelSheet: !!levelSheet || levelCheckOpen || tourRun,
     rosterJoin: !!rosterJoinState, onboarding: firstRunWaiting || onboarding?.kind === "first_run",
     awards: awardRows.length > 0, rankUp: !!rankUpCandidate, themeUnlock: !!unlock,
-    courseOffer: offerReady,
+    courseOffer: offerReady, gachaHint: gachaHintWaiting,
   });
   // The offer pop-up counts as shown for today as soon as it is up.
   const offerDeckId = dashboardPopup === "courseOffer" ? courseData.next.deck_id : null;
@@ -1014,7 +1030,7 @@ function App() {
     await startCourseAt(levelId);
     if (kind === "first_run") {
       setOnboardingClosed(true);
-      setOnboarding({ step: "end", kind });
+      setOnboarding({ step: "tour", kind, end: true }); // after the pack opening: the tour, then the end card
       api.markCourse("onboarding_first_run");
     } else {
       if (kind === "invite") api.markCourse("onboarding_invite");
@@ -1022,10 +1038,30 @@ function App() {
     }
   }
 
-  // あとで on the result: no course for now.
+  // あとで on the result: no course for now. In the first-run flow the tour still follows (no end
+  // card: there are no cards to review yet).
   function laterFromLevelCheck(kind, placement) {
     api.saveCoursePlacement(placement).catch((e) => console.error(e));
     finishOnboarding(kind);
+    if (kind === "first_run") setOnboarding({ step: "tour", kind, end: false });
+  }
+
+  // The tour is over (finished or skipped): saved, then the first-run flow goes on to its end card.
+  function finishTour() {
+    api.markCourse("tour");
+    setTourRun(false);
+    if (onboarding?.step === "tour") setOnboarding(onboarding.end ? { step: "end", kind: onboarding.kind } : null);
+  }
+
+  // ツアーをもう一度 (account menu) and ツアーを見る (course invite): on the My Deck dashboard.
+  function replayTour() {
+    goHome();
+    setTourRun(true);
+  }
+
+  function finishGachaHint() {
+    setGachaHintDone(true);
+    api.markCourse("gacha_hint");
   }
 
   function openLevelCheck() {
@@ -1647,6 +1683,7 @@ function App() {
           rank={rank} newTheme={hasNewTheme} onOpenStats={openStats} onOpenSettings={openSettings} onOpenHelp={() => setAboutOpen(true)}
           onOpenJoinClass={() => setJoinOpen(true)}
           onOpenLiveJoin={session ? () => setLiveJoin({ code: "" }) : null}
+          onReplayTour={session && !isTeacher ? replayTour : null}
           school={session ? {
             state: schoolMenuState(schoolStatus),
             pendingName: pendingSchoolName(schoolStatus),
@@ -1708,8 +1745,10 @@ function App() {
                         note={courseNote}
                         busy={courseBusy}
                         error={courseError}
+                        reviewed={reviewedOnce}
                         onLevelCheck={openLevelCheck}
                         onClose={closeCourseInvite}
+                        onTour={isTeacher ? null : replayTour}
                         onAdd={(deckId) => addCoursePack(deckId).catch(() => {})}
                         onResume={toggleCoursePause}
                       />
@@ -1792,6 +1831,15 @@ function App() {
                     onLater={(placement) => laterFromLevelCheck("first_run", placement)}
                     onClose={() => finishOnboarding("first_run")}
                   />
+                )}
+                {dashboardPopup === "onboarding" && onboarding?.step === "tour" && myClasses !== null && (
+                  <SpotlightTour steps={tourStepList} onDone={finishTour} />
+                )}
+                {tourRun && activeTab === "myCards" && myClasses !== null && (
+                  <SpotlightTour steps={tourStepList} onDone={finishTour} />
+                )}
+                {dashboardPopup === "gachaHint" && (
+                  <SpotlightTour steps={GACHA_HINT_STEPS} onDone={finishGachaHint} />
                 )}
                 {dashboardPopup === "onboarding" && onboarding?.step === "end" && (
                   <FirstReviewSheet onReview={() => { setOnboarding(null); startReview(); }} onLater={() => setOnboarding(null)} />
