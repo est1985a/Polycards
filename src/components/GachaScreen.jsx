@@ -8,12 +8,15 @@ import { t, tx } from '../i18n';
 // collection fills up). A rarity at 0% is dimmed.
 // During the Halloween event: eventPct = the chance (percent) the Polyavatar comes from the
 // Halloween set, shown as its own box (the rarity boxes already include the boost).
+// Only the rarities the gacha can give: Specials come from ranks (80, 90 … 120), never a pull.
+const GACHA_RARITIES = RARITY_ORDER.filter((rarity) => rarity !== 'special');
+
 export function GachaOdds({ odds = {}, eventPct = 0 }) {
   return (
     <div style={{ ...panel, display: "grid", gap: 12, textAlign: "left" }}>
       <div style={{ fontWeight: 700, fontSize: 15 }}>{t("gacha.odds")}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-        {RARITY_ORDER.map((rarity) => {
+        {GACHA_RARITIES.map((rarity) => {
           const info = rarityInfo(rarity);
           const pct = Number(odds[rarity] ?? 0);
           const empty = pct === 0;
