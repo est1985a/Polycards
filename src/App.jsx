@@ -67,6 +67,7 @@ import AdminScreen from './components/AdminScreen';
 import { schoolMenuState, pendingSchoolName } from './lib/schools';
 import AwardPopup from './components/AwardPopup';
 import RosterJoinPopup from './components/RosterJoinPopup';
+import { pickDashboardPopup } from './lib/dashboardPopups';
 import { rosterJoinStart, rosterJoinNext } from './lib/rosterJoin';
 import DictionarySearch from './components/DictionarySearch';
 import WordSheet from './components/WordSheet';
@@ -570,7 +571,6 @@ function App() {
   // The pre-filled roster pop-up (one class after another: joined, then the nickname). It comes
   // before the award and theme pop-ups, which wait until it is done.
   const rosterJoinState = rosterJoin?.userId === userId ? rosterJoin.state : null;
-  const showRosterJoin = !!session && !!rosterJoinState && view === "dashboard" && !planOpen && !aboutOpen && !packResult && !joinOpen && !signupOpen;
   function nextRosterJoin() {
     setRosterJoin((old) => (old ? { ...old, state: rosterJoinNext(old.state) } : old));
   }
@@ -583,7 +583,6 @@ function App() {
       setClassTabKey((k) => k + 1);
     }
   }
-  const showAwards = !!session && view === "dashboard" && awardRows.length > 0 && !planOpen && !aboutOpen && !packResult && !joinOpen && !signupOpen && !showRosterJoin;
 
   // The header pulse plays once; switch it off so it doesn't replay when the header changes.
   useEffect(() => {
@@ -711,9 +710,15 @@ function App() {
   // The rank-up pop-up: on My Cards, when no other pop-up is up. As soon as it shows, its rank is
   // saved as seen (mark_rank_seen; closing the app still counts as seen), and every theme unlocked at
   // that rank too, so the theme-unlock pop-up never follows it. Closing it updates the screen.
-  const canShowRankUp = !!session && view === "dashboard" && activeTab === "myCards" && !planOpen && !aboutOpen
-    && !packResult && !joinOpen && !signupOpen && !showAwards && !showRosterJoin;
-  const rankUpShown = canShowRankUp ? rankUpCandidate : null;
+  // One pop-up at a time, in a fixed order (src/lib/dashboardPopups.js).
+  const dashboardPopup = pickDashboardPopup({
+    signedIn: !!session, view, activeTab, planOpen, aboutOpen, packResult, joinOpen, signupOpen,
+    liveJoin: !!liveJoin,
+    rosterJoin: !!rosterJoinState, awards: awardRows.length > 0, rankUp: !!rankUpCandidate, themeUnlock: !!unlock,
+  });
+  const showRosterJoin = dashboardPopup === "rosterJoin";
+  const showAwards = dashboardPopup === "awards";
+  const rankUpShown = dashboardPopup === "rankUp" ? rankUpCandidate : null;
   const rankUpThemeKeys = useMemo(
     () => (rankUpCandidate ? themesSeenAt(themeItems, rankUpCandidate.rank).filter((k) => k !== DEFAULT_THEME) : []),
     [rankUpCandidate, themeItems],
@@ -1591,7 +1596,7 @@ function App() {
                   <RankUpSheet view={rankUpShown} onUseTheme={chooseTheme} onEquip={equipFromRankUp} onClose={closeRankUp} />
                 )}
                 {/* New theme unlocked: only on My Cards, never during a review. */}
-                {unlock && activeTab === "myCards" && !planOpen && !aboutOpen && !showAwards && !showRosterJoin && (
+                {dashboardPopup === "themeUnlock" && (
                   <ThemeUnlockSheet item={unlock.theme} others={unlock.others} rank={rank} onUse={applyUnlockedTheme} onLater={markThemesSeen} />
                 )}
               </div>
