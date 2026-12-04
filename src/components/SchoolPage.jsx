@@ -5,7 +5,7 @@ import { domainsLabel, schoolLine } from '../lib/schools';
 import { dateText } from '../lib/classes';
 import { Panel, ErrorText } from './ClassFields';
 import { ConfirmLine } from './ClassPage';
-import ToggleSwitch from './ToggleSwitch';
+import AutoApproveSwitch from './AutoApproveSwitch';
 import SegmentedSwitch from './SegmentedSwitch';
 import { ghostSmall, primarySmall, dangerSmall } from '../styles/forms';
 import { t } from '../i18n';
@@ -121,21 +121,7 @@ export default function SchoolPage({ data, error = null, wide = false, onDecide,
       </div>
       {isAdmin && domains.length > 0 && (
         <div style={{ display: "grid", gap: 4 }}>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={autoOn}
-            disabled={auto.busy}
-            onClick={() => auto.run(() => onAutoApprove(!autoOn))}
-            style={{
-              display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44, padding: "0 4px",
-              background: "transparent", border: "none", cursor: "pointer", fontSize: 15, fontWeight: 700, color: colors.text, textAlign: "left",
-            }}
-          >
-            <span>{t("school.autoApprove")}</span>
-            <ToggleSwitch on={autoOn} />
-          </button>
-          <span style={{ fontSize: 13, color: colors.gold }}>{t("school.autoApproveNote")}</span>
+          <AutoApproveSwitch on={autoOn} busy={auto.busy} onChange={(next) => auto.run(() => onAutoApprove(next))} />
           <ErrorText>{auto.error}</ErrorText>
         </div>
       )}

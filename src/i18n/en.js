@@ -1408,7 +1408,9 @@ export default {
   "school.domains": "Verified domain: {domains}", // DRAFT
   "school.noDomains": "Verified domain: none (every pasted address becomes an invite)",
   "school.autoApprove": "Approve teachers on the school's domain automatically", // DRAFT
-  "school.autoApproveNote": "Turn this off if students use the same domain.", // DRAFT
+  "school.autoApproveNote": "⚠ Don't turn this on if students have email addresses on the same domain. If you do, any student could become a teacher through 'Register as a teacher'.", // DRAFT
+  "school.autoApproveConfirm": "Have you checked that students don't use this domain?", // DRAFT
+  "school.autoApproveYes": "Turn on", // DRAFT
   "school.requests": "Join requests", // DRAFT
   "school.noRequests": "No requests waiting.", // DRAFT
   "school.requestedOn": "Requested {date}", // DRAFT
