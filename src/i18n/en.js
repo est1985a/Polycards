@@ -604,9 +604,16 @@ export default {
   "teacherGuide.paste.heading": "Paste a roster: students join when they sign in", // DRAFT (whole paste section)
   "teacherGuide.paste.1": "In \"Roster,\" tap \"+ Paste roster.\"",
   "teacherGuide.paste.2": "Copy three columns from Excel or Google Sheets (student number, name, email), paste them, and tap \"Check.\"",
-  "teacherGuide.paste.3": "Look at the status of each row (New, Added now, Error, …), then tap \"Add to roster.\"",
+  "teacherGuide.paste.3": "Look at the status of each row (Joins automatically, Added now, Invite, Error, …), then tap \"Add to roster.\"", // DRAFT
   "teacherGuide.paste.p1": "Students who haven't signed in yet show \"Not signed in\" on the roster. The first time they sign in with their school Google account, they join the class automatically and only choose a nickname. Students who have signed in before join right away.",
   "teacherGuide.paste.p2": "Join codes still work as before.",
+  "teacherGuide.invite.heading": "Invites: email addresses outside the school's domain", // DRAFT (whole invite section)
+  "teacherGuide.invite.p1": "When you paste a roster, addresses that aren't on your school's verified domain become invites. (At a school with no verified domain, every student gets an invite.) Students with an address on the school's domain still join automatically.",
+  "teacherGuide.invite.1": "No email is sent. Tell students to sign in to Polyvo with that email address and tap \"Join.\"",
+  "teacherGuide.invite.2": "Type the email address exactly as the student's address, including any \".\" in a Gmail address.",
+  "teacherGuide.invite.3": "Invites last 30 days. If an invite is Declined or Expired, tap \"Resend\" under Invites, below the roster.",
+  "teacherGuide.invite.4": "Each school can send up to 100 invites a day (the count resets at midnight, Japan time). Canceling an invite doesn't give it back.",
+  "teacherGuide.invite.p2": "Until the student taps \"Join,\" they aren't on your roster and you can't see their study records.",
   "teacherGuide.student.heading": "Student stats and \"How they answer\"",
   "teacherGuide.student.p1": "Tap a student's name in \"Roster\" or \"Overview\" to open their page. It shows the same stats the student sees (Rank, cards per level, study calendar). It shows effort only, never accuracy.",
   "teacherGuide.student.p2": "\"How they answer\" below it is a hint about Japanese → English cards (last 30 days).",

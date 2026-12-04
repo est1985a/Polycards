@@ -30,6 +30,13 @@ export const TEACHER_GUIDE = {
       paragraphsEnd: ['teacherGuide.paste.p1', 'teacherGuide.paste.p2'],
     },
     {
+      icon: '🤝',
+      heading: 'teacherGuide.invite.heading',
+      paragraphs: ['teacherGuide.invite.p1'],
+      list: ['teacherGuide.invite.1', 'teacherGuide.invite.2', 'teacherGuide.invite.3', 'teacherGuide.invite.4'],
+      paragraphsEnd: ['teacherGuide.invite.p2'],
+    },
+    {
       icon: '📊',
       heading: 'teacherGuide.student.heading',
       paragraphs: ['teacherGuide.student.p1', 'teacherGuide.student.p2'],
