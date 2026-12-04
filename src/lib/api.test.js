@@ -703,6 +703,55 @@ describe('teachers and classes', () => {
     await expect(api.removeRosterEntry('e1')).rejects.toMatchObject({ code: 'roster_entry_not_found' });
   });
 
+  it('invites: arguments, never-throw loads, error codes', async () => {
+    result = { data: [], error: null };
+    calls.length = 0;
+    await api.fetchClassInvites('c1');
+    await api.fetchInviteQuota('c1');
+    await api.cancelClassInvite('e1');
+    await api.resendClassInvite('e1');
+    await api.fetchMyClassInvites();
+    await api.acceptClassInvite('e1');
+    await api.declineClassInvite('e1');
+    expect(calls).toEqual([
+      ['rpc', 'class_invites', { p_class_id: 'c1' }],
+      ['rpc', 'class_invite_quota', { p_class_id: 'c1' }],
+      ['rpc', 'cancel_class_invite', { p_entry_id: 'e1' }],
+      ['rpc', 'resend_class_invite', { p_entry_id: 'e1' }],
+      ['rpc', 'my_class_invites', undefined],
+      ['rpc', 'accept_class_invite', { p_entry_id: 'e1' }],
+      ['rpc', 'decline_class_invite', { p_entry_id: 'e1' }],
+    ]);
+    result = { data: { limit: 100, used: 3, left: 97 }, error: null };
+    expect(await api.fetchInviteQuota('c1')).toEqual({ limit: 100, used: 3, left: 97 });
+    result = { data: [{ id: 'e1', class_name: '1年A組', school_name: '〇〇中学校', teacher_name: null }], error: null };
+    expect(await api.fetchMyClassInvites()).toEqual([{ id: 'e1', class_name: '1年A組', school_name: '〇〇中学校', teacher_name: null }]);
+    result = { data: { id: 'c1', name: '1年A組', needs_nickname: true }, error: null };
+    expect(await api.acceptClassInvite('e1')).toEqual({ id: 'c1', name: '1年A組', needs_nickname: true });
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      rpcImpl = async () => ({ data: null, error: { message: 'function does not exist' } });
+      expect(await api.fetchClassInvites('c1')).toEqual([]);
+      expect(await api.fetchInviteQuota('c1')).toBe(null);
+      expect(await api.fetchMyClassInvites()).toEqual([]);
+    } finally {
+      warn.mockRestore();
+    }
+    rpcImpl = async () => ({ data: null, error: { message: 'invite_not_found' } });
+    await expect(api.acceptClassInvite('e1')).rejects.toMatchObject({ code: 'invite_not_found', message: 'この招待はもう使えません。' });
+    await expect(api.declineClassInvite('e1')).rejects.toMatchObject({ code: 'invite_not_found' });
+    await expect(api.cancelClassInvite('e1')).rejects.toMatchObject({ code: 'invite_not_found' });
+    rpcImpl = async () => ({ data: null, error: { message: 'invite_expired' } });
+    await expect(api.acceptClassInvite('e1')).rejects.toMatchObject({ code: 'invite_expired' });
+    rpcImpl = async () => ({ data: null, error: { message: 'class_archived' } });
+    await expect(api.acceptClassInvite('e1')).rejects.toMatchObject({ code: 'class_archived' });
+    rpcImpl = async () => ({ data: null, error: { message: 'invite_limit' } });
+    await expect(api.resendClassInvite('e1')).rejects.toMatchObject({ code: 'invite_limit' });
+    await expect(api.addRosterEntries('c1', [{ real_name: 'A', email: 'a@gmail.com' }])).rejects.toMatchObject({ code: 'invite_limit' });
+    await expect(api.updateRosterEntry('e1', 'A', 1, 'a@gmail.com')).rejects.toMatchObject({ code: 'invite_limit' });
+  });
+
   it('is_teacher: true only for a real true; an error counts as no', async () => {
     result = { data: true, error: null };
     expect(await api.fetchIsTeacher()).toBe(true);

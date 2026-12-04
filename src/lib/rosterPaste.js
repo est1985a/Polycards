@@ -4,8 +4,9 @@
 // supabase/polycards-roster-prefill.sql) checks every row again and decides the real status.
 import { cleanRealName, realNameValid, parseStudentNumber } from './classes';
 
-// Since polyvo-schools-phase1.sql the school's verified domains come from the database
-// (my_school().domains), and the database refuses any other address (outside_school_domain).
+// Since polyvo-schools-phase2-invites.sql any address can be pasted: one on the school's verified
+// domains (my_school().domains) joins automatically, any other becomes an invite the student must
+// accept. (Before that the database refused other addresses with outside_school_domain.)
 export const ROSTER_MAX_ROWS = 200; // same limit as add_roster_entries()
 
 // An email as stored: NFKC (full-width → half-width), trimmed, lower case.
@@ -121,10 +122,11 @@ const REASONS = {
 };
 
 // The preview: every pasted row with
-//   status: 'unchecked' (not sent yet) | 'added_pending' | 'added_member' | 'already_member' | 'updated' | 'error'
+//   status: 'unchecked' (not sent yet) | 'added_pending' | 'added_member' | 'already_member' | 'updated'
+//           | 'invited' (an invite: the student must accept) | 'declined' (they declined: nothing changes) | 'error'
 //   reason: the problem key when status is 'error'
 //   sameNumber: another student (in this paste, on the roster, or 未ログイン) has the same 出席番号
-// An address outside the school's verified domains comes back as error / 'outsideSchool'.
+// (An older database answers an address outside the school's domains with error / 'outsideSchool'.)
 // results: add_roster_entries()'s answer for rosterPayload(parsed) (same order), or null.
 // members / pending: the class's students (class_detail) and 未ログイン rows (class_roster_pending).
 export function previewRows(parsed, results = null, members = [], pending = []) {
@@ -147,7 +149,7 @@ export function previewRows(parsed, results = null, members = [], pending = []) 
   const add = (n) => { if (n != null && !Number.isNaN(n)) counts.set(n, (counts.get(n) ?? 0) + 1); };
   for (const m of members || []) if (!pastedEmails.has(cleanEmail(m.email))) add(m.student_number);
   for (const p of pending || []) if (!pastedEmails.has(cleanEmail(p.email))) add(p.student_number);
-  for (const r of rows) if (r.status !== 'error' && r.status !== 'already_member') add(r.studentNumber);
+  for (const r of rows) if (!['error', 'already_member', 'declined'].includes(r.status)) add(r.studentNumber);
 
   return rows.map((r) => ({
     ...r,
@@ -155,12 +157,15 @@ export function previewRows(parsed, results = null, members = [], pending = []) 
   }));
 }
 
-// How many rows of each kind: { add (will be saved: new, signed in, updated), errors, already }.
+// How many rows of each kind: { add (will be saved: new, signed in, updated, invited), invites (of
+// those, new invites: they count toward today's limit), errors, already, declined (nothing saved) }.
 export function previewSummary(rows) {
   const count = (fn) => rows.filter(fn).length;
   return {
-    add: count((r) => ['added_pending', 'added_member', 'updated', 'unchecked'].includes(r.status)),
+    add: count((r) => ['added_pending', 'added_member', 'updated', 'invited', 'unchecked'].includes(r.status)),
+    invites: count((r) => r.status === 'invited'),
     errors: count((r) => r.status === 'error'),
     already: count((r) => r.status === 'already_member'),
+    declined: count((r) => r.status === 'declined'),
   };
 }

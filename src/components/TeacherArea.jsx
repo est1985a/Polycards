@@ -49,6 +49,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   const [board, setBoard] = useState(null); // { classId, data, error }: class_leaderboard() (ランキング view)
   const [assign, setAssign] = useState(null); // { classId, rows, error }: assignments_for_class() (課題)
   const [pending, setPending] = useState(null); // { classId, rows }: class_roster_pending() (未ログイン rows)
+  const [invites, setInvites] = useState(null); // { classId, rows }: class_invites() (招待, Schools Phase 2)
   const [pendingCounts, setPendingCounts] = useState({}); // { [classId]: n } for the class list
   const [pasteOpen, setPasteOpen] = useState(false); // ＋ 名簿を貼り付け
   const [schoolDomains, setSchoolDomains] = useState([]); // my_school().domains (roster paste)
@@ -156,6 +157,11 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
     setPending({ classId: id, rows: await api.fetchRosterPending(id) });
   }, []);
 
+  // The class's invites (never throws; [] before the SQL is run).
+  const loadInvites = useCallback(async (id) => {
+    setInvites({ classId: id, rows: await api.fetchClassInvites(id) });
+  }, []);
+
   useEffect(() => {
     if (path.screen !== "classes") return;
     loadClasses(path.archived);
@@ -165,8 +171,8 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   }, [path.screen, path.archived, loadClasses]);
 
   useEffect(() => {
-    if (classId && path.screen === "class") loadPending(classId);
-  }, [classId, path.screen, loadPending]);
+    if (classId && path.screen === "class") { loadPending(classId); loadInvites(classId); }
+  }, [classId, path.screen, loadPending, loadInvites]);
 
   // My school (my_school()): loaded on the class list (for the 学校（N） request count) and the
   // 学校 page. A failed reload keeps what was shown, with the error.
@@ -259,6 +265,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   const classAwards = awards?.classId === classId ? awards.rows : null;
   const classLeavers = leavers?.classId === classId ? leavers.rows : null;
   const classPending = pending?.classId === classId ? pending.rows : [];
+  const classInvites = invites?.classId === classId ? invites.rows : null;
   const shown = student?.key === studentKey ? student : null;
   const shownHonesty = honesty?.key === studentKey ? honesty : null;
   const shownOverview = overview?.key === periodKey ? overview : null;
@@ -283,7 +290,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   // After a change: reload the class (its errors are shown by the button that made the change),
   // and the overview (a new or removed student, a new name or number).
   const reload = async () => {
-    await Promise.all([loadDetail(classId), loadPending(classId)]);
+    await Promise.all([loadDetail(classId), loadPending(classId), loadInvites(classId)]);
     if (onOverview) loadOverview(classId, days);
     if (onBoard) loadBoard(classId);
     if (onAssign) loadAssignments(classId); // a new or removed student
@@ -382,6 +389,9 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
           onPasteRoster={() => setPasteOpen(true)}
           onUpdatePending={async (entryId, name, number, email) => { await api.updateRosterEntry(entryId, name, number, email); await reload(); }}
           onRemovePending={async (entryId) => { await api.removeRosterEntry(entryId); await reload(); }}
+          invites={classInvites}
+          onCancelInvite={async (entryId) => { await api.cancelClassInvite(entryId); await reload(); }}
+          onResendInvite={async (entryId) => { await api.resendClassInvite(entryId); await reload(); }}
           onOpenStudent={(id) => onNavigate({ ...path, screen: "student", studentId: id, assignmentId: null })}
           onGive={setGiveTo}
           view={path.classView ?? "overview"}
@@ -437,6 +447,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
             pending={classPending}
             domains={schoolDomains}
             onCheck={(rows) => api.addRosterEntries(classId, rows, true)}
+            loadQuota={() => api.fetchInviteQuota(classId)}
             onSave={async (rows) => {
               const results = await api.addRosterEntries(classId, rows);
               await reload();

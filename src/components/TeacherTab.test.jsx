@@ -3,7 +3,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import TeacherTab, { CreateClassForm } from './TeacherTab';
-import ClassPage, { RosterRow, JoinCodePanel, LeaderboardView, TeachersPanel, TeacherRow, LeaversPanel, PendingRosterRow } from './ClassPage';
+import ClassPage, { RosterRow, JoinCodePanel, LeaderboardView, TeachersPanel, TeacherRow, LeaversPanel, PendingRosterRow, ClassInvitesPanel } from './ClassPage';
 import { ResultRow, AddStudentForm } from './UserSearchSheet';
 import { JoinCodeScreen } from './JoinCodeDisplay';
 import { JoinClassSteps } from './JoinClassSheet';
@@ -395,6 +395,76 @@ describe('pre-filled roster (名簿を貼り付け)', () => {
     expect(edit).toContain('メールアドレス');
     const remove = renderToStaticMarkup(<PendingRosterRow entry={PENDING[0]} onUpdate={noop} onRemove={noop} initialMode="remove" />);
     expect(remove).toContain('山田 未来 を名簿から外しますか？');
+  });
+
+  describe('招待 (Schools Phase 2)', () => {
+    const NOW = Date.parse('2026-12-04T03:00:00Z');
+    const INVITES = [
+      { id: 'i1', email: 'one@gmail.com', real_name: '一郎', student_number: 1, status: 'pending', expires_at: '2027-01-03T03:00:00Z' },
+      { id: 'i2', email: 'two@gmail.com', real_name: '二郎', student_number: 2, status: 'pending', expires_at: '2026-12-01T00:00:00Z' },
+      { id: 'i3', email: 'three@gmail.com', real_name: '三郎', student_number: 3, status: 'declined', expires_at: '2027-01-03T03:00:00Z' },
+      { id: 'i4', email: 'four@gmail.com', real_name: '四郎', student_number: null, status: 'accepted', expires_at: '2027-01-03T03:00:00Z' },
+    ];
+    const panel = (props = {}) => renderToStaticMarkup(
+      <ClassInvitesPanel invites={INVITES} onUpdate={noop} onCancel={noop} onResend={noop} now={NOW} {...props} />);
+
+    it('nothing when there are no invites', () => {
+      expect(panel({ invites: [] })).toBe('');
+      expect(panel({ invites: null })).toBe('');
+    });
+
+    it('every invite with its chip, open ones first, joined last', () => {
+      const h = panel();
+      expect(h).toContain('招待 (4)');
+      expect(h).toContain('メールは送られません');
+      expect(h).toContain('招待中・期限 1/3');
+      expect(h).toContain('期限切れ'); // pending in the data, but its date has passed
+      expect(h).toContain('辞退');
+      expect(h).toContain('参加済み');
+      expect([...h.matchAll(/data-invite-row="(\w+)"/g)].map((m) => m[1])).toEqual(['pending', 'expired', 'declined', 'accepted']);
+      expect(h).toContain('one@gmail.com');
+    });
+
+    it('the buttons follow the state: 招待中 取り消す + 編集, 期限切れ / 辞退 再送 + 取り消す, 参加済み none', () => {
+      const row = (e) => renderToStaticMarkup(<PendingRosterRow entry={e} invite now={NOW} onUpdate={noop} onCancel={noop} onResend={noop} />);
+      const pending = row(INVITES[0]);
+      expect(pending).toContain('>取り消す<');
+      expect(pending).toContain('>編集<');
+      expect(pending).not.toContain('>再招待<');
+      for (const e of [INVITES[1], INVITES[2]]) {
+        const h = row(e);
+        expect(h).toContain('>再招待<');
+        expect(h).toContain('>取り消す<');
+        expect(h).not.toContain('>編集<');
+      }
+      const joined = row(INVITES[3]);
+      expect(joined).not.toContain('<button');
+      expect(joined).toContain('opacity:0.6');
+    });
+
+    it('never danger for a status chip; 未ログイン tag not used for invites', () => {
+      const h = panel();
+      expect(h).not.toContain('未ログイン');
+    });
+
+    it('archived class: no buttons', () => {
+      expect(panel({ archived: true })).not.toContain('<button');
+    });
+
+    it('取り消す asks first', () => {
+      const h = renderToStaticMarkup(<PendingRosterRow entry={INVITES[0]} invite now={NOW} onUpdate={noop} onCancel={noop} initialMode="remove" />);
+      expect(h).toContain('一郎 への招待を取り消しますか？');
+      expect(h).toContain('>取り消さない<');
+      expect(h).not.toContain('キャンセル');
+    });
+
+    it('English', () => {
+      setLang('en');
+      const h = panel();
+      expect(h).toContain('Invites (4)');
+      expect(h).toContain('Invited · expires 1/3');
+      expect(h).toContain('>Invite again<');
+    });
   });
 
   it('the class list counts members, plus 未ログイン when there are some', () => {

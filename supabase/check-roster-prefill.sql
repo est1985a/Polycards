@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Polycards: check the pre-filled class rosters (名簿を貼り付け) (2026-10-31)
--- Run AFTER polycards-roster-prefill.sql. Everything that writes test data is undone straight away
+-- Run AFTER polycards-roster-prefill.sql (and polyvo-schools-phase2-invites.sql). Everything that writes test data is undone straight away
 -- (each part ends in an 'undo' error), so nothing in the database changes.
 --
 -- 1. Fill in the three lines marked <--:
@@ -51,7 +51,7 @@ begin
   select u.id, lower(u.email) into v_student, v_smail from auth.users u
   where lower(u.raw_user_meta_data->>'username') = lower(v_student_who) or lower(u.email) = lower(v_student_who);
   if v_student is null then raise exception 'No account found for STUDENT "%"', v_student_who; end if;
-  if exists (select 1 from public.teachers t where t.user_id = v_student) then
+  if public.user_is_teacher(v_student) then
     raise exception 'STUDENT "%" is a teacher. Use a student account.', v_student_who;
   end if;
 
@@ -59,7 +59,9 @@ begin
   if v_google is null then
     raise exception 'No account found for GOOGLE STUDENT "%". Put your own second Google account there (never a real student''s).', v_google_who;
   end if;
-  if exists (select 1 from public.teachers t where t.user_id = v_google) then
+  -- A teacher = a teachers row AND an approved school membership (polyvo-schools-phase1.sql); an old
+  -- teachers row left from testing sign-up doesn't make an account a teacher.
+  if public.user_is_teacher(v_google) then
     raise exception 'GOOGLE STUDENT "%" is a teacher. Use a non-teacher Google account.', v_google_who;
   end if;
   if not exists (select 1 from auth.identities i where i.user_id = v_google and i.provider = 'google') then
@@ -178,7 +180,8 @@ begin
     end;
 
     -- The paste: the Google student (capitals + spaces), a new address, a bad address, the same
-    -- address twice, number 120, a full-width ５, an empty name, an address outside the school's domains.
+    -- address twice, number 120, a full-width ５, an empty name, an address outside the school's domains
+    -- (a subdomain: since polyvo-schools-phase2-invites.sql an invite, not an error).
     v_res := jsonb_build_array(
       jsonb_build_object('student_number', '3', 'real_name', 'チェック　太郎', 'email', '  ' || upper(v_gmail) || ' '),
       jsonb_build_object('student_number', '7', 'real_name', 'Pending One', 'email', 'roster.check.pending@example.jp'),
@@ -195,14 +198,14 @@ begin
     from jsonb_array_elements(public.add_roster_entries(v_c, v_res, true)) r;
     select count(*) into v_n from public.class_roster_pending(v_c);
     select jsonb_array_length(public.class_detail(v_c)->'students') into v_n2;
-    v_out := v_out || (case when v_got = 'added_member added_pending error:bad_email error:duplicate_email error:duplicate_email error:bad_number added_pending error:bad_name error:outside_school_domain'
+    v_out := v_out || (case when v_got = 'added_member added_pending error:bad_email error:duplicate_email error:duplicate_email error:bad_number added_pending error:bad_name invited'
                              and v_n = 0 and v_n2 = 0 then 'PASS' else 'FAIL' end)
                    || '  teacher: dry run statuses, nothing written (' || v_got || '; pending ' || v_n || ', members ' || v_n2 || ')' || E'\n';
 
     -- The real paste
     select string_agg(r->>'status' || coalesce(':' || (r->>'reason'), ''), ' ' order by (r->>'row')::int) into v_got
     from jsonb_array_elements(public.add_roster_entries(v_c, v_res)) r;
-    v_out := v_out || (case when v_got = 'added_member added_pending error:bad_email error:duplicate_email error:duplicate_email error:bad_number added_pending error:bad_name error:outside_school_domain'
+    v_out := v_out || (case when v_got = 'added_member added_pending error:bad_email error:duplicate_email error:duplicate_email error:bad_number added_pending error:bad_name invited'
                             then 'PASS' else 'FAIL' end) || '  teacher: paste statuses (' || v_got || ')' || E'\n';
     select string_agg(p.email || '#' || coalesce(p.student_number::text, '-'), ' ' order by p.student_number) into v_got
     from public.class_roster_pending(v_c) p;
@@ -291,6 +294,10 @@ begin
       (v_c1, v_gmail, 'Check Google', 4), (v_c2, v_gmail, 'Check Google', 4), (v_c3, v_gmail, 'Check Google', 4),
       (v_c1, 'roster.check.someone.else@example.jp', 'Someone Else', 5);
     insert into public.class_leaves (class_id, student_id, real_name) values (v_c3, v_google, 'Check Google');
+    -- claim_my_roster() only takes roster rows on a verified domain of the class's school, so the
+    -- Google student's domain is added for a moment here too (undone with this part).
+    insert into public.school_domains (domain, school_id) values (public.email_domain(v_gmail), v_school)
+    on conflict (domain) do nothing;
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_google, 'role', 'authenticated')::text, true);
     set local role authenticated;

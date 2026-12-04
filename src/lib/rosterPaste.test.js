@@ -146,7 +146,7 @@ describe('previewRows', () => {
     { row: 2, status: 'added_member' },
     { row: 3, status: 'already_member' },
     { row: 4, status: 'updated' },
-    { row: 5, status: 'added_pending' },
+    { row: 5, status: 'invited' },
     { row: 6, status: 'error', reason: 'already_claimed' },
   ];
 
@@ -158,17 +158,30 @@ describe('previewRows', () => {
       ['ログイン済み', 'added_member', null],
       ['在籍', 'already_member', null],
       ['更新', 'updated', null],
-      ['外部', 'added_pending', null],
+      ['外部', 'invited', null],
       ['使用済み', 'error', 'alreadyClaimed'],
     ]);
-    expect(previewSummary(rows)).toEqual({ add: 4, errors: 2, already: 1 });
+    expect(previewSummary(rows)).toEqual({ add: 4, invites: 1, errors: 2, already: 1, declined: 0 });
   });
 
   it('before the check, rows are unchecked', () => {
     expect(previewRows(parsed, null).map((r) => r.status)).toEqual(['unchecked', 'error', 'unchecked', 'unchecked', 'unchecked', 'unchecked', 'unchecked']);
   });
 
-  it('an address outside the school is refused by the database: error / outsideSchool', () => {
+  it('a declined invite is counted apart: nothing is saved for it', () => {
+    const p = parseRosterPaste('1\tA\ta@gmail.com\n2\tB\tb@gmail.com');
+    const rows = previewRows(p, [{ status: 'declined' }, { status: 'invited' }]);
+    expect(rows.map((r) => [r.status, r.reason])).toEqual([['declined', null], ['invited', null]]);
+    expect(previewSummary(rows)).toEqual({ add: 1, invites: 1, errors: 0, already: 0, declined: 1 });
+  });
+
+  it('a declined row is not counted for the same-number warning (it won\'t be saved)', () => {
+    const p = parseRosterPaste('1\tA\ta@gmail.com\n1\tB\tb@gmail.com');
+    const rows = previewRows(p, [{ status: 'declined' }, { status: 'invited' }]);
+    expect(rows.map((r) => r.sameNumber)).toEqual([false, false]);
+  });
+
+  it('an older database refuses an address outside the school: error / outsideSchool', () => {
     const p = parseRosterPaste('1\tA\ta@gmail.com');
     const [row] = previewRows(p, [{ status: 'error', reason: 'outside_school_domain' }]);
     expect([row.status, row.reason]).toEqual(['error', 'outsideSchool']);

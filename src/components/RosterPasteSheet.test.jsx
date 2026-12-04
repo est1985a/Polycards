@@ -23,7 +23,7 @@ describe('RosterPastePreview', () => {
     expect(h).toContain('1行目は見出しとして読み飛ばしました。');
     expect(h).toContain('山田 太郎');
     expect(h).toContain('taro@ryukokurg.ed.jp');
-    expect(h).toContain('新規');
+    expect(h).toContain('自動で参加');
     expect(h).toContain('すでにクラスにいる');
     expect(h).toContain('エラー');
     expect(h).toContain('メールアドレスの形が正しくありません');
@@ -55,5 +55,38 @@ describe('RosterPastePreview', () => {
   it('English', () => {
     setLang('en');
     expect(renderToStaticMarkup(<StatusPill status="added_member" />)).toContain('Added now (signed in)');
+    expect(renderToStaticMarkup(<StatusPill status="invited" />)).toContain('Invite');
+  });
+});
+
+describe('RosterPastePreview: invites (Schools Phase 2)', () => {
+  const p = parseRosterPaste('1\tA\ta@school.example\n2\tB\tb@gmail.com\n3\tC\tc@gmail.com');
+  const rows = previewRows(p, [{ status: 'added_pending' }, { status: 'invited' }, { status: 'declined' }]);
+
+  it('shows 招待 and 辞退 pills, the declined hint and the invite note', () => {
+    const h = renderToStaticMarkup(<RosterPastePreview rows={rows} />);
+    expect(h).toContain('data-roster-status="invited"');
+    expect(h).toContain('>招待<');
+    expect(h).toContain('data-roster-status="declined"');
+    expect(h).toContain('>辞退<');
+    expect(h).toContain('この生徒は招待を辞退しました');
+    expect(h).toContain('「招待」の生徒にメールは送られません');
+  });
+
+  it('no invite in the paste: no invite note', () => {
+    const only = previewRows(parseRosterPaste('1\tA\ta@school.example'), [{ status: 'added_pending' }]);
+    expect(renderToStaticMarkup(<RosterPastePreview rows={only} />)).not.toContain('「招待」の生徒にメールは送られません');
+  });
+
+  it("today's count above the list; no line while it isn't known", () => {
+    expect(renderToStaticMarkup(<RosterPastePreview rows={rows} quota={{ limit: 100, used: 3, left: 97 }} />)).toContain('今日の招待：あと 97 件');
+    expect(renderToStaticMarkup(<RosterPastePreview rows={rows} />)).not.toContain('data-invite-quota');
+  });
+
+  it('more new invites than are left today: a gold warning (not danger)', () => {
+    const h = renderToStaticMarkup(<RosterPastePreview rows={rows} quota={{ limit: 100, used: 100, left: 0 }} />);
+    expect(h).toContain('data-invite-over');
+    expect(h).toContain('新しい招待が1件ありますが、今日はあと0件しか招待できません');
+    expect(renderToStaticMarkup(<RosterPastePreview rows={rows} quota={{ limit: 100, used: 99, left: 1 }} />)).not.toContain('data-invite-over');
   });
 });

@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Polyvo: check schools and teacher sign-up, Phase 1 (2026-11-10)
--- Run AFTER polyvo-schools-phase1.sql. Read-only: everything it makes (schools, throwaway accounts
+-- Run AFTER polyvo-schools-phase1.sql (and, since 2026-12-04, polyvo-schools-phase2-invites.sql: the
+-- roster-paste rows expect invites). Read-only: everything it makes (schools, throwaway accounts
 -- zz-school-check-…, classes, requests) is rolled back at the end, so nothing in the database changes.
 --
 -- Nothing to fill in. Run the whole file. The result is one row per check: PASS or FAIL.
@@ -130,13 +131,16 @@ begin
       (v_tA1, 'left-over link to a school B class: its roster (class_members)', format('select count(*) from public.class_members where class_id = %L', v_cB2), 'val:0'),
       (v_tA1, 'left-over link to a school B class: its student''s awards (ticket_awards)', format('select count(*) from public.ticket_awards where student_id = %L', v_stB), 'val:0'),
       (v_tB,  'left-over link: school B''s own teacher still sees the class', format('select count(*) from public.class_members where class_id = %L', v_cB2), 'val:1'),
-      -- Roster paste: verified domain, exact match only
-      (v_tA1, 'add_roster_entries: my domain ok, gmail / subdomain / look-alike refused',
+      -- Roster paste: verified domain, exact match only (since polyvo-schools-phase2-invites.sql any
+      -- other address becomes an invite instead of an error)
+      (v_tA1, 'add_roster_entries: my domain = roster row; gmail / subdomain / look-alike = invites',
               format('select string_agg(r->>''status'' || coalesce('':'' || (r->>''reason''), ''''), '' '' order by (r->>''row'')::int) from jsonb_array_elements(public.add_roster_entries(%L, %L::jsonb, true)) r', v_cA,
                      '[{"real_name":"A","email":"zz-new@zz-a-check.example"},{"real_name":"B","email":"zz-new@gmail.com"},{"real_name":"C","email":"zz-new@sub.zz-a-check.example"},{"real_name":"D","email":"zz-new@xzz-a-check.example"},{"real_name":"E","email":"zz-new@zz-a-check.example.evil.example"}]'),
-              'val:added_pending error:outside_school_domain error:outside_school_domain error:outside_school_domain error:outside_school_domain'),
-      (v_tD,  'add_roster_entries: a school with no verified domain', format('select public.add_roster_entries(%L, %L::jsonb, true)', v_cD, '[{"real_name":"A","email":"a@zz-d-check.example"}]'), 'err:school_not_verified'),
-      (v_tA1, 'update_roster_entry: change to an address outside my domain', format('select public.update_roster_entry(%L, ''Pending'', null, ''zz@gmail.com'')', v_entry), 'err:outside_school_domain'),
+              'val:added_pending invited invited invited invited'),
+      (v_tD,  'add_roster_entries: a school with no verified domain (invites only)',
+              format('select string_agg(r->>''status'', '' '') from jsonb_array_elements(public.add_roster_entries(%L, %L::jsonb, true)) r', v_cD, '[{"real_name":"A","email":"a@zz-d-check.example"}]'),
+              'val:invited'),
+      (v_tA1, 'update_roster_entry: change to an address outside my domain (becomes an invite)', format('select public.update_roster_entry(%L, ''Pending'', null, ''zz@gmail.com'')', v_entry), 'ok'),
       (v_tA1, 'update_roster_entry: an address on my domain', format('select public.update_roster_entry(%L, ''Pending'', null, ''zz-other@zz-a-check.example'')', v_entry), 'ok'),
       -- Admin rights
       (v_tA2, 'my_school: a non-admin sees no requests', 'select (public.my_school()->>''is_admin'') || ''/'' || jsonb_array_length(public.my_school()->''requests'')', 'val:false/0'),

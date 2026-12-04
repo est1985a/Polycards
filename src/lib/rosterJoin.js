@@ -3,7 +3,8 @@
 
 // claim_my_roster()'s answer ([{ id, name, needs_nickname }]) → the first step, or null (nothing to show).
 // A class listed twice is shown once; a class that doesn't need a nickname is left out.
-export function rosterJoinStart(result) {
+// firstStep 'nickname': skip 「…に入りました！」 (after 参加する on an invite the student already knows).
+export function rosterJoinStart(result, firstStep = 'joined') {
   const seen = new Set();
   const queue = [];
   for (const c of Array.isArray(result) ? result : []) {
@@ -11,7 +12,7 @@ export function rosterJoinStart(result) {
     seen.add(c.id);
     queue.push({ id: c.id, name: c.name ?? '' });
   }
-  return queue.length > 0 ? { queue, index: 0, step: 'joined' } : null;
+  return queue.length > 0 ? { queue, index: 0, step: firstStep === 'nickname' ? 'nickname' : 'joined' } : null;
 }
 
 // The step after this one: joined → nickname → the next class (joined) → … → null (done).

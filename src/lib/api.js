@@ -739,6 +739,10 @@ const CLASS_ERRORS = {
   school_not_verified: "errors.schoolNotVerified",
   student_not_in_school: "errors.studentNotInSchool",
   outside_school_domain: "errors.outsideSchoolDomain",
+  // Invites (supabase/polyvo-schools-phase2-invites.sql)
+  invite_not_found: "errors.inviteNotFound",
+  invite_expired: "errors.inviteExpired",
+  invite_limit: "errors.inviteLimit",
   // Live quiz (supabase/polyvo-live-quiz.sql)
   quiz_not_found: "errors.liveQuizNotFound",
   not_in_class: "errors.notInClass",
@@ -1001,7 +1005,10 @@ export async function fetchClassLeavers(classId) {
 
 // Teacher: add pasted rows ([{ student_number, real_name, email }], max 200) to a class. dryRun: the
 // same answers, nothing saved (the preview). One result per row, in order:
-// [{ row, email, status: added_pending | added_member | already_member | updated | error, reason }].
+// [{ row, email, status, reason }]. status: added_pending | added_member | already_member | updated |
+// error, and since polyvo-schools-phase2-invites.sql invited (an address that isn't on the school's
+// verified domain) | declined (the student declined: only 再送 asks again). A real paste over
+// today's invite limit throws with code invite_limit (nothing saved).
 export async function addRosterEntries(classId, rows, dryRun = false) {
   return (await callClass('add_roster_entries', { p_class_id: classId, p_rows: rows, p_dry_run: dryRun })) || [];
 }
@@ -1046,6 +1053,62 @@ export async function claimMyRoster() {
     return [];
   }
   return Array.isArray(data) ? data : [];
+}
+
+// ---- Invites (supabase/polyvo-schools-phase2-invites.sql) ----
+
+// Teacher: the class's invites (cancelled ones left out):
+// [{ id, email, real_name, student_number, status: pending | expired | declined | accepted,
+//    expires_at, created_at, declined_at, claimed_at }]. Never throws ([] before the SQL is run).
+export async function fetchClassInvites(classId) {
+  const { data, error } = await supabase.rpc('class_invites', { p_class_id: classId });
+  if (error) {
+    console.warn("Could not load the class invites: " + error.message);
+    return [];
+  }
+  return data || [];
+}
+
+// Teacher: today's invites for the class's school: { limit, used, left }, or null (never throws).
+export async function fetchInviteQuota(classId) {
+  const { data, error } = await supabase.rpc('class_invite_quota', { p_class_id: classId });
+  if (error) {
+    console.warn("Could not load today's invite count: " + error.message);
+    return null;
+  }
+  return data ?? null;
+}
+
+// Teacher: 取り消す (pending, expired or declined) and 再送 (declined or expired; counts toward
+// the daily limit, so it can throw invite_limit).
+export function cancelClassInvite(entryId) {
+  return callClass('cancel_class_invite', { p_entry_id: entryId });
+}
+
+export function resendClassInvite(entryId) {
+  return callClass('resend_class_invite', { p_entry_id: entryId });
+}
+
+// Student, once per sign-in (after claimMyRoster): my open invites,
+// [{ id, class_name, school_name, teacher_name (null when the teacher's account is gone) }].
+// Never throws: an error only console.warns and gives [].
+export async function fetchMyClassInvites() {
+  const { data, error } = await supabase.rpc('my_class_invites');
+  if (error) {
+    console.warn("Could not check class invites: " + error.message);
+    return [];
+  }
+  return Array.isArray(data) ? data : [];
+}
+
+// Student: 参加する → { id, name, needs_nickname }; 参加しない. Errors: invite_not_found,
+// invite_expired, class_archived (thrown with .code).
+export function acceptClassInvite(entryId) {
+  return callClass('accept_class_invite', { p_entry_id: entryId });
+}
+
+export function declineClassInvite(entryId) {
+  return callClass('decline_class_invite', { p_entry_id: entryId });
 }
 
 // Student: the classes I'm in (names only): [{ id, name, joined_at }].
