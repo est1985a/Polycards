@@ -72,6 +72,26 @@ describe('boxLayout', () => {
     expect(l.rows).toHaveLength(2);
     expect(rowText(l)[1].endsWith('_...')).toBe(true);
   });
+  // A 360 px phone leaves about 328 px for the boxes.
+  it('a long phrase on a phone uses three rows so the boxes stay big enough for a finger', () => {
+    const l = boxLayout(answerSlots('take care of yourself'), 328);
+    expect(rowText(l)).toEqual(['take', 'care_of', 'yourself']);
+    expect(l.size).toBe(35); // two rows: 26 px
+  });
+  it('one long word on a phone stays on two rows', () => {
+    const l = boxLayout(answerSlots('environment'), 328);
+    expect(l.rows).toHaveLength(2);
+    expect(l.size).toBeGreaterThanOrEqual(44);
+  });
+  it('a word too long for two rows is cut between letters, every box once, in order', () => {
+    const l = boxLayout(answerSlots('internationalization'), 328); // 20 letters
+    expect(l.rows).toHaveLength(3);
+    expect(rowText(l).join('')).toBe('internationalization');
+    expect(l.size).toBeGreaterThanOrEqual(40);
+  });
+  it('wide screens keep the two-row layout', () => {
+    expect(boxLayout(answerSlots('take care of yourself'), 700).rows).toHaveLength(2);
+  });
 });
 
 describe('writtenAnswer', () => {

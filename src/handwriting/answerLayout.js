@@ -75,16 +75,49 @@ function splitRows(slots) {
   return cut > 0 ? [slots.slice(0, cut), slots.slice(cut)] : [slots];
 }
 
+// The answer wrapped into rows at box size `size`: whole words where they fit (the gap at a row
+// break is dropped), a word too long for one row is cut between its letters. → [[slot]]
+function wrapRows(slots, width, spacing, size) {
+  const words = [[]];
+  for (const s of slots) {
+    if (s.type === "gap") words.push([]);
+    else words[words.length - 1].push(s);
+  }
+  const widthOf = (row) => size * row.reduce((sum, s) => sum + slotFactor(s), 0) + spacing * Math.max(0, row.length - 1);
+  const rows = [];
+  let row = [];
+  for (const word of words.filter((w) => w.length)) {
+    const joined = row.length ? [...row, { type: "gap" }, ...word] : word;
+    if (widthOf(joined) <= width) { row = joined; continue; }
+    if (row.length) rows.push(row);
+    row = [];
+    for (const s of word) {
+      if (row.length && widthOf([...row, s]) > width) { rows.push(row); row = []; }
+      row.push(s);
+    }
+  }
+  if (row.length) rows.push(row);
+  return rows;
+}
+
 // Box size and rows for an answer in a space `width` px wide. One row when the boxes fit at
-// `min` px or more (capped at `max`), otherwise two rows. → { rows: [[slot]], size }
-export function boxLayout(slots, width, { max = 96, min = 56, spacing = 6 } = {}) {
+// `min` px or more (capped at `max`), otherwise two rows; when two rows would be under `fingerMin`
+// (long phrases on a phone, written with a finger), up to three. → { rows: [[slot]], size }
+export function boxLayout(slots, width, { max = 96, min = 56, fingerMin = 44, spacing = 6 } = {}) {
   if (slots.length === 0 || width <= 0) return { rows: [slots], size: min };
   const one = Math.min(max, fitSize(slots, width, spacing));
   if (one >= min) return { rows: [slots], size: Math.floor(one) };
   const rows = splitRows(slots);
   if (rows.length < 2) return { rows, size: Math.floor(one) };
-  const two = Math.min(max, ...rows.map((r) => fitSize(r, width, spacing)));
-  return { rows, size: Math.floor(Math.max(one, two)) };
+  const two = Math.floor(Math.min(max, ...rows.map((r) => fitSize(r, width, spacing))));
+  if (two >= fingerMin || two < one) return { rows, size: Math.floor(Math.max(one, two)) };
+  // Three rows: the largest whole-pixel size (up to min) at which the answer wraps into 3 rows.
+  let three = null;
+  for (let size = Math.min(max, min); size > two; size--) {
+    const wrapped = wrapRows(slots, width, spacing, size);
+    if (wrapped.length <= 3) { three = { rows: wrapped, size }; break; }
+  }
+  return three ?? { rows, size: two };
 }
 
 // The answer as the model read it: each box's letter (? for an empty box), with the spaces and
