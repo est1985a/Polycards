@@ -1572,4 +1572,118 @@ export default {
   "tour.label": "Tour", // DRAFT
   "tour.stepOf": "Step {n} of {total}", // DRAFT
   "menu.replayTour": "Show the tour again", // DRAFT
+
+  // Sign-in box (LoginScreen.jsx, on the landing page)
+  "login.title": "Sign in to get started", // DRAFT
+  "login.google": "Sign in with Google", // Google's own label for its button
+  "login.note": "You can use your school account or your own account.", // DRAFT
+  "login.terms": "By signing in, you agree to the {terms} and the {privacy}.", // DRAFT
+  "login.termsLink": "Terms of Use", // DRAFT
+  "login.privacyLink": "Privacy Policy", // DRAFT
+  "login.testLogin": "Test login", // DRAFT
+  "login.username": "Username", // DRAFT
+  "login.password": "Password", // DRAFT
+  "login.submit": "Sign in", // DRAFT
+  "login.submitting": "Signing in…", // DRAFT
+  "login.failed": "The username or password is wrong.", // DRAFT
+  "login.sessionExpired": "Your sign-in ran out. Please sign in again.", // DRAFT
+  "login.oauth.expired.title": "Your sign-in timed out", // DRAFT
+  "login.oauth.expired.body": "The sign-in page was open too long, or you went back a page. Please press \"Sign in with Google\" below again.", // DRAFT
+  "login.oauth.cancelled.title": "Sign-in was canceled", // DRAFT
+  "login.oauth.cancelled.body": "To try again, press \"Sign in with Google\" below.", // DRAFT
+  "login.oauth.other.title": "We couldn't sign you in", // DRAFT
+  "login.oauth.other.body": "Please press \"Sign in with Google\" again. If it still doesn't work, tell your teacher.", // DRAFT
+
+  // Landing page (src/components/landing/)
+  "landing.liveLogin": "Sign in to join the live quiz.", // DRAFT
+  "landing.loadFailed": "The page couldn't load.", // DRAFT
+  "landing.reload": "Reload", // DRAFT
+  "landing.nav.label": "On this page", // DRAFT
+  "landing.nav.features": "Features", // DRAFT
+  "landing.nav.how": "How it works", // DRAFT
+  "landing.nav.teachers": "For teachers", // DRAFT
+  "landing.beta": "Beta", // DRAFT
+  "landing.hero.line1": "Learn English words", // DRAFT
+  "landing.hero.line2": "{em}, every day.", // DRAFT
+  "landing.hero.em": "and have fun", // DRAFT
+  "landing.hero.body": "Polyvo is an app for learning English words with cards. Collect packs to grow your own deck, review every day to rank up, and collect Polyavatars too!", // DRAFT
+  "landing.mock.label": "An example Polyvo screen", // DRAFT
+  "landing.mock.reviewBar": "My Deck · Review", // DRAFT
+  "landing.mock.direction": "English → 日本語",
+  "landing.mock.answer": "覚えている、思い出す", // card content: Japanese in both languages
+  "landing.mock.notYet": "Still learning", // DRAFT
+  "landing.mock.gotIt": "I knew it", // DRAFT
+  "landing.mock.rank": "Rank {n}", // DRAFT
+  "landing.features.label": "FEATURES",
+  "landing.features.title": "What you can do with Polyvo", // DRAFT
+  "landing.f1.title": "Level up with daily reviews", // DRAFT
+  "landing.f1.body": "Press \"I knew it\" and the card levels up, so it waits longer before it comes back. Press \"Still learning\" and you see it again soon. Cards come back just as you're about to forget them, so the words stick.", // DRAFT
+  "landing.f2.title": "Open packs and grow your deck", // DRAFT
+  "landing.f2.body": "Textbook Packs for each textbook unit, and Select Packs with core words and test practice. Words you already have are never added twice.", // DRAFT
+  "landing.f2.new": "NEW",
+  "landing.f2.owned": "Owned", // DRAFT
+  "landing.f3.title": "A course that fits you", // DRAFT
+  "landing.f3.body": "A quick level check lets you start at just the right level. As you learn, the next pack arrives.", // DRAFT
+  "landing.f3.course": "Your course", // DRAFT
+  "landing.f3.checked": "Level checked", // DRAFT
+  "landing.f3.toNext": "{n}% to the next pack", // DRAFT
+  "landing.f4.title": "Three ways to answer", // DRAFT
+  "landing.f4.body": "Tap, type, or write with an Apple Pencil. Spell it right for bonus EXP. Press the speaker button to hear the word.", // DRAFT
+  "landing.f4.prompt": "りんご", // card content: Japanese in both languages
+  "landing.f4.hint": "The \"l\" might look like a \"1\".", // DRAFT
+  "landing.f5.title": "Collect Polyavatars with gacha tickets", // DRAFT
+  "landing.f5.body": "You get gacha tickets for how many reviews you do, not for right answers. So answering honestly is always best. Seasonal Polyavatars appear too.", // DRAFT
+  "landing.f5.tickets": "Tickets ×{n}", // DRAFT
+  "landing.f6.title": "Train & Play", // DRAFT
+  "landing.f6.body": "Practice your pack's words with 8 games like Match Rush, Listening Pick and Word Rain. You can also practice writing the alphabet.", // DRAFT
+  "landing.f6.game": "Match Rush",
+  "landing.f6.run": "走る", // card content: Japanese in both languages
+  "landing.f6.cat": "ねこ", // card content
+  "landing.f6.river": "川", // card content
+  "landing.extras.label": "And more", // DRAFT
+  "landing.extras.1": "Study calendar and records", // DRAFT
+  "landing.extras.2": "English–Japanese dictionary search", // DRAFT
+  "landing.extras.3": "Audio for every English word", // DRAFT
+  "landing.extras.4": "10 themes to unlock by rank", // DRAFT
+  "landing.extras.5": "Weekly class rankings", // DRAFT
+  "landing.extras.6": "Works on iPad, computers and phones", // DRAFT
+  "landing.how.label": "HOW IT WORKS",
+  "landing.how.title": "How it works", // DRAFT
+  "landing.how.1.title": "Sign in", // DRAFT
+  "landing.how.1.body": "Use your school account or your own account. Choose a nickname and you're ready.", // DRAFT
+  "landing.how.2.title": "Choose a pack", // DRAFT
+  "landing.how.2.body": "Open the pack your course suggests, or any pack you like, and press \"+ Add to My Deck\".", // DRAFT
+  "landing.how.3.title": "Review a little every day", // DRAFT
+  "landing.how.3.body": "10 to 30 cards at a time. The more you keep going, the more EXP you get and the higher your rank.", // DRAFT
+  "landing.how.science": "Polyvo uses spaced review and recall practice, two ways of learning that research has shown to work.", // DRAFT
+  "landing.teachers.label": "FOR TEACHERS",
+  "landing.teachers.title": "For teachers", // DRAFT
+  "landing.teachers.body": "Teacher accounts get a Teacher tab. Make classes and follow your students' learning.", // DRAFT
+  "landing.teachers.1": "Classes and rosters: paste a roster and students join the class automatically", // DRAFT
+  "landing.teachers.2": "Assignments: choose a pack and set a due date", // DRAFT
+  "landing.teachers.3": "A class overview and the words your class finds hard", // DRAFT
+  "landing.teachers.4": "Give gacha tickets to students who work hard", // DRAFT
+  "landing.teachers.5": "Live quiz: a class quiz students join with a QR code", // DRAFT
+  "landing.teachers.guide": "Teacher guide (coming soon)", // DRAFT
+  "landing.teachers.mockTitle": "2026 Grade 7-A · Overview", // DRAFT
+  "landing.teachers.days7": "7 days", // DRAFT
+  "landing.teachers.days30": "30 days", // DRAFT
+  "landing.teachers.colNumber": "No.", // DRAFT
+  "landing.teachers.colName": "Name", // DRAFT
+  "landing.teachers.colReviews": "Reviews", // DRAFT
+  "landing.teachers.colRank": "Rank", // DRAFT
+  "landing.teachers.colLast": "Last studied", // DRAFT
+  "landing.teachers.student": "Student {x}", // DRAFT
+  "landing.teachers.today": "Today", // DRAFT
+  "landing.teachers.daysAgo": plural("{n} day ago", "{n} days ago"), // DRAFT
+  "landing.teachers.notStudied": "Not yet", // DRAFT
+  "landing.teachers.trouble": "Hard words for the class: borrow · through · weather", // DRAFT
+  "landing.beta.title": "Polyvo is in beta", // DRAFT
+  "landing.beta.body": "Polyvo is in beta and gets a little better every day. Please tell us what you think through the contact page.", // DRAFT
+  "landing.beta.bodyNoContact": "Polyvo is in beta and gets a little better every day. Please tell us what you think!", // DRAFT
+  "landing.beta.start": "Get started", // DRAFT
+  "landing.footer.privacy": "Privacy Policy", // DRAFT
+  "landing.footer.terms": "Terms of Use", // DRAFT
+  "landing.footer.contact": "Contact", // DRAFT
+  "landing.footer.copyright": "© 2026 Polyvo",
 };

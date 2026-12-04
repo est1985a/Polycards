@@ -3,7 +3,7 @@ import { speakWord } from '../lib/speech';
 import { t } from '../i18n';
 
 // Speaker icon (inline SVG, decorative: the button's aria-label says what it does).
-function SpeakerIcon({ size }) {
+export function SpeakerIcon({ size }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
       <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill={colors.accentText} stroke={colors.accentText} strokeWidth="1.5" strokeLinejoin="round" />

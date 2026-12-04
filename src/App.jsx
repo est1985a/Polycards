@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import { supabase } from './lib/supabaseClient';
 import * as api from './lib/api';
 import { buildCards, buildReviewCards } from './lib/drill';
@@ -11,7 +11,8 @@ import { nextReviewSummary, jstDateKey } from './lib/schedule';
 import { singleFlight } from './lib/gacha';
 import { openScreen, leaveScreen, reviewKept } from './lib/screens';
 import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transitions';
-import { testLoginEmail, LOGIN_FAILED_MESSAGE, SESSION_EXPIRED_MESSAGE, OAUTH_NOTICES, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
+import { testLoginEmail, LOGIN_FAILED, SESSION_EXPIRED, authErrorText, oauthNotice, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
+import { authScreen, AUTH_WAIT_MS } from './lib/landing';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
 import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride } from './lib/settings';
 import {
@@ -27,7 +28,9 @@ import { showTrainingTab, TRAINING_START, letterPracticeId, doneLettersFromProgr
 import { speechAvailable, unlockAudio } from './lib/speech';
 import { t } from './i18n';
 import Header from './components/Header';
-import LoginScreen from './components/LoginScreen';
+import LandingBoundary from './components/landing/LandingBoundary';
+// The signed-out screens (landing page, sign-in box) load only when needed, so signed-in students never download them.
+const SignedOut = lazy(() => import('./components/landing/SignedOut'));
 import Tabs from './components/Tabs';
 import TrainingTab from './components/TrainingTab';
 import GameWordChooser from './components/games/GameWordChooser';
@@ -102,12 +105,16 @@ function tabStorage() {
 
 function App() {
   const [session, setSession] = useState(null);
-  const [authError, setAuthError] = useState(null);
+  // Whether getSession() (or the first onAuthStateChange) has answered. Until then only the page
+  // background shows, so a signed-in student never sees the landing page flash by. After AUTH_WAIT_MS
+  // it is set anyway (the landing page shows); a session that comes later still opens the app.
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authError, setAuthError] = useState(null); // { key } or { text }: authErrorText() in login.js
   // A Google sign-in that came back with an error in the address (e.g. "OAuth state not found or
   // expired"): read once when the app opens; shown on the login screen only (a student who is
   // already signed in, e.g. one who went back to Google's page and chose the account again, just
   // stays signed in and sees nothing).
-  const [oauthNotice, setOauthNotice] = useState(() => oauthErrorFromUrl(window.location.href));
+  const [oauthNoticeKind, setOauthNoticeKind] = useState(() => oauthErrorFromUrl(window.location.href));
 
   // Screens: 'dashboard', 'wordList' (Card Sets deck, before the drill), 'study', 'mastered',
   // 'gacha', 'collection' (ポリアバター図鑑), 'settings' (設定) or 'stats' (学習の記録)
@@ -327,8 +334,10 @@ function App() {
   const signedInRef = useRef(false);
   const loggingOutRef = useRef(false);
   useEffect(() => {
+    const waited = setTimeout(() => setAuthChecked(true), AUTH_WAIT_MS);
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
+      setAuthChecked(true);
       // Take the sign-in error out of the address (after Supabase has read it), so a reload or a
       // bookmark doesn't show the notice again.
       if (oauthErrorFromUrl(window.location.href)) {
@@ -337,10 +346,11 @@ function App() {
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (isUnexpectedSignOut({ event, wasSignedIn: signedInRef.current, userChoseLogout: loggingOutRef.current })) {
-        setAuthError(SESSION_EXPIRED_MESSAGE);
+        setAuthError(SESSION_EXPIRED);
       }
       setSession(session);
-      if (session) setOauthNotice(null);
+      setAuthChecked(true);
+      if (session) setOauthNoticeKind(null);
       if (!session) {
         setMyDeckIds([]); setMyDecks([]); setStats(null);
         setGacha(null); setReveal(null); setCollection(null); pulseChecked.current = false;
@@ -361,7 +371,7 @@ function App() {
         resetSettings();
       }
     });
-    return () => subscription.unsubscribe();
+    return () => { clearTimeout(waited); subscription.unsubscribe(); };
   }, [resetSettings, gameCache]);
 
   // The sign-in was lost while the app still showed the student as signed in (a 401 from the
@@ -376,7 +386,7 @@ function App() {
       signOutLocal: () => supabase.auth.signOut({ scope: "local" }),
       onSignedOut: () => {
         setSession(null); // in case SIGNED_OUT doesn't come (the session was already gone from storage)
-        setAuthError(SESSION_EXPIRED_MESSAGE);
+        setAuthError(SESSION_EXPIRED);
       },
     });
     return onSessionLost(() => { if (signedInRef.current) handle(); });
@@ -528,10 +538,11 @@ function App() {
     applyReduceMotion(reduceMotion);
   }, [reduceMotion]);
 
-  // <html lang>: the login screen is always Japanese; signed in, the chosen language.
+  // <html lang>: the chosen language, also on the landing page (its 日本語 | English switch is the same
+  // device setting; after log-out it is back to Japanese, see resetSettings).
   useEffect(() => {
-    document.documentElement.lang = session ? lang : "ja";
-  }, [session, lang]);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   // Fetch the Global Library when the dashboard loads
   useEffect(() => {
@@ -1152,7 +1163,7 @@ function App() {
 
   const handleGoogleLogin = async () => {
     setAuthError(null);
-    setOauthNotice(null);
+    setOauthNoticeKind(null);
     // Come back to the site we started from (localhost in development, the live site in production).
     // Supabase only allows addresses listed under Authentication → URL Configuration → Redirect URLs.
     // prompt: 'select_account' makes Google always show its account chooser, so on a shared iPad the
@@ -1161,15 +1172,15 @@ function App() {
       provider: 'google',
       options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } },
     });
-    if (error) setAuthError(error.message);
+    if (error) setAuthError({ text: error.message });
   };
 
   // Test accounts: a username like "aiden" signs in as aiden@polycards.test.
   const handlePasswordLogin = async (username, password) => {
     setAuthError(null);
-    setOauthNotice(null);
+    setOauthNoticeKind(null);
     const { error } = await supabase.auth.signInWithPassword({ email: testLoginEmail(username), password });
-    if (error) setAuthError(LOGIN_FAILED_MESSAGE);
+    if (error) setAuthError(LOGIN_FAILED);
   };
 
   const handleLogout = async () => {
@@ -1667,6 +1678,26 @@ function App() {
     : view === "study" || view === "live" ? wideLayout.studyWidth
     : view === "game" ? "none" : wideLayout.readWidth;
 
+  // Signed out (or not known yet): the landing page, outside the app's shell (no header, tabs or column).
+  const screen = authScreen({ authChecked, session, liveCode: session ? null : peekLiveCode(tabStorage()) });
+  const pageBackground = <div className="app-backdrop" aria-hidden="true" />;
+  if (screen === "wait") return pageBackground;
+  if (screen !== "app") {
+    return (
+      <LandingBoundary fallback={pageBackground}>
+        <Suspense fallback={pageBackground}>
+          <SignedOut
+            mode={screen} lang={lang} onLangChange={changeLang}
+            login={{
+              error: authErrorText(authError), notice: oauthNotice(oauthNoticeKind),
+              onGoogleLogin: handleGoogleLogin, onPasswordLogin: handlePasswordLogin,
+            }}
+          />
+        </Suspense>
+      </LandingBoundary>
+    );
+  }
+
   return (
     <div
       className={studyFit ? `study-page${studyTyping ? " study-typing" : ""}` : undefined}
@@ -1710,9 +1741,7 @@ function App() {
           }}
         >
           <div className={fill} style={{ maxWidth: contentWidth, width: "100%", margin: "0 auto" }} data-page-space="">
-            {!session ? (
-              <LoginScreen error={authError} notice={oauthNotice ? OAUTH_NOTICES[oauthNotice] : null} onGoogleLogin={handleGoogleLogin} onPasswordLogin={handlePasswordLogin} />
-            ) : view === "dashboard" ? (
+            {view === "dashboard" ? (
               <div style={{ paddingBottom: tabBarHeight + 32 }}>
                 {activeTab === "myCards" && (
                   <MyCardsTab
