@@ -70,6 +70,7 @@ import AdminScreen from './components/AdminScreen';
 import { schoolMenuState, pendingSchoolName } from './lib/schools';
 import AwardPopup from './components/AwardPopup';
 import RosterJoinPopup from './components/RosterJoinPopup';
+import ClassInvitePopup from './components/ClassInvitePopup';
 import { pickDashboardPopup } from './lib/dashboardPopups';
 import { shouldAutoAdvance, shouldOffer, courseLevels, firstRunDue, hasReviewed, gachaHintDue } from './lib/course';
 import CourseCard from './components/CourseCard';
@@ -180,6 +181,8 @@ function App() {
   // state from src/lib/rosterJoin.js), the account already checked this sign-in, and a key that
   // reloads the クラス tab once the nicknames are chosen.
   const [rosterJoin, setRosterJoin] = useState(null);
+  // Class invites (Schools Phase 2): { userId, list } from my_class_invites(), shown one at a time.
+  const [classInvites, setClassInvites] = useState(null);
   const rosterClaimedFor = useRef(null);
   const [classTabKey, setClassTabKey] = useState(0);
   // Settings saved on the account with a copy on the device (src/lib/accountSettings.js). They start
@@ -356,7 +359,7 @@ function App() {
         setGacha(null); setReveal(null); setCollection(null); pulseChecked.current = false;
         setThemeRows(null); setThemesFailed(false); setSeenSaved(null);
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
-        setRosterJoin(null); rosterClaimedFor.current = null;
+        setRosterJoin(null); rosterClaimedFor.current = null; setClassInvites(null);
         setCourse(null); setCourseNote(null); setCourseError(""); setLevelSheet(null); setOfferClosedFor(null);
         setOnboarding(null); setOnboardingClosed(false); setTourRun(false); setGachaHintDone(false);
         offerMarkedFor.current = null; autoAdvanceFor.current = null;
@@ -450,11 +453,17 @@ function App() {
     rosterClaimedFor.current = userId;
     api.claimMyRoster().then((result) => {
       const start = rosterJoinStart(result);
-      if (!start) return;
-      setRosterJoin({ userId, state: start });
-      chooseClass(start.queue[0].id);
-      loadMyClasses();
-      api.fetchPendingAssignments().then(setPendingAssignments);
+      if (start) {
+        setRosterJoin({ userId, state: start });
+        chooseClass(start.queue[0].id);
+        loadMyClasses();
+        api.fetchPendingAssignments().then(setPendingAssignments);
+      }
+      // Then the invites (only the account's own Google email; never throws). They wait for the
+      // roster pop-up above (dashboardPopups.js).
+      return api.fetchMyClassInvites().then((list) => {
+        if (list.length > 0) setClassInvites({ userId, list });
+      });
     });
   }, [userId, chooseClass, loadMyClasses]);
 
@@ -639,6 +648,25 @@ function App() {
     }
   }
 
+  // Class invites: the first one waiting. 参加する joins (then the nickname, through the roster
+  // pop-up's nickname step); 参加しない declines; とじる after an error just drops it from this list.
+  const currentInvite = classInvites?.userId === userId ? classInvites.list[0] ?? null : null;
+  const dropInvite = (id) => setClassInvites((old) => (old ? { ...old, list: old.list.filter((i) => i.id !== id) } : old));
+  async function acceptInvite(invite) {
+    const joined = await api.acceptClassInvite(invite.id);
+    dropInvite(invite.id);
+    chooseClass(joined.id);
+    loadMyClasses();
+    api.fetchPendingAssignments().then(setPendingAssignments);
+    const nickname = joined.needs_nickname ? rosterJoinStart([joined], "nickname") : null;
+    if (nickname) setRosterJoin({ userId, state: nickname });
+    else setClassTabKey((k) => k + 1);
+  }
+  async function declineInvite(invite) {
+    await api.declineClassInvite(invite.id);
+    dropInvite(invite.id);
+  }
+
   // The header pulse plays once; switch it off so it doesn't replay when the header changes.
   useEffect(() => {
     if (!gachaPulse) return;
@@ -784,7 +812,7 @@ function App() {
   const dashboardPopup = pickDashboardPopup({
     signedIn: !!session, view, activeTab, planOpen, aboutOpen, packResult, joinOpen, signupOpen,
     liveJoin: !!liveJoin, levelSheet: !!levelSheet || levelCheckOpen || tourRun,
-    rosterJoin: !!rosterJoinState, onboarding: firstRunWaiting || onboarding?.kind === "first_run",
+    rosterJoin: !!rosterJoinState, classInvite: !!currentInvite, onboarding: firstRunWaiting || onboarding?.kind === "first_run",
     awards: awardRows.length > 0, rankUp: !!rankUpCandidate, themeUnlock: !!unlock,
     courseOffer: offerReady, gachaHint: gachaHintWaiting,
   });
@@ -796,6 +824,7 @@ function App() {
     api.markCourse("offer");
   }, [offerDeckId]);
   const showRosterJoin = dashboardPopup === "rosterJoin";
+  const showClassInvite = dashboardPopup === "classInvite";
   const showAwards = dashboardPopup === "awards";
   const rankUpShown = dashboardPopup === "rankUp" ? rankUpCandidate : null;
   const rankUpThemeKeys = useMemo(
@@ -2098,6 +2127,12 @@ function App() {
         />
       )}
       {showRosterJoin && <RosterJoinPopup state={rosterJoinState} onNext={nextRosterJoin} onSaveNickname={saveRosterNickname} />}
+      {showClassInvite && (
+        <ClassInvitePopup
+          key={currentInvite.id} invite={currentInvite}
+          onAccept={acceptInvite} onDecline={declineInvite} onDismiss={(invite) => dropInvite(invite.id)}
+        />
+      )}
       {showAwards && <AwardPopup awards={awardRows} onGacha={() => closeAwards(true)} onClose={() => closeAwards(false)} />}
       {session && dictWord && (
         <WordSheet

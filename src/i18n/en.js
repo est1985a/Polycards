@@ -889,6 +889,16 @@ export default {
   "rosterJoin.nicknameTitle": "Choose a nickname",
   "rosterJoin.nicknameText": "The {name} leaderboard shows your nickname, not your real name.",
   "rosterJoin.save": "OK",
+  // Class invites (Schools Phase 2): DRAFT, Andre to check
+  "classInvite.label": "Class invite", // DRAFT, read aloud
+  "classInvite.title": "Join {teacher}'s class \"{name}\"?", // DRAFT
+  "classInvite.titleNoTeacher": "Join the class \"{name}\"?", // DRAFT
+  "classInvite.note": "If you join, the teachers of this class can see your study records.", // DRAFT
+  "classInvite.join": "Join", // DRAFT
+  "classInvite.decline": "Don't join", // DRAFT
+  "classInvite.declineConfirm": "If you don't join, you won't see this again unless your teacher invites you again.", // DRAFT
+  "classInvite.back": "Back", // DRAFT
+  "classInvite.close": "Close", // DRAFT
   "teacher.nicknameLabel": "Nickname",
   "teacher.nicknameHint": "Leave it empty to ask the student to choose again",
   "errors.nicknameTaken": "That nickname is already taken. Please choose another one",

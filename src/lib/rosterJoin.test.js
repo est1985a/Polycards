@@ -38,3 +38,10 @@ describe('rosterJoin', () => {
     expect(rosterJoinClass(null)).toBeNull();
   });
 });
+
+describe('rosterJoinStart: starting at the nickname (after 参加する on an invite)', () => {
+  it('skips 「…に入りました！」', () => {
+    expect(rosterJoinStart([{ id: 'c1', name: 'A', needs_nickname: true }], 'nickname')).toEqual({ queue: [{ id: 'c1', name: 'A' }], index: 0, step: 'nickname' });
+    expect(rosterJoinStart([{ id: 'c1', name: 'A', needs_nickname: false }], 'nickname')).toBeNull();
+  });
+});

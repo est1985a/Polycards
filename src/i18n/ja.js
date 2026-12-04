@@ -882,6 +882,16 @@ export default {
   "rosterJoin.nicknameTitle": "ニックネームを決めよう",
   "rosterJoin.nicknameText": "{name}のランキングでは、本名ではなくニックネームが表示されます。",
   "rosterJoin.save": "決める",
+  // クラスへの招待 (Schools Phase 2): DRAFT, Andre to check
+  "classInvite.label": "クラスへの招待", // DRAFT, read aloud
+  "classInvite.title": "{teacher}の「{name}」に参加しますか？", // DRAFT
+  "classInvite.titleNoTeacher": "「{name}」に参加しますか？", // DRAFT
+  "classInvite.note": "参加すると、このクラスの先生があなたの学習の記録を見られるようになります。", // DRAFT
+  "classInvite.join": "参加する", // DRAFT
+  "classInvite.decline": "参加しない", // DRAFT
+  "classInvite.declineConfirm": "参加しない場合、先生がもう一度招待するまで表示されません。", // DRAFT
+  "classInvite.back": "戻る", // DRAFT
+  "classInvite.close": "とじる", // DRAFT
   "teacher.nicknameLabel": "ニックネーム",
   "teacher.nicknameHint": "空にすると、生徒にもう一度決めてもらいます",
   "errors.nicknameTaken": "そのニックネームはもう使われています。ほかのニックネームにしてください",
