@@ -634,9 +634,9 @@ describe('teachers and classes', () => {
 
   it('join codes: a raised bad_code (older SQL) and a returned one (newer SQL) give the same error', async () => {
     rpcImpl = async () => ({ data: null, error: { message: 'bad_code' } });
-    await expect(api.checkJoinCode('XXXXXX')).rejects.toMatchObject({ code: 'bad_code', message: 'コードが見つかりません。もう一度確認してください' });
+    await expect(api.checkJoinCode('XXXXXX')).rejects.toMatchObject({ code: 'bad_code', message: 'コードが見つかりません。もう一度確かめてね' });
     rpcImpl = async () => ({ data: { error: 'bad_code' }, error: null });
-    await expect(api.checkJoinCode('XXXXXX')).rejects.toMatchObject({ code: 'bad_code', message: 'コードが見つかりません。もう一度確認してください' });
+    await expect(api.checkJoinCode('XXXXXX')).rejects.toMatchObject({ code: 'bad_code', message: 'コードが見つかりません。もう一度確かめてね' });
     await expect(api.joinClass('XXXXXX', '山田', null, 'Yama')).rejects.toMatchObject({ code: 'bad_code' });
   });
 
@@ -865,7 +865,7 @@ describe('teacher area phase 2', () => {
 
   it('turns award errors into friendly messages', async () => {
     rpcImpl = async () => ({ data: null, error: { message: 'bad_amount' } });
-    await expect(api.awardTickets('c1', ['s1'], 11, null)).rejects.toThrow('チケットは1〜10枚');
+    await expect(api.awardTickets('c1', ['s1'], 11, null)).rejects.toThrow('ガチャ券は1〜10枚');
     rpcImpl = async () => ({ data: null, error: { message: 'not_member' } });
     await expect(api.fetchStudentDetail('c1', 'x')).rejects.toThrow('この生徒はクラスにいません');
   });
@@ -1328,7 +1328,7 @@ describe('live quiz', () => {
 
   it('turns the errors into messages, with the code and the word list', async () => {
     rpcImpl = async () => ({ data: null, error: { message: 'not_in_class' } });
-    await expect(api.liveQuizCheck('ABC234')).rejects.toMatchObject({ code: 'not_in_class', message: 'このクラスのメンバーではありません。先生にクラスのコードを聞いてね。' });
+    await expect(api.liveQuizCheck('ABC234')).rejects.toMatchObject({ code: 'not_in_class', message: 'このクラスのメンバーではありません。先生に参加コードを聞いてね。' });
     rpcImpl = async () => ({ data: null, error: { message: 'not_enough_words', details: '{"count": 8, "words": ["big"]}' } });
     await expect(api.liveQuizCreate('c1', ['d1'], 'jp2en', 'clear')).rejects.toMatchObject({ code: 'not_enough_words', details: '{"count": 8, "words": ["big"]}' });
     rpcImpl = async () => ({ data: null, error: { message: 'not_class_teacher' } });

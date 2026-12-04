@@ -41,7 +41,7 @@ describe('StudentPage', () => {
     expect(h).toContain('Rank 4');
     expect(h).toContain('180 EXP'); // peak + spelling bonus
     expect(h).toContain('7枚');
-    expect(h).toContain('チケットを贈る');
+    expect(h).toContain('ガチャ券を贈る');
   });
 
   it('reuses the stats cards, cards per level, packs and award history', () => {
@@ -59,7 +59,7 @@ describe('StudentPage', () => {
 
   it('no give button for an archived class, and the honesty check is not shown yet', () => {
     const h = page({ onGive: null });
-    expect(h).not.toContain('チケットを贈る');
+    expect(h).not.toContain('ガチャ券を贈る');
     expect(h).not.toContain('わかった率');
   });
 
@@ -117,12 +117,12 @@ describe('ClassPage: giving tickets', () => {
     expect(h.match(/role="checkbox"/g)).toHaveLength(2);
     expect(h).toContain('佐藤 一郎さんのページを開く');
     expect(h).toContain('全員を選ぶ');
-    expect(h).toMatch(/disabled=""[^>]*>チケットを贈る（0人）/);
+    expect(h).toMatch(/disabled=""[^>]*>ガチャ券を贈る（0人）/);
   });
 
   it('chosen students count on the button', () => {
     const h = classPage({ initialSelected: ['s1', 's2'] });
-    expect(h).toContain('チケットを贈る（2人）');
+    expect(h).toContain('ガチャ券を贈る（2人）');
     expect(h).toContain('選択を解除');
     expect(h.match(/aria-checked="true"/g)).toHaveLength(2);
   });
@@ -136,8 +136,8 @@ describe('ClassPage: giving tickets', () => {
       batch_id: 'b1', created_at: '2026-10-30T01:00:00Z', teacher_name: 'アンドレ先生', amount: 2, message: 'Nice!',
       student_count: 5, student_names: ['A', 'B', 'C', 'D', 'E'],
     }]} />);
-    for (const text of ['最近のチケット', '10月30日 10:00', 'アンドレ先生', '×2', '5人', 'A、B、C、ほか2人', 'Nice!']) expect(h).toContain(text);
-    expect(renderToStaticMarkup(<ClassAwardsPanel awards={[]} />)).toContain('まだチケットを贈っていません');
+    for (const text of ['最近のガチャ券', '10月30日 10:00', 'アンドレ先生', '×2', '5人', 'A、B、C、ほか2人', 'Nice!']) expect(h).toContain(text);
+    expect(renderToStaticMarkup(<ClassAwardsPanel awards={[]} />)).toContain('まだガチャ券を贈っていません');
   });
 });
 
@@ -170,7 +170,7 @@ describe('AwardSteps (teacher)', () => {
     const h = steps({ step: 'confirm', message: ' よく  がんばったね ' });
     expect(h).toContain('3人 × 3枚（合計 9枚）を贈りますか？');
     expect(h).toContain('よく がんばったね');
-    expect(steps({ step: 'done' })).toContain('チケットを贈りました！');
+    expect(steps({ step: 'done' })).toContain('ガチャ券を贈りました！');
   });
 });
 
@@ -180,10 +180,10 @@ describe('AwardCard (student pop-up)', () => {
       { id: 1, teacher_name: 'アンドレ先生', amount: 3, message: 'よくがんばったね' },
       { id: 2, teacher_name: 'アンドレ先生', amount: 1, message: null },
     ]} onGacha={noop} onClose={noop} />);
-    expect(h).toContain('アンドレ先生からチケット×4！');
+    expect(h).toContain('アンドレ先生からガチャ券×4！');
     expect(h).toContain('アンドレ先生：よくがんばったね');
     expect(h).toContain('ガチャへ');
-    expect(h).toContain('とじる');
+    expect(h).toContain('閉じる');
   });
 
   it('several teachers are combined', () => {
@@ -191,7 +191,7 @@ describe('AwardCard (student pop-up)', () => {
       { id: 1, teacher_name: 'アンドレ先生', amount: 3, message: null },
       { id: 2, teacher_name: '山田先生', amount: 2, message: 'Nice!' },
     ]} onGacha={noop} onClose={noop} />);
-    expect(h).toContain('先生からチケット×5！');
+    expect(h).toContain('先生からガチャ券×5！');
     expect(h).toContain('山田先生：Nice!');
   });
 

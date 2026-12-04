@@ -60,7 +60,7 @@ describe('ClassTabView', () => {
 
   it('works in English', () => {
     setLang('en');
-    expect(view()).toContain('Teacher: アンドレ先生, test1先生');
+    expect(view()).toContain('Teachers: アンドレ先生, test1先生');
     expect(view({ classes: [] })).toContain('Join a class');
   });
 });

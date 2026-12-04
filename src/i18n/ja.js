@@ -9,9 +9,9 @@ export default {
   // Shared: used on several screens
   "common.loading": "読み込み中…",
   "common.cancel": "キャンセル",
-  "common.close": "閉じる (Close)", // read aloud for the × button of a pop-up
+  "common.close": "閉じる", // read aloud for the × button of a pop-up
   "common.mastered": "Mastered", // a card that was learned for good (after Lv7)
-  "common.backToDashboard": "マイデッキにもどる", // back button above the Mastered list, the word list and the review
+  "common.backToDashboard": "マイデッキに戻る", // back button above the Mastered list, the word list and the review
 
   // Header at the top of every screen: logo button and gacha button (read aloud only)
   "header.home": "マイデッキ", // the Polyvo logo, which goes back to My Cards
@@ -19,8 +19,8 @@ export default {
   "header.gachaTickets": "ガチャ (券 {n}枚)", // gacha button when the student has {n} tickets
 
   // Account menu (the round button with the student's initial)
-  "menu.account": "アカウント (Account)",
-  "menu.accountNewTheme": "アカウント (Account) 新しいテーマがあります", // read aloud when the dot shows (a new theme is unlocked)
+  "menu.account": "アカウント",
+  "menu.accountNewTheme": "アカウント（新しいテーマがあります）", // read aloud when the dot shows (a new theme is unlocked)
   "menu.rank": "ランク {n}",
   "menu.stats": "学習の記録", // opens the stats page
   "menu.joinClass": "クラスに参加", // opens the join-a-class pop-up
@@ -47,11 +47,11 @@ export default {
   "myCards.myDecks": "追加したパック", // heading of the student's decks
   "myCards.deckDue": "復習 {n}枚", // pill on a deck row: due cards in that deck
   "myCards.deckNothingDue": "今は復習なし",
-  "myCards.remove": "削除 (Remove)", // the × on a deck row
-  "myCards.removing": "削除中...",
-  "myCards.removeConfirm": "「{name}」をマイデッキから削除しますか？このデッキの復習の記録は消えます。", // browser confirm; {name} = deck name
-  "myCards.empty.heading": "まだデッキがありません", // shown when no decks are added yet
-  "myCards.empty.body": "「単語パック」タブで教科書のユニットを選んで、「＋ マイデッキに追加」を押しましょう。追加したカードはここで復習できます。",
+  "myCards.remove": "削除", // the × on a deck row
+  "myCards.removing": "削除中…",
+  "myCards.removeConfirm": "「{name}」をマイデッキから削除しますか？ほかのパックに入っていない単語は、復習の記録が消えます。", // browser confirm; {name} = deck name
+  "myCards.empty.heading": "まだパックがありません", // shown when no decks are added yet
+  "myCards.empty.body": "「単語パック」タブで教科書のユニットを選んで、「＋ マイデッキに追加」をタップしよう。追加したカードはここで復習できます。",
   "myCards.empty.button": "単語パックを見る", // button that opens the Card Sets tab
 
   // Player card and level chart on My Cards
@@ -88,7 +88,7 @@ export default {
   "stats.weekday6": "土",
   "stats.monthStudied": "この月は{n}日勉強しました",
   "stats.date": "{month}月{day}日", // {date} in stats.dayDetail
-  "stats.dayDetail": "{date}：{n}レビュー", // shown when a day is tapped
+  "stats.dayDetail": "{date}：{n}回", // shown when a day is tapped
   "stats.chartMonthTitle": "レビュー数", // followed by the month name
   "stats.monthReviews": "この月のレビュー：{n}",
   "stats.less": "少ない", // calendar legend
@@ -108,7 +108,7 @@ export default {
   "answerMode.title": "答え方（日本語 → English）",
   "answerMode.label": "答え方", // read aloud for the switch
   "answerMode.tap": "タップ", // answer with the buttons (tap 答えを見る, then まだ / わかった)
-  "answerMode.tap.note": "答えを見て、わかった / まだ で答えます",
+  "answerMode.tap.note": "答えを見て、「わかった」か「まだ」で答えます",
   "answerMode.typing": "タイピング",
   "answerMode.typing.note": "英語をタイプして答えます。正しいスペルで +1 EXP",
   "answerMode.handwriting": "手書き",
@@ -132,7 +132,7 @@ export default {
   "review.notYet.ja": "まだ", // Japanese line of the same button (under the English, in Japanese mode)
   "review.gotIt.en": "I knew it", // English line of the "I knew it" answer button
   "review.gotIt.ja": "わかった", // Japanese line of the same button
-  "review.notYetNote": "まだでも大丈夫！すぐにまた出てきます", // under the two answer buttons
+  "review.notYetNote": "「まだ」でも大丈夫！すぐにまた出てきます", // under the two answer buttons
   "review.typingLabel": "英語で答えを入力", // read aloud for the typing box
   "review.typingPlaceholder": "English", // gray text in the empty typing box
   "review.otherMeaning": "それも正しい意味ですが、この単語ではありません。もう一度！", // typed another word with the same meaning; one more try
@@ -159,7 +159,7 @@ export default {
   "handwriting.boxLabel": "{n}文字目", // read aloud for each letter box: "letter number {n}"
   "handwriting.clear": "消す", // erase the selected box
   "handwriting.undo": "戻す", // undo the last stroke
-  "handwriting.submit": "こたえる",
+  "handwriting.submit": "答える",
   "handwriting.reading": "読み取り中…", // while the app reads the handwriting
   "handwriting.loading": "準備中…", // the letter boxes wait until the letter model is ready
   "handwriting.read": "読み取り: {answer}", // what the app read in the boxes
@@ -183,7 +183,7 @@ export default {
   "practice.nextLetter": "次の文字へ", // Training tab only: go on to the next letter
 
   // Training tab (トレーニング)
-  "training.title": "トレーニング",
+  "training.title": "練習",
   "training.abc.title": "ABCを書こう",
   "training.abc.description": "アルファベットを書く練習",
   "training.abc.pencil": "1マスに1文字ずつ書こう",
@@ -227,7 +227,7 @@ export default {
   "games.gap.close": "おしい！もう一度", // DRAFT: a close spelling, one more try
   "games.gap.blank": "空らん", // DRAFT: read aloud for the gap in the sentence
   "games.gap.hint": "もとの形：{word}", // DRAFT: read aloud for the small (run) under the gap
-  "games.choose.title": "単語をえらぶ",
+  "games.choose.title": "単語を選ぶ",
   "games.choose.limit": "パックは5つまで",
   "games.choose.count": "{n}/5",
   "games.choose.myPacks": "追加したパック",
@@ -237,7 +237,7 @@ export default {
   "games.choose.untickAria": "{name}をはずす", // DRAFT: × on a ticked-pack chip
   "games.choose.selected": "選択中", // DRAFT: badge on a ticked pack while browsing
   "games.choose.noPacks": "まだパックを追加していません", // DRAFT
-  "games.choose.tickAria": "{name}をえらぶ", // DRAFT: checkbox label
+  "games.choose.tickAria": "{name}を選ぶ", // checkbox label
   "games.start": "スタート",
   "games.notEnough": "単語が足りません",
   "games.bestNote": "ベストは1つのパックで遊んだときだけ記録されます",
@@ -248,7 +248,7 @@ export default {
   "games.best": "ベスト",
   "games.newBest": "ベスト更新！",
   "games.again": "もう一度",
-  "games.back": "もどる",
+  "games.back": "戻る",
   "games.seconds": "{n}秒", // DRAFT: a time, e.g. 42.3秒
   "games.penalty": "+{n}秒", // DRAFT: Match Rush wrong pair / Scramble hint
   "games.score": "{n} / {total}", // correct answers out of the questions
@@ -259,8 +259,8 @@ export default {
   "games.right": "正解！", // DRAFT
   "games.wrong": "ざんねん…", // DRAFT
   "games.next": "次へ", // DRAFT
-  "games.scrambleWrong": "ちがうみたい。タイルをタップしてもどそう", // DRAFT
-  "games.loadFailed": "単語を読み込めませんでした。もう一度おしてね", // DRAFT
+  "games.scrambleWrong": "ちがうみたい。タイルをタップして戻そう",
+  "games.loadFailed": "単語を読み込めませんでした。もう一度ためしてね",
   "games.openFor": "{name}でゲーム", // DRAFT: aria-label of the game button on a My Deck pack row
   "games.pickerTitle": "ゲームで練習",
   "games.quit": "やめる", // DRAFT: leave a game before it ends
@@ -286,7 +286,7 @@ export default {
   "practice.hint.baseline": "赤い線の上にのせよう",
   "practice.hint.capitalI": "大文字の I は上と下に短い横線を書こう",
   "practice.hint.dot": "{letter} の点をわすれずに、2本目の線より上に書こう",
-  "practice.hint.erase": "書き直すときは「消す」をおしてね", // under every hint
+  "practice.hint.erase": "書き直すときは「消す」をタップしてね", // under every hint
   "practice.hint.retry": "もう一度書いてね", // a box that couldn't be read (slow or failed)
   // One line per stroke under the stroke-order guide
   "practice.stroke.down": "上から下へまっすぐ",
@@ -361,18 +361,18 @@ export default {
   "cardSets.levelOther": "その他",
   "cardSets.noTextbooks": "まだ教科書がありません。",
   "cardSets.noUnits": "まだユニットがありません。",
-  "cardSets.noDecks": "まだデッキがありません。",
+  "cardSets.noDecks": "まだパックがありません。",
   "cardSets.unitCount": "{n} ユニット",
-  "cardSets.deckCount": "{n} デッキ",
+  "cardSets.deckCount": "{n}パック",
   "cardSets.wordCount": "{n}語",
   "cardSets.addedBadge": "追加済み", // pill on a deck already in My Cards
   "cardSets.add": "＋ マイデッキに追加",
   "cardSets.addCounts": "＋ マイデッキに追加（新しい単語 {new} · 所持済み {owned}）", // when some words are already owned (words, not cards)
   "cardSets.addAllOwned": "＋ マイデッキに追加（ぜんぶ所持済み）", // when every word is already owned
-  "cardSets.adding": "追加中...",
+  "cardSets.adding": "追加中…",
   "cardSets.added": "✓ マイデッキに追加済み",
   "cardSets.goToMyDeck": "マイデッキへ ›", // word list's main button once the deck is added
-  "cardSets.deckEmpty": "このデッキにはまだカードがありません。", // browser alert
+  "cardSets.deckEmpty": "このパックにはまだカードがありません。", // browser alert
   "cardSets.signInToAdd": "マイデッキに追加するには、ログインしてください。", // browser alert
 
   // Pack opening after Add to My Cards (PackOpening.jsx). Counts are words, not cards.
@@ -407,7 +407,7 @@ export default {
   "gacha.ticketCount": "× {n}",
   "gacha.pull": "ガチャを回す",
   "gacha.pulling": "回しています…",
-  "gacha.noTicketsNote": "ガチャ券がありません。レビューをしてガチャ券をもらおう！",
+  "gacha.noTicketsNote": "ガチャ券がありません。復習してガチャ券をもらおう！",
   "gacha.ticketTomorrow": "今日のガチャ券はゲット！ 次の券は明日もらえます", // today's review ticket is already earned
   "gacha.toNextTicket": "次のガチャ券まで あと {n} レビュー",
   "gacha.perTicket": "{n} レビューごとに 1枚（1日1枚まで）", // one ticket per {n} reviews, at most one a day
@@ -429,22 +429,22 @@ export default {
   "gacha.new": "NEW!",
   "gacha.avatar": "ポリアバター", // small label above the avatar's name
   "gacha.avatarFallback": "ポリアバター", // read aloud for an avatar picture with no name
-  "gacha.starterAvatarLabel": "ポリアバター (Polyavatar)", // read aloud for the starter cat picture
+  "gacha.starterAvatarLabel": "ポリアバター", // read aloud for the starter cat picture
   "gacha.equip": "つける", // wear this avatar
   "gacha.equipping": "つけています…",
-  "gacha.wearing": "つけ中", // this avatar is being worn
+  "gacha.wearing": "使用中", // this avatar is being worn
   "gacha.again": "もう一回 {left}", // pull again; {left} = gacha.ticketsLeft, in small text
   "gacha.ticketsLeft": "(のこり 券 {n}枚)",
-  "gacha.close": "とじる",
+  "gacha.close": "閉じる",
 
   // Avatar collection (ポリアバター図鑑)
   "collection.back": "ガチャ",
   "collection.backToDashboard": "戻る", // back button when the collection was opened from the player card
   "collection.title": "ポリアバター図鑑",
-  "collection.wornAvatar": "つけ中のポリアバター", // heading of the summary panel
+  "collection.wornAvatar": "使用中のポリアバター", // heading of the summary panel
   "collection.notOwned": "まだ持っていないポリアバター", // read aloud for a dark silhouette tile
   "collection.silhouetteLabel": "？", // read aloud for a silhouette picture
-  "collection.wornLabel": "{nameJa} ({nameEn}) つけ中", // read aloud for the avatar being worn
+  "collection.wornLabel": "{nameJa} ({nameEn}) 使用中", // read aloud for the avatar being worn
   "collection.equipLabel": "{nameJa} ({nameEn}) をつける", // read aloud for an owned avatar: tap to wear it
   "collection.tapToEnlarge": "タップで大きく", // hint under the worn Polyavatar in the summary panel
   "collection.viewLarge": "{nameJa} ({nameEn}) を大きく見る", // read aloud for the worn Polyavatar: tap to see it large
@@ -495,7 +495,7 @@ export default {
 
   // Themes: status lines on the tiles, the small preview, and the unlock pop-up
   "themes.fromStart": "はじめから", // available from the start
-  "themes.unlockedAt": "ランク {n} で解放ずみ", // unlocked (at rank {n})
+  "themes.unlockedAt": "ランク {n} で解放済み", // unlocked (at rank {n})
   "themes.unlocksAt": "ランク {n} で解放", // still locked: unlocks at rank {n}
   "themes.tileLabel": "{name}（{status}）", // read aloud for a tile; {status} = one of the three lines above
   "themes.previewLabel": "{name} のプレビュー", // read aloud for a theme picture
@@ -529,20 +529,20 @@ export default {
   "about.wordListSource": "単語リストの出典", // label above the CEFR-J citation at the bottom of the pop-up
   "about.intro.p1": "英単語をカードで覚えるアプリです。パックを集めて、自分だけのデッキを育てよう！",
   "about.packs.heading": "パックを選ぶ",
-  "about.packs.p1": "「単語パック」タブで単語のパックを選びます。教科書パックは教科書の単元ごと、セレクトパックはテーマや目的別の単語です。",
+  "about.packs.p1": "「単語パック」タブで単語のパックを選びます。教科書パックは教科書のユニットごと、セレクトパックはテーマや目的別の単語です。",
   "about.packs.p2": "パックを開いて「＋ マイデッキに追加」をタップ。もう持っている単語は「所持済み」になり、二重には入りません。",
   "about.review.heading": "マイデッキで復習",
-  "about.review.before": "毎日「マイデッキ」で復習しよう。「わかった」を押すとカードのレベルが上がり、次に出てくるまでの時間がのびます。", // above the level chips
-  "about.review.after": "「まだ」を押すとレベルが少し下がって、早めにまた出てきます。まちがえても大丈夫。思い出そうとすること自体が勉強です。", // below the level chips
+  "about.review.before": "毎日「マイデッキ」で復習しよう。「わかった」をタップするとカードのレベルが上がり、次に出てくるまでの時間がのびます。", // above the level chips
+  "about.review.after": "「まだ」をタップするとレベルが少し下がって、早めにまた出てきます。まちがえても大丈夫。思い出そうとすること自体が勉強です。", // below the level chips
   "about.review.keys": "キーボードでも復習できます：↵ か スペースでめくる、← か 1 で「まだ」、→ か 2 で「わかった」、⌫ か ⌘Z（Ctrl+Z）で元に戻す、P で発音。", // DRAFT (keyboard shortcuts, src/lib/reviewKeys.js)
   "about.ladderLabel": "レベルと次の復習まで", // read aloud for the row of level chips
   "about.ladderLevel": "Lv{n}", // one level chip (followed by its wait, a time.wait* text)
   "about.ladderMastered": "Mastered!", // last chip
   "about.honest.heading": "正直に答えよう",
-  "about.honest.p1": "「わかった」「まだ」は正直に押そう。うそをついても得はしません。ガチャ券は、正解の数ではなく復習した回数でもらえます。",
+  "about.honest.p1": "「わかった」「まだ」は正直に選ぼう。うそをついても得はしません。ガチャ券は、正解の数ではなく復習した回数でもらえます。",
   "about.modes.heading": "答え方を選ぶ",
   "about.modes.p1": "日本語 → English のカードは、答え方を選べます。マイデッキ、設定、復習の画面で切り替えられます（復習中もOK）。",
-  "about.modes.tap": "タップ：答えを見て「わかった」「まだ」を押す",
+  "about.modes.tap": "タップ：答えを見て「わかった」か「まだ」を選ぶ",
   "about.modes.typing": "タイピング：英語をタイプして答える",
   "about.modes.handwriting": "手書き：英語を書いて答える（「れんしゅう？」で文字の練習もできます）",
   "about.modes.p2": "スペルが正しいとボーナス +1 EXP！🔊 をタップすると発音が聞けます。",
@@ -555,7 +555,7 @@ export default {
   // gacha_setting('spelling_points_per_ticket') or the rank tickets change in Supabase.
   "about.tickets.heading": "ガチャ券とポリアバター",
   "about.tickets.p1": "ガチャ券は、100レビューごと（1日1枚まで）、スペルボーナス150 EXPごと、ランクが10上がるごとにもらえます。先生からもらえることもあります。ガチャを回して、ポリアバターを集めよう！",
-  "about.tickets.p2": "スペシャルポリアバターはランク80から10ランクごとにゲット", // DRAFT
+  "about.tickets.p2": "スペシャルポリアバターは、ランク80から10ランクごとにゲットできます。",
   "about.training.heading": "練習＆ゲーム", // was トレーニング (tab renamed 2026-11-30)
   "about.training.p1": "「練習＆ゲーム」タブで、アルファベットの書き方を練習できます。",
   "about.training.p2": "大文字・小文字をそれぞれ26文字ぜんぶ書けたら、ガチャ券が1枚ずつもらえます。",
@@ -563,10 +563,10 @@ export default {
   "about.class.heading": "クラス",
   "about.class.p1": "メニューの「クラスに参加」で、先生から聞いた参加コードを入力すると、先生のクラスに入れます。",
   "about.class.p2": "「クラス」タブで、今週のクラスランキング（タイピング・手書きで正しく答えた数、ニックネームで表示、月曜日にリセット）や、先生からの課題が見られます。",
-  "about.stats.heading": "自分の記録",
+  "about.stats.heading": "学習の記録",
   "about.stats.p1": "マイデッキの上にある、ランクとEXPのカードをタップすると、学習カレンダーや記録が見られます（メニューの「学習の記録」からも）。",
   "about.tips.heading": "上手に使うコツ",
-  "about.tips.1": "毎日少しずつやろう。1回は{sessionSize}枚まで（設定で変えられます）", // {sessionSize} = the student's 1回の枚数 (10, 20 or 30)
+  "about.tips.1": "毎日少しずつやろう。1回は{sessionSize}枚まで（設定で変えられます）。", // {sessionSize} = the student's 1回の枚数 (10, 20 or 30)
   "about.tips.2": "答えを見る前に、本気で思い出そう",
   "about.tips.3": "English → 日本語 と 日本語 → English は別のカードです",
   "about.more.summary": "もっと詳しく", // the closed part at the bottom (forgetting curve, research)
@@ -610,31 +610,31 @@ export default {
   "teacherGuide.student.heading": "生徒の記録と「答え方のようす」",
   "teacherGuide.student.p1": "「名簿」か「一覧」で生徒の名前をタップすると、その生徒のページが開きます。ランク、レベル別のカード数、学習カレンダーなど、生徒本人の「学習の記録」と同じ内容です（学習量だけで、正答率は出ません）。",
   "teacherGuide.student.p2": "下の「答え方のようす」は、日本語 → English のカードの答え方を見るヒントです（30日間）。",
-  "teacherGuide.honesty.gap": "タップで「わかった」を押した割合と、スペル正解の割合をくらべます。差が30ポイント以上だと「確認したほうがいいかも」と出ます。",
-  "teacherGuide.honesty.speed": "めくってから1秒未満の「わかった」が50%以上でも、「確認したほうがいいかも」と出ます。",
+  "teacherGuide.honesty.gap": "タップで「わかった」を選んだ割合と、スペル正解の割合をくらべます。差が30ポイント以上だと「確認したほうがいいかも」と出ます。",
+  "teacherGuide.honesty.speed": "カードが出てから1秒未満でめくった「わかった」が50%以上のときも、「確認したほうがいいかも」と出ます。",
   "teacherGuide.honesty.data": "それぞれ30回分の答えがたまるまでは「データ不足」です。",
   "teacherGuide.honesty.note": "これはヒントで、証拠ではありません。スペルは「わかる」より難しいので、少しの差はふつうです。気になるときは本人と話してみてください。",
   "teacherGuide.overview.heading": "一覧と、よく間違えた単語",
   "teacherGuide.overview.p1": "クラスを開いて「一覧」：生徒ごとの最終学習、レビュー数、学習日数、連続日数、ランクなどが見られます。7日間・30日間を切り替えられ、見出しをタップすると並べ替えられます。",
   "teacherGuide.overview.p2": "その期間に復習していない生徒には「未学習」、答え方を確認したほうがいい生徒には金色の旗が付きます。",
-  "teacherGuide.overview.p3": "「よく間違えた単語」は、クラスで初めての答えが「まだ」「わからない」だった単語です。単語をタップすると間違えた生徒が見られ、「コピー」で単語リストをコピーできます（小テストの準備に）。",
+  "teacherGuide.overview.p3": "「よく間違えた単語」は、生徒が初めて答えたときに「まだ」「わからない」だった単語です。単語をタップすると間違えた生徒が見られ、「コピー」で単語リストをコピーできます（小テストの準備に）。",
   "teacherGuide.assign.heading": "課題（パックを出す）",
   "teacherGuide.assign.1": "クラスを開いて「課題」→「＋ 課題を出す」→ 単語パックを選ぶ。先生のマイデッキには追加されません。",
   "teacherGuide.assign.2": "期限とメモ（どちらもなくてもOK）を決めて「課題を出す」。",
   "teacherGuide.assign.3": "課題をタップすると、生徒ごとの状態が見られます：未追加・学習中（%）・完了。",
   "teacherGuide.assign.p1": "生徒の「クラス」タブに課題が出て、タブに点が付きます。生徒は ① マイデッキに追加 → ② マイデッキで復習 → ③ 完了 と進みます。「完了」は、すべてのカードに1回以上正解したという意味で、「覚えた」という意味ではありません。",
   "teacherGuide.award.heading": "ガチャ券を贈る",
-  "teacherGuide.award.1": "「名簿」で生徒のチェックボックスを選ぶ（「全員を選ぶ」もあります）→「チケットを贈る」。生徒のページからも贈れます。",
+  "teacherGuide.award.1": "「名簿」で生徒にチェックを入れる（「全員を選ぶ」もあります）→「ガチャ券を贈る」。生徒のページからも贈れます。",
   "teacherGuide.award.2": "枚数（1〜10枚）とメッセージ（60文字まで、なくてもOK）を決めて「次へ」→「贈る」。",
-  "teacherGuide.award.3": "生徒が次にアプリを開くと、メッセージ付きでお知らせが出ます。贈った記録はクラスの「最近のチケット」に残ります。",
+  "teacherGuide.award.3": "生徒が次にアプリを開くと、メッセージ付きでお知らせが出ます。贈った記録はクラスの「最近のガチャ券」に残ります。",
   "teacherGuide.ranking.heading": "クラスのランキング",
   "teacherGuide.ranking.p1": "クラスを開いて「ランキング」→「生徒にランキングを表示」のスイッチでオン・オフします。オフでも先生には見えます。",
-  "teacherGuide.ranking.p2": "今週（月曜〜日曜）、「タイピング」と「手書き」で正しいスペルで答えた数の順位をつけます。タップで答えた数は入らないので、速くタップするだけでは上がれません。復習回数は横に小さく表示します。同じ数のときは、先にその数に届いた生徒が上です。表示はニックネームだけです。ニックネームがない生徒と、0回の生徒は出ません。",
+  "teacherGuide.ranking.p2": "今週（月曜〜日曜）、「タイピング」と「手書き」で正しいスペルで答えた数の順位をつけます。タップで答えた数は入らないので、速くタップするだけでは上がれません。復習回数は横に小さく表示します。同じ数のときは、先にその数に届いた生徒が上です。表示はニックネームだけです。ニックネームがない生徒と、0語の生徒は出ません。",
   "teacherGuide.csv.heading": "CSVで保存",
   "teacherGuide.csv.p1": "「CSVで保存」は3か所にあります。",
   "teacherGuide.csv.overview": "一覧：番号、名前、ニックネーム、最終学習、レビュー数、学習日数、連続、ランク、カード、ガチャ券、要確認",
   "teacherGuide.csv.assignment": "課題のページ：生徒ごとの状態、進み具合（%）、Lv1以上のカード、全カード、マイデッキに追加したか",
-  "teacherGuide.csv.awards": "最近のチケット：日時、先生、枚数、人数、生徒、メッセージ",
+  "teacherGuide.csv.awards": "最近のガチャ券：日時、先生、枚数、人数、生徒、メッセージ",
   "teacherGuide.csv.p2": "ExcelやNumbersで開けます。",
   "teacherGuide.school.heading": "学校のページ：先生の参加と管理者",
   "teacherGuide.school.p1": "「先生」タブの上の「クラス｜学校」で「学校」をタップすると、学校名、確認済みドメイン、学校の先生の一覧が見られます。",
@@ -643,7 +643,7 @@ export default {
   "teacherGuide.school.p4": "「同じドメインの先生を自動で承認」（管理者だけに表示）をオンにすると、学校のドメインのGoogleアカウントの先生は、リクエストしてすぐ先生になります。生徒も同じドメインを使う学校では、生徒が先生として登録できてしまうので、オフのままにしてください。",
   "teacherGuide.tips.heading": "先生へのヒント",
   "teacherGuide.tips.1": "今の単元の教科書パックを、マイデッキに追加するよう声をかけましょう。課題にすると、だれが追加したか見られます。",
-  "teacherGuide.tips.2": "「わかった」「まだ」を正直に押すと復習がうまく働く、と生徒に伝えましょう。ガチャ券は正解の数ではなく、復習した回数でもらえます。",
+  "teacherGuide.tips.2": "「わかった」「まだ」を正直に選ぶと復習がうまく働く、と生徒に伝えましょう。ガチャ券は正解の数ではなく、復習した回数でもらえます。",
   "teacherGuide.tips.3": "参加コードは「大きく表示」でプロジェクターに映すと便利です。",
   "teacherGuide.tips.4": "年度が終わったら、クラスをアーカイブしましょう（あとで元に戻せます）。",
 
@@ -700,7 +700,7 @@ export default {
   "teacher.newCodeYes": "新しくする",
   "teacher.joinCodeFor": "{name} の参加コード", // title of the big join-code screen
   "teacher.joinSteps": "メニュー → クラスに参加 → コードを入力", // under the big code
-  "teacher.close": "とじる",
+  "teacher.close": "閉じる",
   "teacher.teachers": "先生",
   "teacher.you": "（あなた）",
   "teacher.removeTeacher": "{name}を先生から外す",
@@ -709,7 +709,7 @@ export default {
   "teacher.leaveClass": "外れる",
   "teacher.sameNumber": "出席番号が同じ生徒がいます",
   "teacher.duplicateNumberTag": "番号重複",
-  "teacher.numberTakenConfirm": "出席番号 {n} は すでに {name} さんが使っています。このまま保存しますか？",
+  "teacher.numberTakenConfirm": "出席番号{n}は、すでに{name}さんが使っています。このまま保存しますか？",
   "teacher.saveAnyway": "保存する",
   "teacher.goBack": "戻る",
   "teacher.addTeacher": "＋ 先生を追加",
@@ -734,7 +734,7 @@ export default {
   "teacher.add": "追加",
   "teacher.adding": "追加中…",
   "teacher.addingStudent": "{name} を追加", // heading of the real name / number form
-  "teacher.backToSearch": "検索にもどる",
+  "teacher.backToSearch": "検索に戻る",
 
   // Join a class (students, from the account menu)
   "joinClass.title": "クラスに参加",
@@ -747,7 +747,7 @@ export default {
   "joinClass.realNamePlaceholder": "例：山田 太郎",
   "joinClass.studentNumber": "出席番号",
   "joinClass.privacyNote": "本名と出席番号は、このクラスの先生だけが見られます。クラスメイトには見えません（ランキングにはニックネームが出ます）。",
-  "joinClass.back": "もどる",
+  "joinClass.back": "戻る",
   "joinClass.confirm": "「{name}」に参加しますか？",
   "joinClass.confirmName": "名前：{name}",
   "joinClass.confirmNumber": "出席番号：{n}",
@@ -774,6 +774,7 @@ export default {
   "classTab.join": "＋ クラスに参加",
   "classTab.pickerLabel": "クラスを選ぶ", // read aloud: the class picker
   "classTab.teachers": "先生：{names}",
+  "classTab.teachersMany": "先生：{names}", // a class with 2 or more teachers
   "classTab.teacherSeparator": "、",
   "classTab.nickname": "ニックネーム：{name}",
   "classTab.changeNickname": "変更",
@@ -800,8 +801,8 @@ export default {
   "leaderboard.words": "{n}語",
   "leaderboard.myPlaceWords": "あなたは {rank}位（{n}語）",
   // {deck} = tabs.myCards, {setting} = answerMode.title, {mode} = answerMode.typing / .handwriting (the on-screen labels)
-  "leaderboard.myZeroTyping": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、正しいスペルで答えるとランキングに入れます。復習画面の右上でも切りかえられます。",
-  "leaderboard.myZeroHandwriting": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、正しく書くとランキングに入れます。復習画面の右上でも切りかえられます。",
+  "leaderboard.myZeroTyping": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」を選んで、正しいスペルで答えるとランキングに入れます。復習画面の右上でも切りかえられます。",
+  "leaderboard.myZeroHandwriting": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」を選んで、正しく書くとランキングに入れます。復習画面の右上でも切りかえられます。",
   "leaderboard.myPlaceShort": "あなた：{rank}位（{n}回）",
   "leaderboard.myZeroShort": "あなた：今週はまだ0回",
   "leaderboard.tiedMore": "＋{n}人 同点",
@@ -811,7 +812,7 @@ export default {
   "leaderboard.avatarAlt": "ポリアバター",
   "leaderboard.switch": "生徒にランキングを表示", // teacher: the class's switch
   "leaderboard.teacherOff": "ランキングはオフです。生徒には表示されていません。",
-  "leaderboard.teacherNote": "「タイピング」と「手書き」で、今週（月曜〜日曜）正しいスペルで答えた数の順位をつけます（タップの答えは入りません）。復習回数は小さく表示します。ニックネームがない生徒と0回の生徒は出ません。",
+  "leaderboard.teacherNote": "「タイピング」と「手書き」で、今週（月曜〜日曜）正しいスペルで答えた数の順位をつけます（タップの答えは入りません）。復習回数は小さく表示します。ニックネームがない生徒と0語の生徒は出ません。",
   "classView.leaderboard": "ランキング",
   "teacher.nicknameValue": "ニックネーム：{name}",
   "teacher.noNickname": "ニックネーム未設定",
@@ -839,7 +840,7 @@ export default {
   "rosterPaste.noteNoDomain": "全員が招待になります（メールは送られません）。生徒がこのメールアドレスでPolyvoにログインして「参加する」をタップすると、クラスに入ります。参加コードもこれまでどおり使えます。",
   "rosterPaste.oneLine": "1人だけなら「1 山田 太郎 taro@example.com」のように1行で入力できます。",
   "rosterPaste.label": "貼り付ける名簿", // read aloud: the text box
-  "rosterPaste.placeholder": "1\t山田 太郎\ttaro.yamada@ryukokurg.ed.jp\n2\t佐藤 花子\thanako.sato@ryukokurg.ed.jp",
+  "rosterPaste.placeholder": "1\t山田 太郎\ttaro.yamada@example.ed.jp\n2\t佐藤 花子\thanako.sato@example.ed.jp",
   "rosterPaste.check": "確認する",
   "rosterPaste.checking": "確認中…",
   "rosterPaste.empty": "生徒の行が見つかりません。出席番号・名前・メールアドレスの3列を貼り付けてください。",
@@ -866,7 +867,7 @@ export default {
   "rosterPaste.reason.noName": "名前がありません（出席番号・名前・メールアドレスの順に）",
   "rosterPaste.reason.email": "メールアドレスの形が正しくありません",
   "rosterPaste.reason.duplicateEmail": "同じメールアドレスが2回以上あります",
-  "rosterPaste.reason.alreadyClaimed": "この行はもう使われています（そのアカウントは削除されました）",
+  "rosterPaste.reason.alreadyClaimed": "この生徒のアカウントは削除されています。もう一度ログインしてもらってから貼り付けるか、参加コードで参加してもらってください",
   "rosterPaste.reason.other": "追加できません",
   "rosterPaste.reason.outsideSchool": "学校のアドレス（{domains}）ではないので、追加できません",
   "rosterPaste.errorsSkipped": "エラーの行は追加されません。",
@@ -876,7 +877,7 @@ export default {
   "rosterPaste.doneTitle": "名簿に追加しました",
   "rosterPaste.doneCounts": "自動で参加 {pending}人・すぐ追加 {member}人・更新 {updated}人・招待 {invited}人",
   "rosterPaste.doneErrors": "エラーで追加しなかった行：{n}",
-  "rosterPaste.close": "とじる",
+  "rosterPaste.close": "閉じる",
   // 招待 (Schools Phase 2) (reviewed by Andre, 2026-12-04)
   "invites.status.pending": "招待中・期限 {date}",
   "invites.status.expired": "期限切れ",
@@ -899,7 +900,7 @@ export default {
   "classInvite.decline": "参加しない",
   "classInvite.declineConfirm": "参加しない場合、先生がもう一度招待するまで、この招待は表示されません。",
   "classInvite.back": "戻る",
-  "classInvite.close": "とじる",
+  "classInvite.close": "閉じる",
   "teacher.nicknameLabel": "ニックネーム",
   "teacher.nicknameHint": "空にすると、生徒にもう一度決めてもらいます",
   "errors.nicknameTaken": "そのニックネームはもう使われています。ほかのニックネームにしてください",
@@ -916,14 +917,14 @@ export default {
   "studentPage.ticketCount": "{n}枚",
   "studentPage.packsTitle": "追加したパック",
   "studentPage.noPacks": "まだパックを追加していません",
-  "studentPage.awardsTitle": "もらったチケット",
+  "studentPage.awardsTitle": "もらったガチャ券",
   "studentPage.noAwards": "まだありません",
   "studentPage.statsTitle": "学習の記録",
   "studentPage.noStudy": "まだ学習の記録がありません",
 
   // 先生 tab: giving tickets
-  "award.give": "チケットを贈る",
-  "award.giveCount": "チケットを贈る（{n}人）", // roster button with {n} students selected
+  "award.give": "ガチャ券を贈る",
+  "award.giveCount": "ガチャ券を贈る（{n}人）", // roster button with {n} students selected
   "award.selectAll": "全員を選ぶ",
   "award.clearSelection": "選択を解除",
   "award.select": "{name}さんを選ぶ", // read aloud: a roster checkbox
@@ -938,24 +939,24 @@ export default {
   "award.messageCount": "{n}/60",
   "award.next": "次へ",
   "award.confirm": "{students}人 × {amount}枚（合計 {total}枚）を贈りますか？",
-  "award.back": "もどる",
+  "award.back": "戻る",
   "award.send": "贈る",
   "award.sending": "贈っています…",
-  "award.done": "チケットを贈りました！",
+  "award.done": "ガチャ券を贈りました！",
   "award.ok": "OK",
-  "award.historyTitle": "最近のチケット",
-  "award.historyEmpty": "まだチケットを贈っていません",
+  "award.historyTitle": "最近のガチャ券",
+  "award.historyEmpty": "まだガチャ券を贈っていません",
   "award.amountBadge": "×{n}",
   "award.studentCount": "{n}人",
   "award.andMore": "ほか{n}人",
 
   // Pop-up for the student when a teacher gave tickets ({name} already includes 先生, e.g. アンドレ先生)
-  "awardPopup.label": "先生からのチケット", // read aloud
-  "awardPopup.title": "{name}からチケット×{n}！",
-  "awardPopup.titleMany": "先生からチケット×{n}！", // tickets from more than one teacher
+  "awardPopup.label": "先生からのガチャ券", // read aloud
+  "awardPopup.title": "{name}からガチャ券×{n}！",
+  "awardPopup.titleMany": "先生からガチャ券×{n}！", // tickets from more than one teacher
   "awardPopup.message": "{name}：{text}",
   "awardPopup.toGacha": "ガチャへ",
-  "awardPopup.close": "とじる",
+  "awardPopup.close": "閉じる",
 
   // 先生 tab, Phase 3: class overview (一覧), class trouble words, honesty hint. Teacher-only.
   "classView.label": "表示", // read aloud: the 一覧 / 名簿 switch
@@ -990,14 +991,14 @@ export default {
   "classTrouble.copy": "コピー",
   "honesty.title": "答え方のようす（{n}日間）",
   "honesty.gapLabel": "タップとスペル（日本語 → English のカード）",
-  "honesty.gapLine": "タップでわかった {tap}% ／ スペル正解 {typed}%",
+  "honesty.gapLine": "タップで「わかった」{tap}% ／ スペル正解 {typed}%",
   "honesty.gapPoints": "差 {n}ポイント",
   "honesty.gapCounts": "タップ {tap}回・スペル {typed}回",
   "honesty.gapNotEnough": "データ不足（タップ {tap}回・スペル {typed}回。タップ{minTap}回・スペル{minTyped}回必要です）",
   "honesty.speedLabel": "めくる速さ（日本語 → English のカード）",
-  "honesty.speedLine": "めくるまで{sec}秒未満のわかった {n}%",
+  "honesty.speedLine": "{sec}秒未満でめくった「わかった」：{n}%",
   "honesty.speedCounts": "{timed}回中{fast}回",
-  "honesty.speedNotEnough": "データ不足（時間を記録したタップのわかった {timed}回。{min}回必要です）",
+  "honesty.speedNotEnough": "データ不足（時間を記録した「わかった」{timed}回。{min}回必要です）",
   "honesty.speedSince": "速さは、この機能を入れた日から記録しています。",
   "honesty.flag": "確認したほうがいいかも",
   "honesty.noFlag": "特に気になるところはありません",
@@ -1023,7 +1024,7 @@ export default {
   "report.count": "{n}/{max}",
   "report.attachShot": "スクリーンショットを付ける",
   "report.shotAlt": "スクリーンショット",
-  "report.choosePhoto": "写真をえらぶ",
+  "report.choosePhoto": "写真を選ぶ",
   "report.photoFailed": "この写真は使えませんでした",
   "report.send": "送る",
   "report.sending": "送信中…",
@@ -1032,11 +1033,11 @@ export default {
 
   // Error messages (pop-ups and red text)
   "errors.saveFailed": "保存できませんでした", // a review answer couldn't be saved
-  "errors.trainingRewardNotComplete": "まだ26文字ぜんぶ保存されていません。少し待ってからもう一度おしてね",
-  "errors.trainingRewardFailed": "ガチャ券をもらえませんでした。もう一度おしてね",
-  "errors.reportLimit": "今日はもう報告できません。また明日お願いします！", // DRAFT: 20 reports a day
-  "errors.reportFailed": "報告を送れませんでした。もう一度ためしてください", // DRAFT
-  "errors.reportOpenFailed": "報告の画面を開けませんでした。もう一度ためしてください", // DRAFT: the sheet's code couldn't download
+  "errors.trainingRewardNotComplete": "まだ26文字ぜんぶ保存されていません。少し待ってからもう一度タップしてね",
+  "errors.trainingRewardFailed": "ガチャ券をもらえませんでした。もう一度タップしてね",
+  "errors.reportLimit": "今日はもう報告できません。また明日送ってね！", // 20 reports a day
+  "errors.reportFailed": "報告を送れませんでした。もう一度ためしてね",
+  "errors.reportOpenFailed": "報告の画面を開けませんでした。もう一度ためしてね", // the sheet's code couldn't download
   "errors.cardNotFound": "このカードは見つかりませんでした",
   "errors.notSignedIn": "ログインしてください",
   "errors.noTickets": "ガチャ券がありません",
@@ -1046,7 +1047,7 @@ export default {
   "errors.gachaFailed": "ガチャを読み込めませんでした ({detail})", // {detail} = the technical error, in English
   "errors.notTeacher": "先生のアカウントだけが使えます",
   "errors.notClassTeacher": "このクラスの先生ではありません",
-  "errors.badJoinCode": "コードが見つかりません。もう一度確認してください",
+  "errors.badJoinCode": "コードが見つかりません。もう一度確かめてね",
   "errors.classArchived": "このクラスにはもう参加できません",
   "errors.alreadyMember": "もうこのクラスに入っています",
   "errors.joinCodeLocked": "コードを何回もまちがえたので、少し待ってね。{time} からもう一度ためせます。", // {time} = 18:05 (Japan time)
@@ -1061,7 +1062,7 @@ export default {
   "errors.lastTeacher": "最後の先生は外せません。先に別の先生を追加してください。",
   "errors.teacherNotInClass": "この先生はもうこのクラスにいません。",
   "errors.alreadyTeacher": "もうこのクラスの先生です",
-  "errors.badAmount": "チケットは1〜10枚で選んでください",
+  "errors.badAmount": "ガチャ券は1〜10枚で選んでください",
   "errors.messageTooLong": "メッセージは60文字までです",
   "errors.noStudents": "生徒を選んでください",
   "errors.classFailed": "うまくいきませんでした ({detail})", // {detail} = the technical error, in English
@@ -1142,14 +1143,14 @@ export default {
   "errors.badDomain": "ドメインの形が正しくありません（例：school.ed.jp）。",
   "errors.freeMailDomain": "Gmailや携帯電話会社などのドメインは、学校のドメインにできません。",
   "errors.domainTaken": "このドメインはほかの学校で使われています。",
-  "errors.schoolNotVerified": "この学校には確認済みのドメインがないため、名簿の貼り付けは使えません。生徒には参加コードで参加してもらってください。",
+  "errors.schoolNotVerified": "この学校には確認済みのドメインがないため、この設定はオンにできません。",
   "errors.studentNotInSchool": "追加できるのは、この学校のクラスにいる生徒だけです。新しい生徒には参加コードで参加してもらってください。",
   "errors.outsideSchoolDomain": "学校のドメインのメールアドレスではありません。",
   "errors.inviteNotFound": "この招待はもう使えません。",
   "errors.inviteExpired": "この招待は期限が切れています。先生にもう一度招待してもらってね。",
   "errors.inviteLimit": "今日の招待の上限（1校100件）に達しました。明日また招待できます。",
   // ライブクイズ / Live Quiz errors (approved by Andre, 2026-11-30)
-  "errors.notInClass": "このクラスのメンバーではありません。先生にクラスのコードを聞いてね。",
+  "errors.notInClass": "このクラスのメンバーではありません。先生に参加コードを聞いてね。",
   "errors.liveQuizNotFound": "このコードのライブクイズは見つかりませんでした。コードをもう一度確かめてね。",
   "errors.liveQuizFinished": "このライブクイズはもう終わりました。",
   "errors.liveRemoved": "このライブクイズには参加できません。",
@@ -1159,7 +1160,7 @@ export default {
   "errors.liveAlreadyStarted": "このライブクイズはもう始まっています。",
   "errors.liveNoPlayers": "まだだれも参加していません。",
   "errors.livePlayerNotFound": "この生徒はもうライブクイズにいません。",
-  "errors.liveBadPacks": "パックを1〜5つえらんでください。",
+  "errors.liveBadPacks": "パックを1〜5つ選んでください。",
   "errors.liveNotEnoughWords": "単語が足りません。8語以上必要です。",
   "errors.liveFailed": "うまくいきませんでした。もう一度ためしてね。",
   // Due dates and status (teacher and student)
@@ -1190,7 +1191,7 @@ export default {
   "assign.noteLabel": "メモ（なくてもOK）",
   "assign.notePlaceholder": "例：金曜日の小テストに出ます",
   "assign.noteCount": "{n}/60",
-  "assign.studentsNote": "クラスの生徒のクラスタブに表示されます。",
+  "assign.studentsNote": "生徒の「クラス」タブに表示されます。",
   "assign.submit": "課題を出す",
   "assign.delete": "削除",
   "assign.deleteConfirm": "この課題を削除しますか？生徒のマイデッキからは消えません。",
@@ -1202,7 +1203,7 @@ export default {
   "assign.legend": "未追加：マイデッキにまだ追加していない　学習中：追加して復習中　完了：すべてのカードに1回以上正解", // never 学習済み / 覚えた: 完了 only means every card is Lv1+
   "myAssign.guide": "① マイデッキに追加 → ② マイデッキで復習 → ③ 完了！",
   "myAssign.viewWords": "単語を見る",
-  "common.backToClass": "クラスにもどる", // back button above a pack's word list opened from the クラス tab
+  "common.backToClass": "クラスに戻る", // back button above a pack's word list opened from the クラス tab
   "assign.progressNote": "進み具合 = Lv1以上になったカード ÷ パックの全カード（英→日と日→英）。ほかのパックで学習した単語も数えます。",
   "assign.statusAria": "{status} {n}%", // read aloud: a progress bar
   // Student: the 課題 section of the クラス tab
@@ -1212,13 +1213,13 @@ export default {
   "myAssign.reviewCount": "復習する（{n}枚）",
   "myAssign.progressAria": "進み具合 {n}%",
   "myAssign.showDone": "完了した課題をすべて表示（{n}）",
-  "myAssign.hideDone": "完了した課題をとじる",
+  "myAssign.hideDone": "完了した課題をかくす",
   // CSV files (always in Japanese, whatever the language setting)
   "csv.save": "CSVで保存",
   "csv.failed": "CSVを作れませんでした",
   "csv.kind.overview": "一覧",
   "csv.kind.assignment": "課題",
-  "csv.kind.awards": "チケット",
+  "csv.kind.awards": "ガチャ券",
   "csv.overview.number": "番号",
   "csv.overview.name": "名前",
   "csv.overview.nickname": "ニックネーム",
@@ -1375,8 +1376,8 @@ export default {
   "signup.registerNew": "新しい学校を登録",
   "signup.schoolLine": "{prefecture}・{type}",
   "signup.displayName": "表示名",
-  "signup.displayNameHint": "生徒に見える名前です（例：アンドレ先生）。20文字まで。",
-  "signup.displayNamePlaceholder": "例：アンドレ先生",
+  "signup.displayNameHint": "生徒に見える名前です（例：山田先生）。20文字まで。",
+  "signup.displayNamePlaceholder": "例：山田先生",
   "signup.request": "参加をリクエスト",
   "signup.sending": "送信中…",
   "signup.back": "戻る",
@@ -1393,13 +1394,13 @@ export default {
   "signup.requestSent": "リクエストを送りました。承認されると「先生」タブが表示されます。",
   "signup.approved": "{school}の先生として登録しました！",
   "signup.schoolSent": "新しい学校の登録を送りました。Polyvoの管理者が確認します。承認されると「先生」タブが表示されます。",
-  "signup.close": "とじる",
+  "signup.close": "閉じる",
   "school.switchLabel": "先生の画面",
   "school.tabClasses": "クラス",
   "school.tabSchool": "学校",
   "school.tabSchoolRequests": "学校（{n}）",
   "school.domains": "確認済みドメイン：{domains}",
-  "school.noDomains": "確認済みドメイン：なし（名簿の貼り付けは使えません）",
+  "school.noDomains": "確認済みドメイン：なし（名簿を貼り付けると、全員が招待になります）",
   "school.autoApprove": "同じドメインの先生を自動で承認",
   "school.autoApproveNote": "生徒も同じドメインを使う学校ではオフにしてください。",
   "school.requests": "参加リクエスト",
@@ -1454,15 +1455,15 @@ export default {
   "live.combo": "コンボ",
   "live.winner": "優勝！",
   "live.place": "あなたは {n} 位",
-  "live.giveTicket": "優勝者にチケットを贈る",
+  "live.giveTicket": "優勝者にガチャ券を贈る",
   "live.awardMessage": "ライブクイズ優勝おめでとう！",
-  "live.intro": "クラスで早押しレース！パックをえらんでコードを出すと、生徒がiPadで参加します。",
+  "live.intro": "クラスで早押しレース！パックを選んでコードを出すと、生徒がタブレットやスマホで参加します。",
   "live.noStudy": "ライブクイズはゲームです。カードのレベルや学習の記録は変わりません。",
   "live.setup.class": "クラス",
   "live.setup.classOption": "{name}（{year}）",
   "live.setup.noClasses": "クラスがありません。先にクラスを作ってください。",
   "live.setup.packs": "パック（{n}/5）",
-  "live.setup.packsHint": "下のパックをタップしてえらびます（5つまで）。",
+  "live.setup.packsHint": "下のパックをタップして選びます（5つまで）。",
   "live.setup.direction": "出題",
   "live.direction.jp2en": "日本語 → English",
   "live.direction.en2jp": "English → 日本語",
@@ -1474,7 +1475,7 @@ export default {
   "live.setup.counting": "単語を数えています…",
   "live.setup.countFailed": "単語を数えられませんでした。",
   "live.setup.tooFew": "8語以上必要です（いま{n}語）。",
-  "live.setup.shortWords": "次の単語には、まぎらわしくない選択肢を3つ作れません：{list}。パックを足すか、変えてください。",
+  "live.setup.shortWords": "次の単語は、正解とかぶらない選択肢を3つ用意できません：{list}。パックを足すか、変えてください。",
   "live.setup.untickAria": "{name}をはずす",
   "live.setup.selected": "選択中",
   "live.creating": "作っています…",
@@ -1507,7 +1508,7 @@ export default {
   "live.lockedAria": "少し待ってね",
   "live.score": "スコア",
   "live.correctCount": "正解 {n}",
-  "live.yourAnswer": "答えをえらんでね",
+  "live.yourAnswer": "答えを選んでね",
   "live.optionsLabel": "答えの選択肢",
   "live.backToMyDeck": "マイデッキへ",
   "live.podiumLabel": "表彰台",
@@ -1553,7 +1554,7 @@ export default {
   "course.levelDesc.intermediate": "中2〜中3レベルの単語",
   "course.levelDesc.advanced": "高校レベルの単語",
   "course.levelDesc.expert": "高校上級レベルの単語",
-  "course.changeConfirm": "{level} のパック1から始めます。マイデッキのカードやパックは消えません。よろしいですか？", // DRAFT
+  "course.changeConfirm": "{level} のパック1から始めます。マイデッキのカードやパックは消えません。いいですか？",
   "course.startLevel": "このレベルにする", // DRAFT
   "settings.course": "コース",
   "settings.courseNone": "コースはまだ選んでいません。", // DRAFT
@@ -1562,10 +1563,10 @@ export default {
   "settings.coursePause": "一時停止",
   "settings.courseRetest": "レベルチェックをもう一度",
   "settings.courseNote": "レベルを変えたり一時停止したりしても、マイデッキのカードやパックは消えません。", // DRAFT
-  "errors.courseFailed": "コースの操作ができませんでした。もう一度ためしてください。", // DRAFT
+  "errors.courseFailed": "コースの操作ができませんでした。もう一度ためしてね。",
   "errors.courseNotStarted": "コースがまだ始まっていません。", // DRAFT
   "errors.coursePaused": "コースは一時停止中です。", // DRAFT
-  "errors.courseNotNextPack": "このパックは今は追加できません。画面を更新してください。", // DRAFT
+  "errors.courseNotNextPack": "このパックは今は追加できません。画面を更新してね。",
   "errors.courseBacklog": "復習待ちのカードが多いので、先に復習しよう。", // DRAFT
 
   // First-run flow and the level check (src/components/Onboarding.jsx). Lines marked DRAFT are Claude's.
@@ -1576,7 +1577,7 @@ export default {
   "onboarding.review": "復習する",
   "onboarding.later": "あとで",
   "placement.title": "レベルチェック",
-  "placement.intro": "英単語の意味を選んでね。わからないときは「わからない」を押そう。テストではないので、成績には関係ありません。（約2分）",
+  "placement.intro": "英単語の意味を選んでね。わからないときは「わからない」をタップしよう。テストではないので、成績には関係ありません。（約2分）",
   "placement.start": "スタート",
   "placement.pickSelf": "自分でレベルを選ぶ",
   "placement.question": "この単語の意味は？",
@@ -1626,11 +1627,11 @@ export default {
   "login.failed": "ユーザー名かパスワードが違います",
   "login.sessionExpired": "ログインの期限が切れました。もう一度ログインしてください。",
   "login.oauth.expired.title": "ログインの時間が切れました",
-  "login.oauth.expired.body": "ログインの画面を長く開いたままにしたか、前の画面にもどったためです。下の「Google でログイン」をもう一度おしてください。",
+  "login.oauth.expired.body": "ログインの画面を長く開いたままにしたか、前の画面に戻ったためです。下の「Google でログイン」をもう一度タップしてください。",
   "login.oauth.cancelled.title": "ログインがキャンセルされました",
-  "login.oauth.cancelled.body": "もう一度ためすときは、下の「Google でログイン」をおしてください。",
+  "login.oauth.cancelled.body": "もう一度ためすときは、下の「Google でログイン」をタップしてください。",
   "login.oauth.other.title": "ログインできませんでした",
-  "login.oauth.other.body": "もう一度「Google でログイン」をおしてください。何回やってもできないときは、先生に知らせてください。",
+  "login.oauth.other.body": "もう一度「Google でログイン」をタップしてください。何回やってもできないときは、先生に知らせてください。",
 
   // Landing page (src/components/landing/), shown to signed-out visitors
   "landing.liveLogin": "ライブクイズに参加するには、ログインしてください。", // a /live/CODE link opened while signed out

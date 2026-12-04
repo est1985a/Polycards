@@ -27,15 +27,15 @@ describe('Tabs', () => {
 describe('TrainingTab', () => {
   it('shows the ABCを書こう card', () => {
     const h = renderToStaticMarkup(<TrainingTab onOpen={() => {}} />);
-    expect(h).toContain('トレーニング');
+    expect(h).toContain('練習');
     expect(h).toContain('ABCを書こう');
   });
 
   it('shows no cards when no activity is available', () => {
     const h = renderToStaticMarkup(<TrainingTab onOpen={() => {}} activities={[]} />);
     expect(h).not.toContain('ABCを書こう');
-    // …and then no トレーニング heading either, only the games
-    expect(h).not.toContain('>トレーニング</h2>');
+    // …and then no 練習 heading either, only the games
+    expect(h).not.toContain('>練習</h2>');
     expect(h).toContain('>ゲーム</h2>');
   });
 
@@ -54,10 +54,10 @@ describe('TrainingTab', () => {
 });
 
 describe('AbcPractice grid', () => {
-  it('26 capital letters (drawn as pictures, named for screen readers), the switch and the トレーニング back button', () => {
+  it('26 capital letters (drawn as pictures, named for screen readers), the switch and the 練習 back button', () => {
     const h = abc({});
     expect(h.match(/<button type="button" aria-label="[A-Z]"/g)).toHaveLength(26);
-    expect(h).toContain('>トレーニング</span>');
+    expect(h).toContain('>練習</span>');
     expect(h).toMatch(/aria-pressed="true"[^>]*>大文字</);
     expect(h).toContain('<svg'); // letters come from the stroke data, not a font
   });

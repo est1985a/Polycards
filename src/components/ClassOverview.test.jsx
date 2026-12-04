@@ -126,9 +126,9 @@ describe('HonestyPanel', () => {
     const h = renderToStaticMarkup(<HonestyPanel counts={{
       tap_answers: 120, tap_got_it: 110, typed_answers: 45, typed_correct: 18, timed_got_it: 80, fast_got_it: 50,
     }} />);
-    expect(h).toContain('タップでわかった 92% ／ スペル正解 40%');
+    expect(h).toContain('タップで「わかった」92% ／ スペル正解 40%');
     expect(h).toContain('差 52ポイント');
-    expect(h).toContain('めくるまで1秒未満のわかった 63%');
+    expect(h).toContain('1秒未満でめくった「わかった」：63%');
     expect(h).toContain('80回中50回');
     expect(h).toContain('data-honesty-flag');
   });

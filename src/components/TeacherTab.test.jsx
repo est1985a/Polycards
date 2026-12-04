@@ -340,7 +340,7 @@ describe('same 出席番号 warning', () => {
 
   it('editing a number another student has asks 保存する / 戻る first', () => {
     const h = renderToStaticMarkup(<ul><RosterRow student={DETAIL.students[1]} students={twins.students} onUpdate={noop} onRemove={noop} initialMode="edit" initialTaken={twins.students[2]} /></ul>);
-    expect(h).toContain('出席番号 12 は すでに 加藤 次郎 さんが使っています。このまま保存しますか？');
+    expect(h).toContain('出席番号12は、すでに加藤 次郎さんが使っています。このまま保存しますか？');
     expect(h).toContain('>保存する<');
     expect(h).toContain('>戻る<');
     expect(h).not.toMatch(/<button type="submit"/); // the normal 保存 waits behind the question
@@ -350,7 +350,7 @@ describe('same 出席番号 warning', () => {
   it('adding a student with a number another student has asks too (English as well)', () => {
     const user = { id: 'u1', display_name: 'aiden' };
     const h = renderToStaticMarkup(<AddStudentForm user={user} students={twins.students} onAdd={noop} onBack={noop} initialTaken={twins.students[2]} />);
-    expect(h).toContain('出席番号 3 は すでに 加藤 次郎 さんが使っています。このまま保存しますか？');
+    expect(h).toContain('出席番号3は、すでに加藤 次郎さんが使っています。このまま保存しますか？');
     expect(h).toContain('>保存する<');
     setLang('en');
     const en = renderToStaticMarkup(<AddStudentForm user={user} students={twins.students} onAdd={noop} onBack={noop} initialTaken={twins.students[2]} />);

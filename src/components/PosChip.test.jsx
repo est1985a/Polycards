@@ -53,7 +53,7 @@ describe('PosSheet', () => {
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('品詞とは？');
     expect(html).toContain('ことばのグループ分け');
-    expect(html).toContain('aria-label="閉じる (Close)"');
+    expect(html).toContain('aria-label="閉じる"');
     expect(html).toMatch(/position:sticky;top:0/);
   });
 
@@ -91,7 +91,7 @@ describe('PosSheet', () => {
   it('English: name first, Japanese name after it', () => {
     setLang('en');
     const html = sheet('noun');
-    expect(html).toContain('Parts of Speech');
+    expect(html).toContain('What are parts of speech?');
     expect(html.indexOf('>noun</span>')).toBeLessThan(html.indexOf('>名詞</span>'));
     expect(html).toContain('A word for a person, place, or thing.');
   });

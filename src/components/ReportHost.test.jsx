@@ -50,8 +50,8 @@ describe('ReportForm', () => {
     expect(html).toMatch(/role="checkbox" aria-checked="true" aria-label="スクリーンショットを付ける"/);
   });
 
-  it('always offers 写真をえらぶ, and says when a photo could not be used', () => {
-    expect(render()).toContain('写真をえらぶ');
+  it('always offers 写真を選ぶ, and says when a photo could not be used', () => {
+    expect(render()).toContain('写真を選ぶ');
     expect(render({ photoFailed: true })).toContain('この写真は使えませんでした');
   });
 

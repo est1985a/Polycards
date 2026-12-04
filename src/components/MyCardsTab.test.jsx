@@ -160,8 +160,8 @@ describe('empty My Cards (no decks yet)', () => {
   const html = renderToStaticMarkup(<MyCardsTab decks={[]} dueRows={[]} stats={null} onReview={() => {}} />);
 
   it('explains in Japanese how to add a deck', () => {
-    expect(html).toContain('まだデッキがありません');
-    expect(html).toContain('「単語パック」タブで教科書のユニットを選んで、「＋ マイデッキに追加」を押しましょう。');
+    expect(html).toContain('まだパックがありません');
+    expect(html).toContain('「単語パック」タブで教科書のユニットを選んで、「＋ マイデッキに追加」をタップしよう。');
     expect(html).not.toContain('Personal Rotation');
   });
 
@@ -183,7 +183,7 @@ describe('追加した単語 row (words added from the dictionary)', () => {
   it('replaces the empty panel when there are only single words', () => {
     const html = renderToStaticMarkup(<MyCardsTab decks={[]} singleWordCount={1} dueRows={[]} stats={null} onReview={() => {}} />);
     expect(html).toContain('追加した単語');
-    expect(html).not.toContain('まだデッキがありません');
+    expect(html).not.toContain('まだパックがありません');
   });
 
   it('no row without single words', () => {

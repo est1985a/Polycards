@@ -6,7 +6,7 @@ import { makeUndo, takeSnapshot } from '../lib/undo';
 import { setLang } from '../i18n';
 import { srsAnswer, newSessionId, saveErrorReporter } from '../lib/srs';
 
-const NOTE = 'まだでも大丈夫！すぐにまた出てきます';
+const NOTE = '「まだ」でも大丈夫！すぐにまた出てきます';
 const render = (props) => renderToStaticMarkup(
   <AnswerArea revealed={false} onReveal={() => {}} onAnswer={() => {}} answerSize={{ minHeight: 52 }} {...props} />
 );
@@ -170,7 +170,7 @@ describe('typing mode (TypingArea)', () => {
     expect(html).toContain('apple');
     expect(html).toContain('まだ');
     expect(html).toContain('わかった');
-    expect(html).toContain('まだでも大丈夫！すぐにまた出てきます');
+    expect(html).toContain('「まだ」でも大丈夫！すぐにまた出てきます');
   });
 
   it('wrong: the same without おしい！', () => {
@@ -246,10 +246,10 @@ describe('previous card chip (PreviousCardChip)', () => {
   it('uses the English button text in English mode', () => {
     setLang('en');
     const html = render({ undo: undoFor(true) });
-    expect(html).toContain('Last card');
+    expect(html).toContain('Previous card');
     expect(html).toContain('✓ I knew it');
     expect(html).toContain('>Undo<');
-    expect(html).toContain('aria-label="Undo your answer to the last card"');
+    expect(html).toContain('aria-label="Undo your answer to the previous card"');
   });
 });
 
@@ -265,7 +265,7 @@ describe('review top row', () => {
   it('SRS: back button, name, progress and the 答え方 toggle', () => {
     const html = session();
     expect(html).toContain('class="back-button"');
-    expect(html).toContain('>マイデッキにもどる</span>');
+    expect(html).toContain('>マイデッキに戻る</span>');
     expect(html).toContain('復習');
     expect(html).toContain('覚えた: 0 ・ 残り: 2');
     expect(html).toContain('aria-label="答え方"');

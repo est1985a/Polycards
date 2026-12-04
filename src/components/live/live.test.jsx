@@ -161,7 +161,7 @@ describe('the end', () => {
     expect(html).toContain('Sora');
     expect(html).not.toContain('Rin');
     expect(html).not.toContain('Mio');
-    expect(html).toContain('優勝者にチケットを贈る');
+    expect(html).toContain('優勝者にガチャ券を贈る');
     expect(html).toContain('新しいライブクイズ');
   });
   it('projector: tied winners share the title; no ticket button without a winner', () => {
@@ -170,7 +170,7 @@ describe('the end', () => {
     const none = renderToStaticMarkup(<Podium board={board('finished', [p('a', 'Kenta', 0)], { quiz: { ...board('finished', []).quiz, end_reason: 'timeout' } })} onGiveTicket={() => {}} />);
     expect(none).toContain('優勝者はいません');
     expect(none).toContain('時間切れ');
-    expect(none).not.toContain('優勝者にチケットを贈る');
+    expect(none).not.toContain('優勝者にガチャ券を贈る');
   });
   it('student: 優勝！ for the winner, the place for the others, never a place with 0 points', () => {
     const base = { status: 'finished', total: 10, end_reason: 'goal' };

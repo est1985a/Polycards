@@ -20,7 +20,7 @@ const result = (reads, probs = []) => {
 };
 
 describe('HandwritingInput', () => {
-  it('until the model is ready: 準備中… instead of the hint, the boxes dimmed and 消す / 戻す / こたえる off', () => {
+  it('until the model is ready: 準備中… instead of the hint, the boxes dimmed and 消す / 戻す / 答える off', () => {
     model.ready = false;
     try {
       const h = render({});
@@ -28,19 +28,19 @@ describe('HandwritingInput', () => {
       expect(h).not.toContain('1マスに1文字ずつ書いてください');
       expect(h).toContain('opacity:0.5');
       expect(h).toMatch(/<button[^>]*disabled=""[^>]*>消す<\/button>/);
-      expect(h).toMatch(/<button[^>]*disabled=""[^>]*>こたえる<\/button>/);
+      expect(h).toMatch(/<button[^>]*disabled=""[^>]*>答える<\/button>/);
       expect(h).toContain('わからない');
     } finally {
       model.ready = true;
     }
   });
 
-  it('before answering: the hint, わからない and こたえる (off until something is written)', () => {
+  it('before answering: the hint, わからない and 答える (off until something is written)', () => {
     const h = render({});
     expect(h).toContain('1マスに1文字ずつ書いてください');
     expect(h).not.toContain('Pencil');
     expect(h).toContain('わからない');
-    expect(h).toMatch(/<button[^>]*disabled=""[^>]*>こたえる<\/button>/);
+    expect(h).toMatch(/<button[^>]*disabled=""[^>]*>答える<\/button>/);
   });
 
   it('a wrong answer shows 読み取り with the wrong letters in red, and the right answer', () => {
@@ -66,7 +66,7 @@ describe('HandwritingInput', () => {
     expect(h).toContain('読み取り');
   });
 
-  it('after わからない (answered, nothing read) the boxes stay open to practice in: 消す / 戻す, no こたえる', () => {
+  it('after わからない (answered, nothing read) the boxes stay open to practice in: 消す / 戻す, no 答える', () => {
     const h = render({ answered: true, result: null });
     expect(h).toContain('>消す<');
     expect(h).toContain('>戻す<');

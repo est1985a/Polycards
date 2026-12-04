@@ -40,7 +40,7 @@ describe('SchoolPage', () => {
 
   it('a school with no verified domain says so, and has no auto-approve switch', () => {
     const h = page({ school, domains: [], is_admin: true, teachers, requests: [] });
-    expect(h).toContain('確認済みドメイン：なし（名簿の貼り付けは使えません）');
+    expect(h).toContain('確認済みドメイン：なし（名簿を貼り付けると、全員が招待になります）');
     expect(h).not.toContain('role="switch"');
     expect(h).toContain('承認待ちのリクエストはありません。');
   });

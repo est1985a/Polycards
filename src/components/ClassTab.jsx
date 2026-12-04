@@ -40,7 +40,7 @@ function ClassHeader({ info, onChangeNickname }) {
       <h2 style={{ margin: 0, fontFamily: fontDisplay, fontSize: 26, fontWeight: 700, color: colors.text, overflowWrap: "anywhere" }}>{info.name}</h2>
       {info.teachers.length > 0 && (
         <div style={{ fontSize: 15, color: colors.muted, overflowWrap: "anywhere" }}>
-          {t("classTab.teachers", { names: info.teachers.join(t("classTab.teacherSeparator")) })}
+          {t(info.teachers.length > 1 ? "classTab.teachersMany" : "classTab.teachers", { names: info.teachers.join(t("classTab.teacherSeparator")) })}
         </div>
       )}
       {info.nickname && (
