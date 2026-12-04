@@ -90,6 +90,9 @@ export function AccountMenu({
     >
       <div style={{ padding: "6px 12px 10px" }}>
         <div style={{ fontFamily: fontBody, fontSize: 16, fontWeight: 700, color: colors.text, overflowWrap: "anywhere" }}>{accountName(user)}</div>
+        {user?.email && accountName(user) !== user.email && (
+          <div data-account-email="" style={{ fontSize: 13, color: colors.muted, overflowWrap: "anywhere" }}>{user.email}</div>
+        )}
         {rank != null && (
           <div style={{ fontSize: 13, color: colors.muted }}>
             {tx("menu.rank", { n: <span style={{ fontFamily: fontDisplay, fontWeight: 700, color: colors.accentText }}>{rank}</span>, count: rank })}
