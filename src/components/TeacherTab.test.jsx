@@ -460,8 +460,8 @@ describe('pre-filled roster (名簿を貼り付け)', () => {
       setLang('en');
       const h = panel();
       expect(h).toContain('Invites (4)');
-      expect(h).toContain('Invited · until 1/3');
-      expect(h).toContain('>Resend<');
+      expect(h).toContain('Invited · expires 1/3');
+      expect(h).toContain('>Invite again<');
     });
   });
 

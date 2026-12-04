@@ -602,18 +602,18 @@ export default {
   "teacherGuide.roster.p2": "Only the class's teachers can see real names and student numbers. Classmates only see nicknames.",
   "teacherGuide.roster.p3": "A gold \"!\" next to a number means two students have the same number.",
   "teacherGuide.paste.heading": "Paste a roster: students join when they sign in", // DRAFT (whole paste section)
-  "teacherGuide.paste.1": "In \"Roster,\" tap \"+ Paste roster.\"",
+  "teacherGuide.paste.1": "In \"Students,\" tap \"+ Paste roster.\"",
   "teacherGuide.paste.2": "Copy three columns from Excel or Google Sheets (student number, name, email), paste them, and tap \"Check.\"",
-  "teacherGuide.paste.3": "Look at the status of each row (Joins automatically, Added now, Invite, Error, …), then tap \"Add to roster.\"", // DRAFT
+  "teacherGuide.paste.3": "Check the status of each row (\"Joins automatically,\" \"Added now,\" \"Invite,\" \"Error,\" …), then tap \"Add to roster.\"",
   "teacherGuide.paste.p1": "Students who haven't signed in yet show \"Not signed in\" on the roster. The first time they sign in with their school Google account, they join the class automatically and only choose a nickname. Students who have signed in before join right away.",
   "teacherGuide.paste.p2": "Join codes still work as before.",
-  "teacherGuide.invite.heading": "Invites: email addresses outside the school's domain", // DRAFT (whole invite section)
-  "teacherGuide.invite.p1": "When you paste a roster, addresses that aren't on your school's verified domain become invites. (At a school with no verified domain, every student gets an invite.) Students with an address on the school's domain still join automatically.",
-  "teacherGuide.invite.1": "No email is sent. Tell students to sign in to Polyvo with that email address and tap \"Join.\"",
-  "teacherGuide.invite.2": "Type the email address exactly as the student's address, including any \".\" in a Gmail address.",
-  "teacherGuide.invite.3": "Invites last 30 days. If an invite is Declined or Expired, tap \"Resend\" under Invites, below the roster.",
-  "teacherGuide.invite.4": "Each school can send up to 100 invites a day (the count resets at midnight, Japan time). Canceling an invite doesn't give it back.",
-  "teacherGuide.invite.p2": "Until the student taps \"Join,\" they aren't on your roster and you can't see their study records.",
+  "teacherGuide.invite.heading": "Invites: addresses outside your school's domain",
+  "teacherGuide.invite.p1": "When you paste a roster, any address that isn't on your school's verified domain becomes an invite. (If your school has no verified domain, every address becomes an invite.) Students with an address on your school's domain still join automatically.",
+  "teacherGuide.invite.1": "No email is sent. Tell students to sign in to Polyvo with that address and tap \"Join.\"",
+  "teacherGuide.invite.2": "Type each address exactly as it is, including any dots (.) in a Gmail address.",
+  "teacherGuide.invite.3": "Invites last 30 days. If an invite shows \"Declined\" or \"Expired,\" tap \"Invite again\" in the Invites list on the Students page.",
+  "teacherGuide.invite.4": "Each school can send up to 100 invites a day (the count resets at midnight, Japan time). Withdrawn invites still count.",
+  "teacherGuide.invite.p2": "Until a student taps \"Join,\" they aren't in the class and you can't see their stats.",
   "teacherGuide.student.heading": "Student stats and \"How they answer\"",
   "teacherGuide.student.p1": "Tap a student's name in \"Roster\" or \"Overview\" to open their page. It shows the same stats the student sees (Rank, cards per level, study calendar). It shows effort only, never accuracy.",
   "teacherGuide.student.p2": "\"How they answer\" below it is a hint about Japanese → English cards (last 30 days).",
@@ -832,17 +832,17 @@ export default {
   "teacher.email": "Email",
   "teacher.editPending": "Edit {name} on the roster",
   "teacher.removePendingConfirm": "Remove {name} from the roster?",
-  "teacher.invitesTitle": "Invites ({n})", // DRAFT
-  "teacher.invitesHint": "No email is sent. The student joins the class when they sign in to Polyvo with this email address and tap Join. Invites last 30 days.", // DRAFT
-  "teacher.editInvite": "Edit the invite for {name}", // DRAFT, read aloud
-  "teacher.cancelInvite": "Cancel invite", // DRAFT
-  "teacher.resendInvite": "Resend", // DRAFT
-  "teacher.cancelInviteConfirm": "Cancel the invite for {name}?", // DRAFT
+  "teacher.invitesTitle": "Invites ({n})",
+  "teacher.invitesHint": "No email is sent. Students join the class after signing in to Polyvo with the invited address and tapping \"Join.\" Invites last 30 days.",
+  "teacher.editInvite": "Edit the invite for {name}",
+  "teacher.cancelInvite": "Withdraw",
+  "teacher.resendInvite": "Invite again",
+  "teacher.cancelInviteConfirm": "Withdraw the invite for {name}?",
   "rosterPaste.title": "Paste a roster",
   "rosterPaste.intro": "Copy three columns from Excel or Google Sheets (student number, name, email) and paste them here. CSV works too.",
-  "rosterPaste.note": "Students with an email address on the school's domain join this class by themselves when they sign in with their school Google account. Other addresses become invites: the student joins when they tap Join. Join codes still work too.", // DRAFT
-  "rosterPaste.noteNoDomain": "Students get an invite (no email is sent). They join the class when they sign in to Polyvo with this email address and tap Join. Join codes still work too.", // DRAFT
-  "rosterPaste.oneLine": "For one student, type one line, like \"1 Taro Yamada email address\".", // DRAFT
+  "rosterPaste.note": "Students with an address on your school's domain join this class automatically when they sign in with their school Google account. Any other address becomes an invite, and the student joins after tapping \"Join.\" Join codes still work too.",
+  "rosterPaste.noteNoDomain": "Each student gets an invite (no email is sent). They join the class after signing in to Polyvo with the address you paste here and tapping \"Join.\" Join codes still work too.",
+  "rosterPaste.oneLine": "To add just one student, type a single line, like: 1 Taro Yamada taro@example.com",
   "rosterPaste.label": "Roster to paste",
   "rosterPaste.placeholder": "1\tTaro Yamada\ttaro.yamada@ryukokurg.ed.jp\n2\tHanako Sato\thanako.sato@ryukokurg.ed.jp",
   "rosterPaste.check": "Check",
@@ -855,16 +855,16 @@ export default {
   "rosterPaste.colName": "Name",
   "rosterPaste.colStatus": "Status",
   "rosterPaste.status.unchecked": "—",
-  "rosterPaste.status.added_pending": "Joins automatically", // DRAFT
+  "rosterPaste.status.added_pending": "Joins automatically",
   "rosterPaste.status.added_member": "Added now (signed in)",
   "rosterPaste.status.already_member": "Already in the class",
   "rosterPaste.status.updated": "Updated",
   "rosterPaste.status.error": "Error",
-  "rosterPaste.status.invited": "Invite", // DRAFT
-  "rosterPaste.status.declined": "Declined", // DRAFT
-  "rosterPaste.declinedHint": "This student declined the invite. To invite them again, tap Resend under Invites, below the roster.", // DRAFT
-  "rosterPaste.inviteNote": "No email is sent to students marked Invite. They join the class when they sign in to Polyvo with this email address and tap Join.", // DRAFT
-  "rosterPaste.overLimit": "This paste has {n} new invites, but you can only send {left} more today. Remove some rows, or paste again tomorrow.", // DRAFT
+  "rosterPaste.status.invited": "Invite",
+  "rosterPaste.status.declined": "Declined",
+  "rosterPaste.declinedHint": "This student declined the invite. To invite them again, tap \"Invite again\" in the Invites list on the Students page.",
+  "rosterPaste.inviteNote": "No email is sent to students marked \"Invite.\" They join the class after signing in to Polyvo with that address and tapping \"Join.\"",
+  "rosterPaste.overLimit": "New invites in this paste: {n}. Invites left today: {left}. Remove some rows, or paste the rest tomorrow.",
   "rosterPaste.reason.columns": "Missing columns. Each line needs a student number, name and email",
   "rosterPaste.reason.number": "Student number: 1–99 (or empty)",
   "rosterPaste.reason.name": "Name: 1–40 characters",
@@ -879,15 +879,15 @@ export default {
   "rosterPaste.save": "Add to roster ({n})",
   "rosterPaste.saving": "Adding…",
   "rosterPaste.doneTitle": "Added to the roster",
-  "rosterPaste.doneCounts": "Join automatically: {pending} · Added now: {member} · Updated: {updated} · Invited: {invited}", // DRAFT
+  "rosterPaste.doneCounts": "Will join automatically: {pending} · Added now: {member} · Updated: {updated} · Invited: {invited}",
   "rosterPaste.doneErrors": "Rows not added because of an error: {n}",
   "rosterPaste.close": "Close",
-  // Invites (Schools Phase 2): DRAFT, Andre to check
-  "invites.status.pending": "Invited · until {date}", // DRAFT
-  "invites.status.expired": "Expired", // DRAFT
-  "invites.status.declined": "Declined", // DRAFT
-  "invites.status.accepted": "Joined", // DRAFT
-  "invites.quotaLeft": plural("Invites left today: {n}", "Invites left today: {n}"), // DRAFT
+  // Invites (Schools Phase 2) (English reviewed by Andre, 2026-12-04)
+  "invites.status.pending": "Invited · expires {date}",
+  "invites.status.expired": "Expired",
+  "invites.status.declined": "Declined",
+  "invites.status.accepted": "Joined",
+  "invites.quotaLeft": plural("Invites left today: {n}", "Invites left today: {n}"),
   // Joined through a pre-filled roster (student pop-up). DRAFT (Andre to check)
   "rosterJoin.label": "You joined a class",
   "rosterJoin.title": "You're in {name}!",
@@ -896,16 +896,16 @@ export default {
   "rosterJoin.nicknameTitle": "Choose a nickname",
   "rosterJoin.nicknameText": "The {name} leaderboard shows your nickname, not your real name.",
   "rosterJoin.save": "OK",
-  // Class invites (Schools Phase 2): DRAFT, Andre to check
-  "classInvite.label": "Class invite", // DRAFT, read aloud
-  "classInvite.title": "Join {teacher}'s class \"{name}\"?", // DRAFT
-  "classInvite.titleNoTeacher": "Join the class \"{name}\"?", // DRAFT
-  "classInvite.note": "If you join, the teachers of this class can see your study records.", // DRAFT
-  "classInvite.join": "Join", // DRAFT
-  "classInvite.decline": "Don't join", // DRAFT
-  "classInvite.declineConfirm": "If you don't join, you won't see this again unless your teacher invites you again.", // DRAFT
-  "classInvite.back": "Back", // DRAFT
-  "classInvite.close": "Close", // DRAFT
+  // Class invites (Schools Phase 2) (English reviewed by Andre, 2026-12-04)
+  "classInvite.label": "Class invite",
+  "classInvite.title": "Join {teacher}'s class \"{name}\"?",
+  "classInvite.titleNoTeacher": "Join the class \"{name}\"?",
+  "classInvite.note": "If you join, this class's teachers can see your stats.",
+  "classInvite.join": "Join",
+  "classInvite.decline": "Don't join",
+  "classInvite.declineConfirm": "If you don't join, this invite won't appear again unless your teacher invites you again.",
+  "classInvite.back": "Back",
+  "classInvite.close": "Close",
   "teacher.nicknameLabel": "Nickname",
   "teacher.nicknameHint": "Leave it empty to ask the student to choose again",
   "errors.nicknameTaken": "That nickname is already taken. Please choose another one",
@@ -1150,9 +1150,9 @@ export default {
   "errors.schoolNotVerified": "This school has no verified domain, so pasting a roster isn't available. Students can join with the class code.", // DRAFT
   "errors.studentNotInSchool": "You can only add students who are already in a class at this school. New students can join with the class code.", // DRAFT
   "errors.outsideSchoolDomain": "This isn't an email address on the school's domain.", // DRAFT
-  "errors.inviteNotFound": "This invite can't be used anymore.", // DRAFT
-  "errors.inviteExpired": "This invite has expired. Ask your teacher to send it again.", // DRAFT
-  "errors.inviteLimit": "Your school has reached today's limit of 100 invites. You can send more tomorrow.", // DRAFT
+  "errors.inviteNotFound": "This invite is no longer available.",
+  "errors.inviteExpired": "This invite has expired. Ask your teacher to invite you again.",
+  "errors.inviteLimit": "Your school has reached today's limit of 100 invites. You can invite more students tomorrow.",
   // ライブクイズ / Live Quiz errors (approved by Andre, 2026-11-30)
   "errors.notInClass": "You're not in this class. Ask your teacher for the class code.",
   "errors.liveQuizNotFound": "There's no Live Quiz with this code. Check the code again.",

@@ -56,7 +56,7 @@ describe('inviteChip', () => {
 
   it('English', () => {
     setLang('en');
-    expect(inviteChip(row('pending'), NOW).label).toBe('Invited · until 1/3');
+    expect(inviteChip(row('pending'), NOW).label).toBe('Invited · expires 1/3');
     expect(inviteChip(row('declined'), NOW).label).toBe('Declined');
   });
 
