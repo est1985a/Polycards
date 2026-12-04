@@ -1684,3 +1684,35 @@ export async function fetchPlacementQuestions(levelId, count = 5) {
   const data = await callClass('placement_questions', { p_level: levelId, p_count: count });
   return Array.isArray(data) ? data : [];
 }
+
+// Account deletion (Settings → アカウント → アカウントを削除): the Edge Function delete-account
+// (supabase/functions/delete-account/index.ts) checks the caller, refuses teachers and admins and
+// deletes the account with everything in it. → { ok: true }, or throws an Error with .code:
+// 'teacher' (a teacher or admin account: Andre deletes those by email), 'offline' (the request
+// never reached the function) or 'failed' (anything else).
+export async function deleteMyAccount() {
+  const fail = (code, message) => {
+    const error = new Error(message || code);
+    error.code = code;
+    return error;
+  };
+  if (typeof navigator !== "undefined" && navigator.onLine === false) throw fail('offline');
+  let answer;
+  try {
+    answer = await supabase.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+  } catch (e) {
+    console.error("delete-account could not be reached:", e?.message);
+    throw fail('offline', e?.message);
+  }
+  const { data, error } = answer;
+  if (!error && data?.ok) return { ok: true };
+  if (!error) throw fail('failed');
+  if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') {
+    console.error("delete-account could not be reached:", error.message);
+    throw fail('offline', error.message);
+  }
+  let code = null;
+  try { code = (await error.context?.json?.())?.code ?? null; } catch { /* not JSON */ }
+  console.error("delete-account failed:", code ?? error.message);
+  throw fail(code === 'teacher' ? 'teacher' : 'failed', error.message);
+}
