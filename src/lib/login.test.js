@@ -74,7 +74,7 @@ describe('authErrorText', () => {
     expect(authErrorText(SESSION_EXPIRED)).toContain('ログインの期限が切れました');
     expect(authErrorText({ text: 'Provider is not enabled' })).toBe('Provider is not enabled');
     setLang('en');
-    expect(authErrorText(LOGIN_FAILED)).toBe('The username or password is wrong.');
+    expect(authErrorText(LOGIN_FAILED)).toBe('Incorrect username or password.');
     setLang('ja');
   });
 });

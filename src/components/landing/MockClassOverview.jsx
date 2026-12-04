@@ -9,7 +9,7 @@ const ROWS = [
   { x: "C", reviews: 92, rank: 9, last: 2 },
   { x: "D", reviews: 0, rank: 3, last: null },
 ];
-const COLUMNS = "36px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr)";
+const COLUMNS = "24px minmax(0, 1.2fr) minmax(0, 1.15fr) minmax(0, 0.7fr) minmax(0, 1.15fr)";
 
 function lastText(last) {
   if (last === "today") return t("landing.teachers.today");
@@ -18,7 +18,8 @@ function lastText(last) {
 }
 
 export default function MockClassOverview() {
-  const cell = { padding: "9px 4px", fontSize: 13, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+  // Cells wrap between words (never cut with …), so the longer English labels still read in full on a phone.
+  const cell = { padding: "8px 3px", fontSize: 13, lineHeight: 1.3, textAlign: "center", alignSelf: "center", overflowWrap: "break-word" };
   const head = [
     "landing.teachers.colNumber", "landing.teachers.colName", "landing.teachers.colReviews",
     "landing.teachers.colRank", "landing.teachers.colLast",
@@ -26,7 +27,7 @@ export default function MockClassOverview() {
   return (
     <div
       role="img" aria-label={t("landing.mock.label")}
-      style={{ background: colors.surface, border: `1px solid ${colors.line}`, borderRadius: 20, padding: 20, display: "grid", gap: 14, minWidth: 0 }}
+      style={{ background: colors.surface, border: `1px solid ${colors.line}`, borderRadius: 20, padding: 16, display: "grid", gap: 14, minWidth: 0 }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         <span style={{ fontWeight: 700, fontSize: 16, color: colors.text }}>{t("landing.teachers.mockTitle")}</span>
@@ -37,7 +38,7 @@ export default function MockClassOverview() {
       </div>
       <div>
         <div style={{ display: "grid", gridTemplateColumns: COLUMNS, borderBottom: `1px solid ${colors.line}`, color: colors.muted, fontWeight: 700 }}>
-          {head.map((key) => <span key={key} style={{ ...cell, fontSize: 12 }}>{t(key)}</span>)}
+          {head.map((key) => <span key={key} style={{ ...cell, fontSize: 11, overflowWrap: "normal" }}>{t(key)}</span>)}
         </div>
         {ROWS.map((row, i) => {
           const idle = row.last === null;
