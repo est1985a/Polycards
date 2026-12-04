@@ -56,6 +56,11 @@ export default {
   "myCards.nothingDueAlert": "Nothing is due right now.",
   "myCards.mastered": "Mastered {n}",
   "myCards.myDecks": "My Packs",
+  "myCards.sort.label": "Sort", // DRAFT
+  "myCards.sort.library": "Library order", // DRAFT
+  "myCards.sort.newest": "Newest first", // DRAFT
+  "myCards.sort.oldest": "Oldest first", // DRAFT
+  "myCards.sort.otherGroup": "Other", // DRAFT
   "myCards.deckDue": "{n} to review",
   "myCards.deckNothingDue": "Nothing due",
   "myCards.remove": "Remove",

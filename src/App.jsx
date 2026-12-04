@@ -3,6 +3,7 @@ import { supabase } from './lib/supabaseClient';
 import * as api from './lib/api';
 import { buildCards, buildReviewCards } from './lib/drill';
 import { loadSchoolLevel, saveSchoolLevel, pathTitle } from './lib/library';
+import { loadPackSort, savePackSort } from './lib/packSort';
 import { packWords, packSummary } from './lib/packOpening';
 import { levelCounts, playerRank } from './lib/points';
 import { MASTERED, SINGLE_WORDS_DECK, dueByDeck, sessionCardKeys, moreDueCount, nextSetRows } from './lib/srs';
@@ -241,6 +242,9 @@ function App() {
   // My Cards
   const [myDeckIds, setMyDeckIds] = useState([]);
   const [myDecks, setMyDecks] = useState([]);
+  // 並び順 of the student's packs (My Deck and the game chooser), kept on the device.
+  const [packSort, setPackSort] = useState(() => loadPackSort(window.localStorage));
+  const changePackSort = (value) => { setPackSort(value); savePackSort(window.localStorage, value); };
   const [singleWordCount, setSingleWordCount] = useState(0); // words added on their own (dictionary)
   const [dueRows, setDueRows] = useState([]);
   const [nextReview, setNextReview] = useState(null); // { at, count } of the next review, from fetchNextReview
@@ -717,7 +721,7 @@ function App() {
     try {
       const rows = await api.fetchMyDecks();
       setMyDeckIds(rows.map((r) => r.deck_id));
-      setMyDecks(rows.filter((r) => r.decks).map((r) => r.decks));
+      setMyDecks(rows.filter((r) => r.decks).map((r) => ({ ...r.decks, added_at: r.added_at }))); // added_at: 新しい順 / 古い順
     } catch (e) {
       console.error(e);
     }
@@ -1797,6 +1801,9 @@ function App() {
                     wide={wide}
                     onGames={GAMES_ENABLED ? openGamePicker : null}
                     collections={collectionsData}
+                    textbooks={libraryData}
+                    packSort={packSort}
+                    onPackSort={changePackSort}
                     courseCard={(
                       <CourseCard
                         status={courseData}
@@ -1844,6 +1851,8 @@ function App() {
                       textbooks={libraryData}
                       collections={collectionsData}
                       loadingLibrary={loadingLibrary}
+                      packSort={packSort}
+                      onPackSort={changePackSort}
                       onStart={(picked) => startGameFromChooser(trainingPath.game, picked)}
                       onBack={() => navigateTraining(TRAINING_START)}
                       wide={wide}

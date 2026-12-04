@@ -45,6 +45,11 @@ export default {
   "myCards.nothingDueAlert": "今は復習するカードがありません。", // browser alert
   "myCards.mastered": "Mastered {n}", // button that opens the Mastered list; {n} = number of Mastered cards
   "myCards.myDecks": "追加したパック", // heading of the student's decks
+  "myCards.sort.label": "並び順", // sort switch above the student's packs (My Deck, game chooser)
+  "myCards.sort.library": "単語パック順",
+  "myCards.sort.newest": "新しい順",
+  "myCards.sort.oldest": "古い順",
+  "myCards.sort.otherGroup": "その他", // heading for packs the library doesn't list
   "myCards.deckDue": "復習 {n}枚", // pill on a deck row: due cards in that deck
   "myCards.deckNothingDue": "今は復習なし",
   "myCards.remove": "削除", // the × on a deck row

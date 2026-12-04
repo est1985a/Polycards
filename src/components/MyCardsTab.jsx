@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { colors, fontBody, fontDisplay, panel, wideLayout, btnPrimary } from '../styles/theme';
 import { DEFAULT_SESSION_SIZE, MASTERED, SINGLE_WORDS_DECK, extraDueTotal, dueByDeck as countDueByDeck } from '../lib/srs';
 import PlayerStats from './PlayerStats';
@@ -6,6 +7,8 @@ import StarIcon from './StarIcon';
 import { ControllerIcon } from './games/GameTiles';
 import { t, tx, getLang } from '../i18n';
 import { collectionSourceFor } from '../lib/library';
+import { libraryPlaces, sortPacks, startsGroup } from '../lib/packSort';
+import PackSortSwitch, { PackGroupHeading } from './PackSortSwitch';
 
 // Big "start review" button. The pill shows how many cards the session will have
 // (all due cards, up to sessionSize, the student's 1回の枚数); a small line under the label shows the full total when there are more.
@@ -217,16 +220,18 @@ function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = n
 // wide: two columns (player card, review button, chart, Mastered | course card, マイデッキ in a 2-column grid).
 // courseCard: the course card (App's CourseCard); under the review button on phones, at the top of
 // the right column on wide screens.
-export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0, onGames = null, collections = null, courseCard = null }) {
+export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0, onGames = null, collections = null, courseCard = null, textbooks = [], packSort = "library", onPackSort = () => {} }) {
   // A word can be in several decks, so a due card counts toward each of them.
   const dueByDeck = countDueByDeck(dueRows);
   // Words added on their own from the dictionary: one more row after the packs, reviewed like a pack.
   // Select Packs have no unit: their source line is the collection path (already loaded with the library).
   const lang = getLang();
   const packs = decks.map((deck) => (deck.units || deck.source ? deck : { ...deck, source: collectionSourceFor(deck.id, collections, lang) }));
+  // 並び順 (packSort.js); the 追加した単語 row always stays last, outside any group.
+  const sorted = sortPacks(packs, packSort, libraryPlaces(textbooks, collections, lang), { ready: collections != null, otherGroup: t("myCards.sort.otherGroup") });
   const rows = singleWordCount > 0
-    ? [...packs, { id: SINGLE_WORDS_DECK, name: t("myCards.singleWords"), source: t("myCards.singleWordsCount", { n: singleWordCount, count: singleWordCount }), wordCount: singleWordCount }]
-    : packs;
+    ? [...sorted, { deck: { id: SINGLE_WORDS_DECK, name: t("myCards.singleWords"), source: t("myCards.singleWordsCount", { n: singleWordCount, count: singleWordCount }), wordCount: singleWordCount }, group: null }]
+    : sorted;
 
   const overview = (
     <>
@@ -251,19 +256,24 @@ export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar =
           </button>
         </div>
       ) : (
-        rows.map((deck, i) => (
-          <DeckRow
-            key={deck.id}
-            index={i}
-            deck={deck}
-            due={dueByDeck[deck.id] || 0}
-            loading={loading}
-            removing={removingDeckId === deck.id}
-            onReview={onReview}
-            onRemove={onRemove}
-            onGames={onGames && deck.id !== SINGLE_WORDS_DECK ? onGames : null}
-          />
-        ))
+        <>
+          {decks.length > 1 && <PackSortSwitch value={packSort} onChange={onPackSort} wide={wide} />}
+          {rows.map(({ deck, group }, i) => (
+            <Fragment key={deck.id}>
+              {startsGroup(rows, i) && <PackGroupHeading>{group}</PackGroupHeading>}
+              <DeckRow
+                index={i}
+                deck={deck}
+                due={dueByDeck[deck.id] || 0}
+                loading={loading}
+                removing={removingDeckId === deck.id}
+                onReview={onReview}
+                onRemove={onRemove}
+                onGames={onGames && deck.id !== SINGLE_WORDS_DECK ? onGames : null}
+              />
+            </Fragment>
+          ))}
+        </>
       )}
     </div>
   );

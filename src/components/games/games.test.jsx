@@ -37,6 +37,14 @@ const chooser = (props = {}) => renderToStaticMarkup(
 );
 
 describe('単語を選ぶ', () => {
+  it('追加したパック follows the shared 並び順 (newest first here), 追加した単語 last', () => {
+    const dated = [{ ...decks[0], added_at: '2026-11-01T00:00:00Z' }, { ...decks[1], added_at: '2026-11-02T00:00:00Z' }];
+    const h = chooser({ myDecks: dated, singleWordCount: 2, packSort: 'newest' });
+    expect(h).toMatch(/aria-pressed="true"[^>]*>新しい順</);
+    expect(h.indexOf('>Unit 2<')).toBeLessThan(h.indexOf('>Unit 1<'));
+    expect(h.lastIndexOf('追加した単語')).toBeGreaterThan(h.indexOf('>Unit 1<'));
+    expect(h).not.toContain('data-pack-group');
+  });
   it('header with N/5 and スタート, then Random from My Deck, then the 追加したパック | 他のパック switch', () => {
     const h = chooser();
     expect(h).toContain('単語を選ぶ');

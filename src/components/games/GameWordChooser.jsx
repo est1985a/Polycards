@@ -1,15 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { colors, fontDisplay, panel, btnPrimary } from '../../styles/theme';
 import { MAX_PACKS } from '../../lib/games/config';
 import { mergeWords, enoughWords, myDeckWords } from '../../lib/games/words';
 import { bestText } from '../../lib/games/play';
 import { deckSource } from '../../lib/library';
 import { SINGLE_WORDS_DECK } from '../../lib/srs';
+import { libraryPlaces, sortPacks, startsGroup } from '../../lib/packSort';
+import PackSortSwitch, { PackGroupHeading } from '../PackSortSwitch';
 import BackButton from '../BackButton';
 import CardSetsTab from '../CardSetsTab';
 import SegmentedSwitch from '../SegmentedSwitch';
 import { GameIcon } from './GameTiles';
-import { t } from '../../i18n';
+import { t, getLang } from '../../i18n';
 
 // Frosted glass for the sticky bars (the same as the 日本語をかくす bar in WordList): surface at
 // 85% plus a blur, so the list scrolling under it stays out of the way.
@@ -119,6 +121,7 @@ function useHeight(ref) {
 export default function GameWordChooser({
   game, myDecks = [], singleWordCount = 0, ticked = [], bests = {}, cache, onToggle, onStart, onBack, wide = false,
   tab = "mine", onTab, libPath, onLibNavigate, textbooks = [], collections = null, loadingLibrary = false,
+  packSort = "library", onPackSort = () => {},
 }) {
   const headRef = useRef(null);
   const headHeight = useHeight(headRef);
@@ -132,9 +135,11 @@ export default function GameWordChooser({
   const random = useWords(`random-${game}`, () => cache.myDeck().then((rows) => myDeckWords(game, rows)));
   const randomEnough = enoughWords(game, random.words);
 
+  // 並び順 (packSort.js), shared with My Deck; the 追加した単語 row always stays last.
+  const sorted = sortPacks(myDecks, packSort, libraryPlaces(textbooks, collections, getLang()), { ready: collections != null, otherGroup: t("myCards.sort.otherGroup") });
   const own = singleWordCount > 0
-    ? [...myDecks, { id: SINGLE_WORDS_DECK, name: t("myCards.singleWords"), source: t("myCards.singleWordsCount", { n: singleWordCount, count: singleWordCount }) }]
-    : myDecks;
+    ? [...sorted, { deck: { id: SINGLE_WORDS_DECK, name: t("myCards.singleWords"), source: t("myCards.singleWordsCount", { n: singleWordCount, count: singleWordCount }) }, group: null }]
+    : sorted;
   const source = (d) => d.source ?? [d.units?.textbooks?.name, d.units?.name].filter(Boolean).join(" · ");
   const canStart = chosen && !picked.loading && !picked.failed && enough;
   const why = !chosen || picked.loading ? null
@@ -206,10 +211,14 @@ export default function GameWordChooser({
       {tab === "mine" ? (
         <section style={{ display: "grid", gap: 8 }}>
           {own.length === 0 && <p style={{ margin: 0, fontSize: 14, color: colors.muted }}>{t("games.choose.noPacks")}</p>}
+          {myDecks.length > 1 && <PackSortSwitch value={packSort} onChange={onPackSort} wide={wide} />}
           <div style={{ display: "grid", gap: 8, gridTemplateColumns: wide ? "repeat(2, minmax(0, 1fr))" : "1fr" }}>
-            {own.map((d) => (
-              <PackChoice key={d.id} pack={d} source={source(d)} ticked={tickedIds.includes(d.id)} disabled={full}
-                best={d.id === SINGLE_WORDS_DECK ? null : bests[d.id]} game={game} onToggle={() => onToggle({ id: d.id, name: d.name, source: source(d) })} />
+            {own.map(({ deck: d }, i) => (
+              <Fragment key={d.id}>
+                {startsGroup(own, i) && <PackGroupHeading>{own[i].group}</PackGroupHeading>}
+                <PackChoice pack={d} source={source(d)} ticked={tickedIds.includes(d.id)} disabled={full}
+                  best={d.id === SINGLE_WORDS_DECK ? null : bests[d.id]} game={game} onToggle={() => onToggle({ id: d.id, name: d.name, source: source(d) })} />
+              </Fragment>
             ))}
           </div>
         </section>

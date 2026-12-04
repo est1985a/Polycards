@@ -190,3 +190,46 @@ describe('追加した単語 row (words added from the dictionary)', () => {
     expect(renderToStaticMarkup(<MyCardsTab decks={[]} dueRows={[]} stats={null} onReview={() => {}} />)).not.toContain('追加した単語');
   });
 });
+
+describe('並び順 (sorting 追加したパック)', () => {
+  const textbooks = [{ id: 'tb', name: 'New Horizon 1', school_level: 'JHS', units: [
+    { id: 'u1', name: 'Unit 1', unit_order: 1, decks: [{ id: 'nh1', name: 'Unit 1' }] },
+    { id: 'u2', name: 'Unit 2', unit_order: 2, decks: [{ id: 'nh2', name: 'Unit 2' }] },
+  ] }];
+  const collections = [{ id: 'core', name: 'コア単語 / Core', children: [{ id: 'beg', name: '基本の単語 / Beginner', children: [], decks: [{ id: 'b2', name: 'Beginner 2' }, { id: 'b10', name: 'Beginner 10' }] }], decks: [] }];
+  const decks = [
+    { id: 'b10', name: 'Beginner 10', added_at: '2026-11-01T00:00:00Z' },
+    { id: 'nh2', name: 'Unit 2', units: { name: 'Unit 2', textbooks: { name: 'New Horizon 1' } }, added_at: '2026-11-02T00:00:00Z' },
+    { id: 'b2', name: 'Beginner 2', added_at: '2026-11-03T00:00:00Z' },
+    { id: 'nh1', name: 'Unit 1', units: { name: 'Unit 1', textbooks: { name: 'New Horizon 1' } }, added_at: '2026-11-04T00:00:00Z' },
+  ];
+  const tab = (packSort) => renderToStaticMarkup(
+    <MyCardsTab decks={decks} singleWordCount={2} dueRows={[]} stats={null} onReview={() => {}} textbooks={textbooks} collections={collections} packSort={packSort} />,
+  );
+  const order = (h) => ['>Unit 1<', '>Unit 2<', '>Beginner 2<', '>Beginner 10<'].map((n) => h.indexOf(n));
+
+  it('単語パック順: library order with group headings, 追加した単語 last', () => {
+    const h = tab('library');
+    expect(h).toMatch(/aria-pressed="true"[^>]*>単語パック順</);
+    const [u1, u2, b2, b10] = order(h);
+    expect(u1).toBeLessThan(u2);
+    expect(u2).toBeLessThan(b2);
+    expect(b2).toBeLessThan(b10);
+    expect(h).toMatch(/data-pack-group=""[^>]*>New Horizon 1</);
+    expect(h).toMatch(/data-pack-group=""[^>]*>コア単語 › 基本の単語</);
+    expect(h.match(/data-pack-group/g)).toHaveLength(2);
+    expect(h.lastIndexOf('追加した単語')).toBeGreaterThan(b10);
+  });
+  it('新しい順: newest first, no headings', () => {
+    const h = tab('newest');
+    const [u1, u2, b2, b10] = order(h);
+    expect(u1).toBeLessThan(b2);
+    expect(b2).toBeLessThan(u2);
+    expect(u2).toBeLessThan(b10);
+    expect(h).not.toContain('data-pack-group');
+  });
+  it('no switch with a single pack', () => {
+    const h = renderToStaticMarkup(<MyCardsTab decks={[decks[0]]} dueRows={[]} stats={null} onReview={() => {}} />);
+    expect(h).not.toContain('並び順');
+  });
+});
