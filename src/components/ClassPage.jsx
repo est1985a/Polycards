@@ -17,6 +17,7 @@ import { toggleId } from '../lib/library';
 
 import { Field, ErrorText, StudentFields, Panel, SelectBox, NicknameField, DuplicateNumberTag } from './ClassFields';
 import { cleanEmail, emailValid } from '../lib/rosterPaste';
+import { inviteChip, inviteActions, sortInvites } from '../lib/invites';
 import { inputStyle, ghostSmall, primarySmall, dangerSmall, noAutoFix } from '../styles/forms';
 import { t } from '../i18n';
 
@@ -184,11 +185,35 @@ export function PendingTag() {
   );
 }
 
+// An invite's status chip (招待中・期限 M/D, 期限切れ, 辞退, 参加済み): gold while it waits, muted otherwise.
+export function InviteChip({ chip }) {
+  if (!chip) return null;
+  const gold = chip.tone === "gold";
+  return (
+    <span
+      data-invite-chip={chip.state}
+      style={{
+        display: "inline-block", padding: "1px 9px", borderRadius: 999, fontSize: 12, fontWeight: 700, lineHeight: 1.6, whiteSpace: "nowrap",
+        border: `1.5px ${chip.state === "expired" ? "dashed" : "solid"} ${gold ? colors.gold : colors.line}`,
+        color: gold ? colors.gold : colors.muted,
+      }}
+    >
+      {chip.label}
+    </span>
+  );
+}
+
 // A pre-filled roster row nobody has claimed yet (class_roster_pending()): 出席番号, real name with
 // 未ログイン, the email; 編集 (name, number, email) and 外す (inline confirm). No checkbox and no
 // student page: there is no account yet. students: the whole roster (members + pending), so a
 // number another student has asks before saving.
-export function PendingRosterRow({ entry, students = [], sameNumber = false, onUpdate, onRemove, initialMode = null }) {
+// invite: the same row for an invite (class_invites(), Schools Phase 2): the status chip instead of
+// 未ログイン, and the buttons from inviteActions(): 招待中 → 取り消す / 編集; 期限切れ, 辞退 → 再送 /
+// 取り消す; 参加済み → none (greyed). archived: no buttons. onCancel / onResend(entryId).
+export function PendingRosterRow({
+  entry, students = [], sameNumber = false, onUpdate, onRemove, initialMode = null,
+  invite = false, archived = false, onCancel = async () => {}, onResend = async () => {}, now = undefined,
+}) {
   const [mode, setMode] = useState(initialMode); // null | 'edit' | 'remove'
   const [name, setName] = useState(entry.real_name);
   const [number, setNumber] = useState(entry.student_number == null ? "" : String(entry.student_number));
@@ -197,6 +222,9 @@ export function PendingRosterRow({ entry, students = [], sameNumber = false, onU
   const action = useAction();
   const ok = realNameValid(name) && studentNumberValid(number) && emailValid(email);
   const rowId = `pending:${entry.id}`;
+  const chip = invite ? inviteChip(entry, now) : null;
+  const actions = invite ? (archived ? [] : inviteActions(chip?.state)) : ["edit", "remove"];
+  const joined = chip?.state === "accepted";
 
   function startEdit() {
     setName(entry.real_name);
@@ -222,9 +250,12 @@ export function PendingRosterRow({ entry, students = [], sameNumber = false, onU
   }
 
   return (
-    <li data-pending-row="" style={{ display: "grid", gap: 10, padding: "10px 12px", background: colors.surface2, borderRadius: 14 }}>
+    <li
+      {...(invite ? { "data-invite-row": chip?.state ?? "" } : { "data-pending-row": "" })}
+      style={{ display: "grid", gap: 10, padding: "10px 12px", background: colors.surface2, borderRadius: 14, opacity: joined ? 0.6 : 1 }}
+    >
       {mode === "edit" ? (
-        <form onSubmit={save} style={{ display: "grid", gap: 10 }} aria-label={t("teacher.editPending", { name: entry.real_name })}>
+        <form onSubmit={save} style={{ display: "grid", gap: 10 }} aria-label={t(invite ? "teacher.editInvite" : "teacher.editPending", { name: entry.real_name })}>
           <StudentFields
             name={name} number={number} onName={setName} onNumber={(v) => { setNumber(v); setTaken(null); }} autoFocus
             nameLabel={t("teacher.realName")} numberLabel={t("teacher.studentNumber")} numberHint={t("teacher.studentNumberHint")}
@@ -253,29 +284,41 @@ export function PendingRosterRow({ entry, students = [], sameNumber = false, onU
             <span style={{ flex: 1, minWidth: 0, display: "block", overflowWrap: "anywhere" }}>
               <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 2 }}>
                 <span style={{ fontSize: 17, fontWeight: 700 }}>{entry.real_name}</span>
-                <PendingTag />
+                {invite ? <InviteChip chip={chip} /> : <PendingTag />}
                 {sameNumber && <DuplicateNumberTag />}
               </span>
               <span style={{ display: "block", fontSize: 13, color: colors.muted }}>{entry.email}</span>
             </span>
           </span>
-          {mode !== "remove" && (
+          {mode !== "remove" && actions.length > 0 && (
             <span style={{ display: "flex", gap: 6, flexShrink: 0, marginLeft: "auto" }}>
-              <button onClick={startEdit} aria-label={t("teacher.editPending", { name: entry.real_name })} style={ghostSmall}>{t("teacher.edit")}</button>
-              <button onClick={() => { action.clearError(); setMode("remove"); }} style={{ ...ghostSmall, color: colors.danger }}>{t("teacher.remove")}</button>
+              {actions.map((a) => (
+                a === "edit" ? (
+                  <button key={a} onClick={startEdit} aria-label={t(invite ? "teacher.editInvite" : "teacher.editPending", { name: entry.real_name })} style={ghostSmall}>{t("teacher.edit")}</button>
+                ) : a === "resend" ? (
+                  <button key={a} onClick={() => action.run(() => onResend(entry.id))} disabled={action.busy} style={{ ...primarySmall, opacity: action.busy ? 0.6 : 1 }}>
+                    {action.busy ? "…" : t("teacher.resendInvite")}
+                  </button>
+                ) : (
+                  <button key={a} onClick={() => { action.clearError(); setMode("remove"); }} style={{ ...ghostSmall, color: colors.danger }}>
+                    {t(a === "cancel" ? "teacher.cancelInvite" : "teacher.remove")}
+                  </button>
+                )
+              ))}
             </span>
           )}
         </div>
       )}
+      {invite && mode === null && <ErrorText>{action.error}</ErrorText>}
       {mode === "remove" && (
         <>
           <ConfirmLine
-            text={t("teacher.removePendingConfirm", { name: entry.real_name })}
-            yesLabel={t("teacher.remove")}
+            text={t(invite ? "teacher.cancelInviteConfirm" : "teacher.removePendingConfirm", { name: entry.real_name })}
+            yesLabel={t(invite ? "teacher.cancelInvite" : "teacher.remove")}
             danger
             busy={action.busy}
             onCancel={() => setMode(null)}
-            onYes={() => action.run(() => onRemove(entry.id))}
+            onYes={() => action.run(() => (invite ? onCancel(entry.id) : onRemove(entry.id)))}
           />
           <ErrorText>{action.error}</ErrorText>
         </>
@@ -510,6 +553,26 @@ function ClassSettingsPanel({ cls, onUpdateClass, onSetArchived }) {
 //     words beside the join code / awards / teachers / class settings (one column on phones).
 //   名簿: the Phase 2 roster (編集 / 外す / ＋ 生徒を追加) on the left, the same panels on the right.
 // The overview rows with each student's nickname from class_detail() (class_overview has none).
+// 招待 (Schools Phase 2): the class's invites (class_invites(); cancelled ones are never sent), open
+// ones first. Nothing when there are none. students: the roster (members + 未ログイン) for the
+// same-number question when editing. onUpdate(entryId, name, number, email) / onCancel / onResend.
+export function ClassInvitesPanel({ invites, archived = false, students = [], onUpdate, onCancel, onResend, now = undefined }) {
+  if (!invites?.length) return null;
+  return (
+    <Panel title={t("teacher.invitesTitle", { n: invites.length })}>
+      <div style={{ fontSize: 14, color: colors.muted }}>{t("teacher.invitesHint")}</div>
+      <ul data-invites="" style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+        {sortInvites(invites, now).map((e) => (
+          <PendingRosterRow
+            key={e.id} entry={e} invite archived={archived} students={students} now={now}
+            onUpdate={onUpdate} onCancel={onCancel} onResend={onResend}
+          />
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 // ぬけた生徒: students who left this class themselves and haven't rejoined (nothing when none).
 export function LeaversPanel({ leavers }) {
   if (!leavers?.length) return null;
@@ -573,6 +636,8 @@ export function LeaderboardView({ cls, board, error = null, onSetEnabled, wide =
 // overview / overviewError: class_overview() rows (null while loading). troubleWords: class_trouble_words().
 // days / onDays: the period (7 or 30). sort / onSort: the overview's column. initialSelected: for tests.
 // leavers: students who left the class themselves (class_leavers(), shown under the 名簿).
+// invites: the class's invites (class_invites(), shown under the 名簿 too); onCancelInvite /
+// onResendInvite(entryId). Editing an invite uses onUpdatePending (update_roster_entry()).
 export default function ClassPage({
   detail, error = null, onBack, wide = false, awards = null,
   onUpdateClass, onSetArchived, onRegenerate, onUpdateMember, onRemoveMember, onOpenSearch, onShowLarge,
@@ -583,6 +648,7 @@ export default function ClassPage({
   assignments = null, assignmentsError = null, onNewAssignment = () => {}, onOpenAssignment = () => {},
   onOverviewCsv = null, onAwardsCsv = null, onRemoveTeacher = async () => {}, leavers = null,
   pending = [], onPasteRoster = () => {}, onUpdatePending = async () => {}, onRemovePending = async () => {},
+  invites = null, onCancelInvite = async () => {}, onResendInvite = async () => {},
 }) {
   const [selected, setSelected] = useState(() => new Set(initialSelected));
   const back = <div><BackButton label={t("teacher.backToClasses")} onClick={onBack} /></div>;
@@ -732,6 +798,10 @@ export default function ClassPage({
         <div style={columns}>
           <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
             {rosterPanel}
+            <ClassInvitesPanel
+              invites={invites} archived={cls.archived} students={roster}
+              onUpdate={onUpdatePending} onCancel={onCancelInvite} onResend={onResendInvite}
+            />
             <LeaversPanel leavers={leavers} />
           </div>
           {side}

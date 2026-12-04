@@ -825,9 +825,17 @@ export default {
   "teacher.email": "Email",
   "teacher.editPending": "Edit {name} on the roster",
   "teacher.removePendingConfirm": "Remove {name} from the roster?",
+  "teacher.invitesTitle": "Invites ({n})", // DRAFT
+  "teacher.invitesHint": "No email is sent. The student joins the class when they sign in to Polyvo with this email address and tap Join. Invites last 30 days.", // DRAFT
+  "teacher.editInvite": "Edit the invite for {name}", // DRAFT, read aloud
+  "teacher.cancelInvite": "Cancel invite", // DRAFT
+  "teacher.resendInvite": "Resend", // DRAFT
+  "teacher.cancelInviteConfirm": "Cancel the invite for {name}?", // DRAFT
   "rosterPaste.title": "Paste a roster",
   "rosterPaste.intro": "Copy three columns from Excel or Google Sheets (student number, name, email) and paste them here. CSV works too.",
-  "rosterPaste.note": "When a student signs in with their school Google account, they join this class automatically. They only choose a nickname. Join codes still work.",
+  "rosterPaste.note": "Students with an email address on the school's domain join this class by themselves when they sign in with their school Google account. Other addresses become invites: the student joins when they tap Join. Join codes still work too.", // DRAFT
+  "rosterPaste.noteNoDomain": "Students get an invite (no email is sent). They join the class when they sign in to Polyvo with this email address and tap Join. Join codes still work too.", // DRAFT
+  "rosterPaste.oneLine": "For one student, type one line, like \"1 Taro Yamada email address\".", // DRAFT
   "rosterPaste.label": "Roster to paste",
   "rosterPaste.placeholder": "1\tTaro Yamada\ttaro.yamada@ryukokurg.ed.jp\n2\tHanako Sato\thanako.sato@ryukokurg.ed.jp",
   "rosterPaste.check": "Check",
@@ -840,11 +848,16 @@ export default {
   "rosterPaste.colName": "Name",
   "rosterPaste.colStatus": "Status",
   "rosterPaste.status.unchecked": "—",
-  "rosterPaste.status.added_pending": "New",
+  "rosterPaste.status.added_pending": "Joins automatically", // DRAFT
   "rosterPaste.status.added_member": "Added now (signed in)",
   "rosterPaste.status.already_member": "Already in the class",
   "rosterPaste.status.updated": "Updated",
   "rosterPaste.status.error": "Error",
+  "rosterPaste.status.invited": "Invite", // DRAFT
+  "rosterPaste.status.declined": "Declined", // DRAFT
+  "rosterPaste.declinedHint": "This student declined the invite. To invite them again, tap Resend under Invites, below the roster.", // DRAFT
+  "rosterPaste.inviteNote": "No email is sent to students marked Invite. They join the class when they sign in to Polyvo with this email address and tap Join.", // DRAFT
+  "rosterPaste.overLimit": "This paste has {n} new invites, but you can only send {left} more today. Remove some rows, or paste again tomorrow.", // DRAFT
   "rosterPaste.reason.columns": "Missing columns. Each line needs a student number, name and email",
   "rosterPaste.reason.number": "Student number: 1–99 (or empty)",
   "rosterPaste.reason.name": "Name: 1–40 characters",
@@ -859,7 +872,7 @@ export default {
   "rosterPaste.save": "Add to roster ({n})",
   "rosterPaste.saving": "Adding…",
   "rosterPaste.doneTitle": "Added to the roster",
-  "rosterPaste.doneCounts": "New: {pending} · Added now: {member} · Updated: {updated}",
+  "rosterPaste.doneCounts": "Join automatically: {pending} · Added now: {member} · Updated: {updated} · Invited: {invited}", // DRAFT
   "rosterPaste.doneErrors": "Rows not added because of an error: {n}",
   "rosterPaste.close": "Close",
   // Invites (Schools Phase 2): DRAFT, Andre to check

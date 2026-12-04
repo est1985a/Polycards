@@ -819,9 +819,17 @@ export default {
   "teacher.email": "メールアドレス",
   "teacher.editPending": "{name} の名簿を編集", // read aloud
   "teacher.removePendingConfirm": "{name} を名簿から外しますか？",
+  "teacher.invitesTitle": "招待 ({n})", // DRAFT
+  "teacher.invitesHint": "メールは送られません。生徒がこのメールアドレスでPolyvoにログインして「参加する」をタップすると、クラスに入ります。招待の期限は30日です。", // DRAFT
+  "teacher.editInvite": "{name} さんへの招待を編集", // DRAFT, read aloud
+  "teacher.cancelInvite": "取り消す", // DRAFT
+  "teacher.resendInvite": "再送", // DRAFT
+  "teacher.cancelInviteConfirm": "{name} さんへの招待を取り消しますか？", // DRAFT
   "rosterPaste.title": "名簿を貼り付け",
   "rosterPaste.intro": "ExcelやGoogleスプレッドシートから「出席番号・名前・メールアドレス」の3列をコピーして、ここに貼り付けてください。CSVでも大丈夫です。",
-  "rosterPaste.note": "生徒が学校のGoogleアカウントでログインすると、自動でこのクラスに入ります。生徒はニックネームを決めるだけです。参加コードもこれまでどおり使えます。",
+  "rosterPaste.note": "学校のドメインのメールアドレスの生徒は、学校のGoogleアカウントでログインすると自動でこのクラスに入ります。ほかのアドレスは招待になり、生徒が「参加する」をタップするとクラスに入ります。参加コードもこれまでどおり使えます。", // DRAFT (招待 added)
+  "rosterPaste.noteNoDomain": "生徒には招待が届きます（メールは送られません）。生徒がこのメールアドレスでPolyvoにログインして「参加する」をタップすると、クラスに入ります。参加コードもこれまでどおり使えます。", // DRAFT
+  "rosterPaste.oneLine": "1人だけなら「1 山田 太郎 メールアドレス」のように1行で入力できます。", // DRAFT
   "rosterPaste.label": "貼り付ける名簿", // read aloud: the text box
   "rosterPaste.placeholder": "1\t山田 太郎\ttaro.yamada@ryukokurg.ed.jp\n2\t佐藤 花子\thanako.sato@ryukokurg.ed.jp",
   "rosterPaste.check": "確認する",
@@ -834,11 +842,16 @@ export default {
   "rosterPaste.colName": "名前",
   "rosterPaste.colStatus": "状態",
   "rosterPaste.status.unchecked": "—",
-  "rosterPaste.status.added_pending": "新規",
+  "rosterPaste.status.added_pending": "自動で参加", // DRAFT (was 新規)
   "rosterPaste.status.added_member": "すぐ追加（ログイン済み）",
   "rosterPaste.status.already_member": "すでにクラスにいる",
   "rosterPaste.status.updated": "更新",
   "rosterPaste.status.error": "エラー",
+  "rosterPaste.status.invited": "招待", // DRAFT
+  "rosterPaste.status.declined": "辞退", // DRAFT
+  "rosterPaste.declinedHint": "この生徒は招待を辞退しました。もう一度招待するときは、名簿の下の「招待」で「再送」を押してください。", // DRAFT
+  "rosterPaste.inviteNote": "「招待」の生徒にメールは送られません。生徒がこのメールアドレスでPolyvoにログインして「参加する」をタップすると、クラスに入ります。", // DRAFT
+  "rosterPaste.overLimit": "新しい招待が{n}件ありますが、今日はあと{left}件しか招待できません。行を減らすか、明日もう一度貼り付けてください。", // DRAFT
   "rosterPaste.reason.columns": "列が足りません。1行に「出席番号・名前・メールアドレス」を入れてください",
   "rosterPaste.reason.number": "出席番号は1〜99（空でもOK）",
   "rosterPaste.reason.name": "名前は1〜40文字",
@@ -853,7 +866,7 @@ export default {
   "rosterPaste.save": "名簿に追加（{n}人）",
   "rosterPaste.saving": "追加中…",
   "rosterPaste.doneTitle": "名簿に追加しました",
-  "rosterPaste.doneCounts": "新規 {pending}人・すぐ追加 {member}人・更新 {updated}人",
+  "rosterPaste.doneCounts": "自動で参加 {pending}人・すぐ追加 {member}人・更新 {updated}人・招待 {invited}人", // DRAFT (招待 added)
   "rosterPaste.doneErrors": "エラーで追加しなかった行：{n}",
   "rosterPaste.close": "とじる",
   // 招待 (Schools Phase 2): DRAFT, Andre to check
