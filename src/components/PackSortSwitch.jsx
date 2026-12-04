@@ -13,7 +13,7 @@ export default function PackSortSwitch({ value, onChange, wide = false }) {
           label={t("myCards.sort.label")}
           value={value}
           onChange={onChange}
-          fit={!wide}
+          fit
           options={PACK_SORTS.map((v) => ({ value: v, label: t(`myCards.sort.${v}`) }))}
         />
       </div>
