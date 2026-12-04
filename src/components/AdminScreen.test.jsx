@@ -28,6 +28,27 @@ describe('AdminSchoolsView', () => {
   });
 });
 
+describe('AdminSchoolRow auto-approve', () => {
+  it('always shows the gold warning under the switch, off and on', () => {
+    const off = renderToStaticMarkup(<ul><AdminSchoolRow school={ryukoku} onSetDomains={noop} onAutoApprove={noop} /></ul>);
+    expect(off).toMatch(/role="switch" aria-checked="false"/);
+    expect(off).toMatch(/data-auto-approve-note=""[^>]*color:var\(--gold\)[^>]*>⚠ 生徒も同じドメインのメールアドレスを使う学校では/);
+    const on = renderToStaticMarkup(<ul><AdminSchoolRow school={{ ...ryukoku, auto_approve_domain: true }} onSetDomains={noop} onAutoApprove={noop} /></ul>);
+    expect(on).toMatch(/role="switch" aria-checked="true"/);
+    expect(on).toContain('data-auto-approve-note');
+  });
+  it('switching it on asks first: オンにする / キャンセル', () => {
+    const h = renderToStaticMarkup(<ul><AdminSchoolRow school={ryukoku} onSetDomains={noop} onAutoApprove={noop} initialConfirming /></ul>);
+    expect(h).toContain('生徒がこのドメインのメールアドレスを使っていないことを確認しましたか？');
+    expect(h).toContain('>オンにする<');
+    expect(h).toContain('>キャンセル<');
+  });
+  it('no confirm when it is already on (turning off runs at once)', () => {
+    const h = renderToStaticMarkup(<ul><AdminSchoolRow school={{ ...ryukoku, auto_approve_domain: true }} onSetDomains={noop} onAutoApprove={noop} initialConfirming /></ul>);
+    expect(h).not.toContain('>オンにする<');
+  });
+});
+
 describe('PendingSchoolCard', () => {
   it('shows who registered it, a domain field with its hint, 承認する / 却下する', () => {
     const h = renderToStaticMarkup(<ul><PendingSchoolCard school={waiting} onApprove={noop} onDecline={noop} /></ul>);

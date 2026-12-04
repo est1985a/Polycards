@@ -21,13 +21,21 @@ describe('SchoolPage', () => {
     expect(h).toContain('佐賀県・中高一貫校');
     expect(h).toContain('確認済みドメイン：@ryukokurg.ed.jp');
     expect(h).toMatch(/role="switch" aria-checked="false"[^>]*>.*同じドメインの先生を自動で承認/);
-    expect(h).toContain('生徒も同じドメインを使う学校ではオフにしてください。');
+    expect(h).toContain('⚠ 生徒も同じドメインのメールアドレスを使う学校では、オンにしないでください。');
+    expect(h).not.toContain('生徒がこのドメインのメールアドレスを使っていないことを確認しましたか？');
     expect(h).toContain('参加リクエスト');
     expect(h).toContain('data-school-request="r1"');
     expect(h).toContain('sato@ryukokurg.ed.jp');
     expect(h).toContain('11月9日にリクエスト');
     expect(h).toContain('先生（2）');
     expect(h).toContain('管理者');
+  });
+
+  it('the warning stays while the switch is on (no confirm needed to turn it off)', () => {
+    const h = page({ school: { ...school, auto_approve_domain: true }, domains: ['ryukokurg.ed.jp'], is_admin: true, teachers, requests: [] });
+    expect(h).toMatch(/role="switch" aria-checked="true"/);
+    expect(h).toContain('data-auto-approve-note');
+    expect(h).not.toContain('>オンにする<');
   });
 
   it('a teacher who is not an admin sees no requests, no switch and no buttons', () => {

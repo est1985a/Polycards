@@ -56,6 +56,11 @@ export default {
   "myCards.nothingDueAlert": "Nothing is due right now.",
   "myCards.mastered": "Mastered {n}",
   "myCards.myDecks": "My Packs",
+  "myCards.sort.label": "Sort",
+  "myCards.sort.library": "Word Packs order",
+  "myCards.sort.newest": "Newest first",
+  "myCards.sort.oldest": "Oldest first",
+  "myCards.sort.otherGroup": "Other",
   "myCards.deckDue": "{n} to review",
   "myCards.deckNothingDue": "Nothing due",
   "myCards.remove": "Remove",
@@ -1408,7 +1413,9 @@ export default {
   "school.domains": "Verified domain: {domains}", // DRAFT
   "school.noDomains": "Verified domain: none (every pasted address becomes an invite)",
   "school.autoApprove": "Approve teachers on the school's domain automatically", // DRAFT
-  "school.autoApproveNote": "Turn this off if students use the same domain.", // DRAFT
+  "school.autoApproveNote": "⚠ Don't turn this on if students have email addresses on the same domain. If you do, any student could become a teacher by tapping \"Register as a teacher.\"",
+  "school.autoApproveConfirm": "Have you checked that no students have email addresses on this domain?",
+  "school.autoApproveYes": "Turn on",
   "school.requests": "Join requests", // DRAFT
   "school.noRequests": "No requests waiting.", // DRAFT
   "school.requestedOn": "Requested {date}", // DRAFT
@@ -1489,6 +1496,12 @@ export default {
   "live.scanOrType": "Scan the QR code, or tap \"Join Live Quiz\" in the account menu and enter the code",
   "live.qrLabel": "QR code to join the Live Quiz",
   "live.codeLabel": "Code",
+  "live.qrTapHint": "Tap to enlarge",
+  "live.qrEnlarge": "Show the QR code full screen",
+  "live.qrClose": "Close",
+  "live.copyLink": "Copy the join link",
+  "live.copied": "Copied",
+  "live.copyFailed": "Couldn't copy",
   "live.noPlayersYet": "Waiting for players…",
   "live.removeAria": "Remove {name}",
   "live.removeConfirm": "Remove",

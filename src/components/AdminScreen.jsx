@@ -7,7 +7,7 @@ import { dateText } from '../lib/classes';
 import { StickyBackButton } from './BackButton';
 import { Panel, Field, ErrorText } from './ClassFields';
 import { ConfirmLine } from './ClassPage';
-import ToggleSwitch from './ToggleSwitch';
+import AutoApproveSwitch from './AutoApproveSwitch';
 import { inputStyle, ghostSmall, primarySmall, noAutoFix } from '../styles/forms';
 import { t } from '../i18n';
 
@@ -86,7 +86,7 @@ export function PendingSchoolCard({ school, onApprove, onDecline, initialMode = 
 }
 
 // Any school: status, place, domains, counts; ドメインを編集 and domain auto-approve (approved schools).
-export function AdminSchoolRow({ school, onSetDomains, onAutoApprove, initialEditing = false }) {
+export function AdminSchoolRow({ school, onSetDomains, onAutoApprove, initialEditing = false, initialConfirming = false }) {
   const [editing, setEditing] = useState(initialEditing);
   const [text, setText] = useState((school.domains || []).join(", "));
   const action = useAction();
@@ -105,20 +105,8 @@ export function AdminSchoolRow({ school, onSetDomains, onAutoApprove, initialEdi
         {approved && school.admin_count === 0 && <span style={{ color: colors.gold, fontWeight: 700 }}>{t("admin.noAdmin")}</span>}
       </div>
       {approved && (school.domains || []).length > 0 && (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={!!school.auto_approve_domain}
-          disabled={action.busy}
-          onClick={() => action.run(() => onAutoApprove(school.id, !school.auto_approve_domain))}
-          style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44, padding: "0 4px",
-            background: "transparent", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: colors.text, textAlign: "left",
-          }}
-        >
-          <span>{t("school.autoApprove")}</span>
-          <ToggleSwitch on={!!school.auto_approve_domain} />
-        </button>
+        <AutoApproveSwitch on={!!school.auto_approve_domain} busy={action.busy} fontSize={14} initialConfirming={initialConfirming}
+          onChange={(next) => action.run(() => onAutoApprove(school.id, next))} />
       )}
       {approved && (editing ? (
         <div style={{ display: "grid", gap: 8 }}>

@@ -2,15 +2,31 @@ import { colors, mix } from '../styles/theme';
 import { themes, themeVars } from '../themes';
 import { pumpkinColor, treeColor, eventSeries } from '../lib/gacha';
 
-// Small gacha icons, drawn with the current text color (currentColor).
+// Small gacha icons, drawn with the current text color (currentColor) unless noted.
 
-// Capsule: a pill split in two halves, the top half solid.
-export function CapsuleIcon({ size = 22 }) {
+// Mini gacha machine for the header button: a faceted glass dome with three capsules (pink, mint,
+// gold) on a base with a round knob and a chute. The dome outline and the base use currentColor, so
+// they follow the button's tone (accent, or gold with tickets waiting); the capsules are always in
+// Midnight colors (themeVars on their group, like LogoMark). flexShrink 0 so a flex row never squashes it.
+export function GachaMachineIcon({ size = 26 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 12a6 6 0 0 1 12 0z" fill="currentColor" />
-      <path d="M6 12h12a6 6 0 0 1-12 0z" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+    <svg data-icon="gacha-machine" width={size} height={size} viewBox="3.6 1.2 16.8 21.6" aria-hidden="true" style={{ flexShrink: 0 }}>
+      {/* glass dome: two faint facets and a light one, then the outline */}
+      <path d="M12 2.2A7.3 7.3 0 0 0 4.7 9.5h7.3z" fill="currentColor" opacity="0.14" />
+      <path d="M12 2.2a7.3 7.3 0 0 1 7.3 7.3H12z" fill="currentColor" opacity="0.06" />
+      <path d="M12 16.8a7.3 7.3 0 0 1-7.3-7.3h7.3z" fill="currentColor" opacity="0.06" />
+      <path d="M12 16.8a7.3 7.3 0 0 0 7.3-7.3H12z" fill="currentColor" opacity="0.14" />
+      <g style={themeVars(themes.midnight)}>
+        <circle cx="9" cy="10.6" r="2.3" fill={colors.danger} />
+        <circle cx="14.6" cy="8.4" r="2.3" fill={colors.accent} />
+        <circle cx="13.2" cy="13.3" r="2.3" fill={colors.gold} />
+      </g>
+      <path d="M7.4 5.6l2-1.6" stroke={colors.text} strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+      <circle cx="12" cy="9.5" r="7.3" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      {/* base with a knob and a chute */}
+      <path d="M5.5 15.2h13l.8 7H4.7z" fill="currentColor" />
+      <circle cx="9.6" cy="18.7" r="1.7" fill={colors.surface2} />
+      <path d="M14 17.6h3.2v3h-3.2z" fill={colors.surface2} />
     </svg>
   );
 }

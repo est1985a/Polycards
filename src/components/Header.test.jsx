@@ -46,6 +46,12 @@ describe('GachaButton', () => {
     expect(html).toContain('ガチャ (券 3枚)');
   });
 
+  it('shows the mini gacha machine: tone outline and base, capsules in Midnight colors', () => {
+    const h = renderToStaticMarkup(<GachaButton tickets={2} onOpen={() => {}} />);
+    expect(h).toContain('data-icon="gacha-machine"');
+    expect(h).toMatch(/stroke="currentColor"/);
+    expect(h).toContain('--danger:#ff4f9a'); // Midnight pink on the capsules
+  });
   it('pulses only when asked and tickets are waiting', () => {
     expect(renderToStaticMarkup(<GachaButton tickets={2} pulse onOpen={() => {}} />)).toContain('gacha-pulse');
     expect(renderToStaticMarkup(<GachaButton tickets={0} pulse onOpen={() => {}} />)).not.toContain('gacha-pulse');
@@ -63,6 +69,18 @@ describe('account menu', () => {
   const user = { email: 'aiden@polycards.test', user_metadata: { username: 'aiden' } };
   const menu = (props = {}) => renderToStaticMarkup(<AccountMenu user={user} rank={7} {...props} />);
 
+  it('shows the signed-in email under the name, above the rank', () => {
+    const html = renderToStaticMarkup(<AccountMenu user={{ email: 'taro.yamada@school.example.ed.jp', user_metadata: { full_name: 'Taro Yamada' } }} rank={3} />);
+    expect(html).toMatch(/data-account-email=""[^>]*>taro\.yamada@school\.example\.ed\.jp</);
+    expect(html).toContain('overflow-wrap:anywhere');
+    expect(html.indexOf('Taro Yamada')).toBeLessThan(html.indexOf('data-account-email'));
+    expect(html.indexOf('data-account-email')).toBeLessThan(html.indexOf('ランク'));
+  });
+  it('does not show the email twice when the name is the email', () => {
+    const html = renderToStaticMarkup(<AccountMenu user={{ email: 'x@example.ed.jp', user_metadata: {} }} rank={1} />);
+    expect(html).not.toContain('data-account-email');
+    expect(html.split('x@example.ed.jp').length - 1).toBe(1);
+  });
   it('shows the name and rank, then 設定, 使い方, a divider and ログアウト in the danger color', () => {
     const html = menu();
     expect(html).toContain('aiden');

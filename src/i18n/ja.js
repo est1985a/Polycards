@@ -45,6 +45,11 @@ export default {
   "myCards.nothingDueAlert": "今は復習するカードがありません。", // browser alert
   "myCards.mastered": "Mastered {n}", // button that opens the Mastered list; {n} = number of Mastered cards
   "myCards.myDecks": "追加したパック", // heading of the student's decks
+  "myCards.sort.label": "並び順", // sort switch above the student's packs (My Deck, game chooser)
+  "myCards.sort.library": "単語パック順",
+  "myCards.sort.newest": "新しい順",
+  "myCards.sort.oldest": "古い順",
+  "myCards.sort.otherGroup": "その他", // heading for packs the library doesn't list
   "myCards.deckDue": "復習 {n}枚", // pill on a deck row: due cards in that deck
   "myCards.deckNothingDue": "今は復習なし",
   "myCards.remove": "削除", // the × on a deck row
@@ -1406,7 +1411,9 @@ export default {
   "school.domains": "確認済みドメイン：{domains}",
   "school.noDomains": "確認済みドメイン：なし（名簿を貼り付けると、全員が招待になります）",
   "school.autoApprove": "同じドメインの先生を自動で承認",
-  "school.autoApproveNote": "生徒も同じドメインを使う学校ではオフにしてください。",
+  "school.autoApproveNote": "⚠ 生徒も同じドメインのメールアドレスを使う学校では、オンにしないでください。オンにすると、生徒も「先生として登録」から先生になれてしまいます。",
+  "school.autoApproveConfirm": "生徒がこのドメインのメールアドレスを使っていないことを確認しましたか？",
+  "school.autoApproveYes": "オンにする",
   "school.requests": "参加リクエスト",
   "school.noRequests": "承認待ちのリクエストはありません。",
   "school.requestedOn": "{date}にリクエスト",
@@ -1487,6 +1494,12 @@ export default {
   "live.scanOrType": "QRコードを読むか、アカウントメニューの「ライブクイズに参加」でコードを入力してね",
   "live.qrLabel": "ライブクイズに参加するQRコード",
   "live.codeLabel": "コード",
+  "live.qrTapHint": "タップで拡大", // under the lobby QR code
+  "live.qrEnlarge": "QRコードを全画面で表示", // aria-label of the lobby QR button
+  "live.qrClose": "閉じる", // × of the big QR code
+  "live.copyLink": "参加リンクをコピー", // aria-label of the address button
+  "live.copied": "コピーしました",
+  "live.copyFailed": "コピーできませんでした",
   "live.noPlayersYet": "参加を待っています…",
   "live.removeAria": "{name}を外す",
   "live.removeConfirm": "外す",
