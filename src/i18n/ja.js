@@ -1580,6 +1580,32 @@ export default {
   "settings.coursePause": "一時停止",
   "settings.courseRetest": "レベルチェックをもう一度",
   "settings.courseNote": "レベルを変えたり一時停止したりしても、マイデッキのカードやパックは消えません。", // DRAFT
+
+  // Account deletion (Settings → アカウント, DeleteAccountSheet). Wording from Andre's brief; lines
+  // marked DRAFT are Claude's.
+  "settings.account": "アカウント", // section with the email and アカウントを削除
+  "account.delete": "アカウントを削除",
+  "account.teacherNote": "先生のアカウントを削除するときは、polyvocards@gmail.com までご連絡ください。",
+  "deleteAccount.title": "アカウントを削除",
+  "deleteAccount.lossIntro": "削除すると、次のものがすべて消えます。", // DRAFT
+  "deleteAccount.lossCards": "マイデッキのカード（{n}枚）とレベル",
+  "deleteAccount.lossCardsNoCount": "マイデッキのカードとレベル",
+  "deleteAccount.lossRank": "Rank {n}・EXP",
+  "deleteAccount.lossRankNoCount": "Rank・EXP",
+  "deleteAccount.lossAvatars": "ポリアバター（{n}体）とガチャ券",
+  "deleteAccount.lossAvatarsNoCount": "ポリアバターとガチャ券",
+  "deleteAccount.lossStudy": "学習の記録",
+  "deleteAccount.lossClasses": "クラスへの参加",
+  "deleteAccount.cantUndo": "削除すると、元に戻すことはできません。",
+  "deleteAccount.classNote": "クラスに入っている人は、削除する前に先生に相談してね。",
+  "deleteAccount.understand": "元に戻せないことがわかりました",
+  "deleteAccount.button": "アカウントを削除する",
+  "deleteAccount.confirm": "本当に削除しますか？",
+  "deleteAccount.yes": "削除する",
+  "deleteAccount.deleting": "削除中…",
+  "deleteAccount.done": "アカウントを削除しました。ご利用ありがとうございました。",
+  "deleteAccount.ok": "OK",
+  "deleteAccount.failed": "削除できませんでした。もう一度試してね。",
   "errors.courseFailed": "コースの操作ができませんでした。もう一度ためしてね。",
   "errors.courseNotStarted": "コースがまだ始まっていません。", // DRAFT
   "errors.coursePaused": "コースは一時停止中です。", // DRAFT

@@ -1581,6 +1581,31 @@ export default {
   "settings.coursePause": "Pause", // DRAFT
   "settings.courseRetest": "Take the level check again", // DRAFT
   "settings.courseNote": "Changing the level or pausing never removes cards or packs from My Deck.", // DRAFT
+
+  // Account deletion (Settings → Account, DeleteAccountSheet). Every line is a DRAFT for Andre to check.
+  "settings.account": "Account", // DRAFT
+  "account.delete": "Delete account", // DRAFT
+  "account.teacherNote": "To delete a teacher account, email polyvocards@gmail.com.", // DRAFT
+  "deleteAccount.title": "Delete account", // DRAFT
+  "deleteAccount.lossIntro": "If you delete your account, you will lose all of this:", // DRAFT
+  "deleteAccount.lossCards": plural("Your {n} card in My Deck and its level", "Your {n} cards in My Deck and their levels"), // DRAFT
+  "deleteAccount.lossCardsNoCount": "Your cards in My Deck and their levels", // DRAFT
+  "deleteAccount.lossRank": "Rank {n} and your EXP", // DRAFT
+  "deleteAccount.lossRankNoCount": "Your Rank and EXP", // DRAFT
+  "deleteAccount.lossAvatars": plural("Your {n} Polyavatar and your gacha tickets", "Your {n} Polyavatars and your gacha tickets"), // DRAFT
+  "deleteAccount.lossAvatarsNoCount": "Your Polyavatars and your gacha tickets", // DRAFT
+  "deleteAccount.lossStudy": "Your study records", // DRAFT
+  "deleteAccount.lossClasses": "Your place in your classes", // DRAFT
+  "deleteAccount.cantUndo": "Once you delete your account, you can't get it back.", // DRAFT
+  "deleteAccount.classNote": "If you are in a class, talk to your teacher before you delete your account.", // DRAFT
+  "deleteAccount.understand": "I understand this can't be undone", // DRAFT
+  "deleteAccount.button": "Delete my account", // DRAFT
+  "deleteAccount.confirm": "Are you sure?", // DRAFT
+  "deleteAccount.yes": "Delete", // DRAFT
+  "deleteAccount.deleting": "Deleting…", // DRAFT
+  "deleteAccount.done": "Your account has been deleted. Thank you for using Polyvo.", // DRAFT
+  "deleteAccount.ok": "OK", // DRAFT
+  "deleteAccount.failed": "Couldn't delete your account. Please try again.", // DRAFT
   "errors.courseFailed": "Something went wrong with the course. Please try again.", // DRAFT
   "errors.courseNotStarted": "You haven't started a course yet.", // DRAFT
   "errors.coursePaused": "Your course is paused.", // DRAFT

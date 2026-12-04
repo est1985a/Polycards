@@ -66,6 +66,8 @@ import JoinClassSheet from './components/JoinClassSheet';
 import LiveJoinSheet from './components/live/LiveJoinSheet';
 import LivePlay from './components/live/LivePlay';
 import { peekLiveCode, clearLiveCode } from './lib/liveQuiz';
+import { isTeacherAccount, finishDeletion } from './lib/accountDeletion';
+import DeleteAccountSheet from './components/DeleteAccountSheet';
 import TeacherSignupSheet from './components/TeacherSignupSheet';
 import AdminScreen from './components/AdminScreen';
 import { schoolMenuState, pendingSchoolName } from './lib/schools';
@@ -168,6 +170,8 @@ function App() {
   // Schools (supabase/polyvo-schools-phase1.sql): my_school_status() for the account menu, and 先生として登録.
   const [schoolStatus, setSchoolStatus] = useState(null);
   const [signupOpen, setSignupOpen] = useState(false);
+  // アカウントを削除 (Settings → アカウント): the sheet is open.
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [myClasses, setMyClasses] = useState(null);
   // クラス tab: the class shown, remembered per account on this device ({ userId, classId }).
   const [classChoice, setClassChoice] = useState(null);
@@ -362,7 +366,7 @@ function App() {
         setMyDeckIds([]); setMyDecks([]); setStats(null);
         setGacha(null); setReveal(null); setCollection(null); pulseChecked.current = false;
         setThemeRows(null); setThemesFailed(false); setSeenSaved(null);
-        setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
+        setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setDeleteOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
         setRosterJoin(null); rosterClaimedFor.current = null; setClassInvites(null);
         setCourse(null); setCourseNote(null); setCourseError(""); setLevelSheet(null); setOfferClosedFor(null);
         setOnboarding(null); setOnboardingClosed(false); setTourRun(false); setGachaHintDone(false);
@@ -1230,6 +1234,32 @@ function App() {
     setTrainingRewards(null);
   };
 
+  // The account was deleted (DeleteAccountSheet, after OK or 5 s): the user no longer exists, so sign
+  // out on this device only, forget everything the app kept here (polycards.* / polyvo.* keys, the
+  // theme cache included) and show the landing page, like ログアウト.
+  const accountDeleted = async () => {
+    setDeleteOpen(false);
+    loggingOutRef.current = true; // no "sign-in expired" notice
+    resetSettings();
+    try {
+      await finishDeletion({
+        signOutLocal: () => supabase.auth.signOut({ scope: "local" }),
+        local: window.localStorage,
+        session: window.sessionStorage,
+      });
+    } finally { loggingOutRef.current = false; }
+    setThemeKey(DEFAULT_THEME);
+    goHome();
+    setTrainingDone(new Set());
+    setTrainingRewards(null);
+  };
+  // The delete button: a held まだ / わかった answer (a review kept under settings) is dropped, not
+  // sent: the account is about to go.
+  const deleteAccount = () => {
+    api.dropHeldAnswer();
+    return api.deleteMyAccount();
+  };
+
   // Logo: back to the My Cards dashboard, with Card Sets reset to its hub (the school level is kept).
   // Leaving a review loses nothing: answers are saved as they are given, and the last まだ / わかった
   // (held so it can be undone) is sent when StudySession closes.
@@ -1961,6 +1991,11 @@ function App() {
                       onTogglePause: toggleCoursePause,
                       onLevelCheck: openLevelCheck,
                     } : null}
+                    account={{
+                      email: session?.user?.email ?? null,
+                      teacher: isTeacherAccount({ isTeacher, schoolStatus }),
+                      onDelete: () => setDeleteOpen(true),
+                    }}
                     onBack={leaveScreenNow}
                     wide={wide}
                   />
@@ -2117,6 +2152,20 @@ function App() {
           confirm={levelSheet.confirm}
           onChoose={startCourseAt}
           onClose={() => setLevelSheet(null)}
+        />
+      )}
+      {session && deleteOpen && (
+        <DeleteAccountSheet
+          counts={{
+            cards: stats?.levelCounts ? stats.levelCounts.reduce((a, b) => a + b, 0) : null,
+            rank: stats?.playerRank ?? null,
+            avatars: gacha?.owned ?? null,
+          }}
+          inClass={Array.isArray(myClasses) && myClasses.length > 0}
+          teacher={isTeacherAccount({ isTeacher, schoolStatus })}
+          onDelete={deleteAccount}
+          onDeleted={accountDeleted}
+          onClose={() => setDeleteOpen(false)}
         />
       )}
       {session && joinOpen && (
