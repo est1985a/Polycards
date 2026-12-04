@@ -125,7 +125,8 @@ describe('answer mode switch タップ / タイピング / 手書き', () => {
     expect(html('typing')).toMatch(/aria-pressed="true"[^>]*>タイピング</);
     expect(html('typing')).toContain('英語をタイプして答えます。正しいスペルで +1 EXP');
     expect(html('handwriting')).toMatch(/aria-pressed="true"[^>]*>手書き</);
-    expect(html('handwriting')).toContain('Apple Pencil');
+    expect(html('handwriting')).toContain('英語を手書きで答えます');
+    expect(html('handwriting')).not.toContain('Pencil');
   });
 
   it('hides 手書き when handwriting is switched off', () => {

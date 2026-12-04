@@ -124,7 +124,7 @@ export default {
   "answerMode.typing": "Typing",
   "answerMode.typing.note": "Type the English word. Correct spelling = +1 EXP.",
   "answerMode.handwriting": "Handwriting",
-  "answerMode.handwriting.note": "Write the English word with an Apple Pencil. Write it correctly for +1 EXP.",
+  "answerMode.handwriting.note": "Write the English word by hand. Write it correctly for +1 EXP.",
 
   // Review and Card Sets drill: the study card and the answer area
   "review.questionEn2jp": "What is this word in Japanese?",
@@ -167,7 +167,7 @@ export default {
   "review.nothingMoreDue": "Nothing to review right now", // DRAFT
 
   // Handwriting answer mode (Apple Pencil) in reviews
-  "handwriting.hint": "Use your Apple Pencil. Write one letter in each box.",
+  "handwriting.hint": "Write one letter in each box.",
   "handwriting.boxLabel": "Letter {n}",
   "handwriting.clear": "Erase",
   "handwriting.undo": "Undo",
@@ -198,7 +198,7 @@ export default {
   "training.title": "Training",
   "training.abc.title": "Write the ABCs",
   "training.abc.description": "Practice writing the alphabet",
-  "training.abc.pencil": "Write with your Apple Pencil",
+  "training.abc.pencil": "Write one letter in each box",
   "training.abc.capitals": "Capital letters",
   "training.abc.small": "Small letters",
   "training.abc.doneCount": "{n} / 26 done",
@@ -555,7 +555,7 @@ export default {
   "about.modes.p1": "For Japanese → English cards, you can choose how to answer. Change it in My Deck, in Settings, or on the review screen (even during a review).",
   "about.modes.tap": "Tap: look at the answer, then tap \"I knew it\" or \"Still learning\"",
   "about.modes.typing": "Typing: type the English word",
-  "about.modes.handwriting": "Handwriting: write the English word with an Apple Pencil (tap \"Practice?\" to practice a letter)",
+  "about.modes.handwriting": "Handwriting: write the English word by hand (tap \"Practice?\" to practice a letter)",
   "about.modes.p2": "Spell it right for a +1 EXP bonus! Tap 🔊 to hear the word.",
   "about.modes.keys": "When typing, ↵ answers, Shift+↵ is \"I don't know,\" and ↵ or → goes to the next card.", // DRAFT
   "about.exp.heading": "EXP and Rank",
@@ -800,7 +800,7 @@ export default {
   "leaderboard.words": plural("{n} word", "{n} words"),
   "leaderboard.myPlaceWords": plural("You are #{rank} ({n} word)", "You are #{rank} ({n} words)"),
   "leaderboard.myZeroTyping": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and spell words correctly to get on the ranking. You can also switch at the top right of a review.",
-  "leaderboard.myZeroHandwriting": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and write words correctly with an Apple Pencil to get on the ranking. You can also switch at the top right of a review.",
+  "leaderboard.myZeroHandwriting": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and write words correctly to get on the ranking. You can also switch at the top right of a review.",
   "leaderboard.myPlaceShort": plural("You: #{rank} ({n} review)", "You: #{rank} ({n} reviews)"),
   "leaderboard.myZeroShort": "You: 0 reviews this week",
   "leaderboard.tiedMore": "+{n} more tied",
@@ -1628,7 +1628,7 @@ export default {
   "landing.f3.checked": "Level check done", // DRAFT
   "landing.f3.toNext": "{n}% to the next pack", // DRAFT
   "landing.f4.title": "Three ways to answer", // DRAFT
-  "landing.f4.body": "Tap, type, or write your answer with an Apple Pencil. Spell a word correctly for bonus EXP, and tap the speaker to hear how it's said.", // DRAFT
+  "landing.f4.body": "Tap, type, or write your answer by hand. Spell a word correctly for bonus EXP, and tap the speaker to hear how it's said.", // DRAFT
   "landing.f4.prompt": "りんご", // card content: Japanese in both languages
   "landing.f4.hint": "Your \"l\" looks like a \"1\".", // DRAFT
   "landing.f5.title": "Collect Polyavatars with gacha tickets", // DRAFT

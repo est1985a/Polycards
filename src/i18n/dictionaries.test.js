@@ -42,3 +42,18 @@ describe('ja.js and en.js', () => {
     }
   });
 });
+
+// Andre: never name Apple Pencil in what users see (people write in different ways); say write / 書く.
+describe('wording', () => {
+  it('no text names the Apple Pencil', () => {
+    for (const dict of [ja, en]) {
+      for (const [key, value] of Object.entries(dict)) {
+        let text = value;
+        if (typeof value === 'function') {
+          try { text = value({ n: 2, count: 2, year: 2026, month: 1, day: 1 }); } catch { continue; } // plural entries: their words are the same for any number
+        }
+        expect(String(text), key).not.toMatch(/pencil|ペンシル/i);
+      }
+    }
+  });
+});

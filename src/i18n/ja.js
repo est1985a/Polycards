@@ -112,7 +112,7 @@ export default {
   "answerMode.typing": "タイピング",
   "answerMode.typing.note": "英語をタイプして答えます。正しいスペルで +1 EXP",
   "answerMode.handwriting": "手書き",
-  "answerMode.handwriting.note": "Apple Pencil で英語を書いて答えます。正しく書けたら +1 EXP",
+  "answerMode.handwriting.note": "英語を手書きで答えます。正しく書けたら +1 EXP",
 
   // Review and Card Sets drill: the study card and the answer area
   "review.questionEn2jp": "この単語は日本語で何と言いますか？",
@@ -155,7 +155,7 @@ export default {
   "review.nothingMoreDue": "今は復習するカードはありません",
 
   // 手書き answer mode (Apple Pencil) in reviews
-  "handwriting.hint": "Apple Pencil で、1マスに1文字ずつ書いてください",
+  "handwriting.hint": "1マスに1文字ずつ書いてください",
   "handwriting.boxLabel": "{n}文字目", // read aloud for each letter box: "letter number {n}"
   "handwriting.clear": "消す", // erase the selected box
   "handwriting.undo": "戻す", // undo the last stroke
@@ -186,7 +186,7 @@ export default {
   "training.title": "トレーニング",
   "training.abc.title": "ABCを書こう",
   "training.abc.description": "アルファベットを書く練習",
-  "training.abc.pencil": "Apple Pencil で書こう", // DRAFT
+  "training.abc.pencil": "1マスに1文字ずつ書こう",
   "training.abc.capitals": "大文字",
   "training.abc.small": "小文字",
   "training.abc.doneCount": "{n} / 26 できた", // DRAFT: letters completed this visit
@@ -544,7 +544,7 @@ export default {
   "about.modes.p1": "日本語 → English のカードは、答え方を選べます。マイデッキ、設定、復習の画面で切り替えられます（復習中もOK）。",
   "about.modes.tap": "タップ：答えを見て「わかった」「まだ」を押す",
   "about.modes.typing": "タイピング：英語をタイプして答える",
-  "about.modes.handwriting": "手書き：Apple Pencil で英語を書いて答える（「れんしゅう？」で文字の練習もできます）",
+  "about.modes.handwriting": "手書き：英語を書いて答える（「れんしゅう？」で文字の練習もできます）",
   "about.modes.p2": "スペルが正しいとボーナス +1 EXP！🔊 をタップすると発音が聞けます。",
   "about.modes.keys": "タイピングでは、↵ で答える、Shift+↵ で「わからない」、↵ か → で「次へ」。", // DRAFT (keyboard shortcuts)
   "about.exp.heading": "EXPとランク",
@@ -794,7 +794,7 @@ export default {
   "leaderboard.myPlaceWords": "あなたは {rank}位（{n}語）",
   // {deck} = tabs.myCards, {setting} = answerMode.title, {mode} = answerMode.typing / .handwriting (the on-screen labels)
   "leaderboard.myZeroTyping": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、正しいスペルで答えるとランキングに入れます。復習画面の右上でも切りかえられます。",
-  "leaderboard.myZeroHandwriting": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、Apple Pencil で正しく書くとランキングに入れます。復習画面の右上でも切りかえられます。",
+  "leaderboard.myZeroHandwriting": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、正しく書くとランキングに入れます。復習画面の右上でも切りかえられます。",
   "leaderboard.myPlaceShort": "あなた：{rank}位（{n}回）",
   "leaderboard.myZeroShort": "あなた：今週はまだ0回",
   "leaderboard.tiedMore": "＋{n}人 同点",
@@ -1626,7 +1626,7 @@ export default {
   "landing.f3.checked": "レベルチェック済み",
   "landing.f3.toNext": "次のパックまで {n}%",
   "landing.f4.title": "3つの答え方",
-  "landing.f4.body": "タップ、タイピング、Apple Pencilの手書きから選べます。スペルが正しいとボーナスEXP。音声ボタンで発音も聞けます。",
+  "landing.f4.body": "タップ、タイピング、手書きから選べます。スペルが正しいとボーナスEXP。音声ボタンで発音も聞けます。",
   "landing.f4.prompt": "りんご", // card content: Japanese in both languages
   "landing.f4.hint": "「l」が「1」に見えるかも？",
   "landing.f5.title": "ガチャ券でポリアバターを集める",
