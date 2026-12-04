@@ -478,6 +478,10 @@ export default {
   "settings.sessionSize": "1回の枚数", // how many cards one review has
   "settings.sessionSizeOption": "{n}枚", // the 10 / 20 / 30 choices
   "settings.sessionSizeNote": "1回の復習で出てくるカードの数",
+  // only on a device where a pen has written in a letter box (from then on fingers only select a box)
+  "settings.penReset": "指でも書けるようにする",
+  "settings.penResetNote": "もう一度ペンで書くと、また指では書けなくなります。", // DRAFT
+  "settings.penResetDone": "指でも書けるようになりました。", // DRAFT
   "settings.display": "表示", // section with reduce motion
   "settings.classes": "クラス", // section listing the classes the student is in
   "settings.noClasses": "まだクラスに入っていません",
@@ -544,7 +548,7 @@ export default {
   "about.modes.p1": "日本語 → English のカードは、答え方を選べます。マイデッキ、設定、復習の画面で切り替えられます（復習中もOK）。",
   "about.modes.tap": "タップ：答えを見て「わかった」か「まだ」を選ぶ",
   "about.modes.typing": "タイピング：英語をタイプして答える",
-  "about.modes.handwriting": "手書き：英語を書いて答える（「れんしゅう？」で文字の練習もできます）",
+  "about.modes.handwriting": "手書き：英語を書いて答える。ペンでも指でもOK（一度ペンで書くと、その端末ではペンだけで書けます）。「れんしゅう？」で文字の練習もできます",
   "about.modes.p2": "スペルが正しいとボーナス +1 EXP！🔊 をタップすると発音が聞けます。",
   "about.modes.keys": "タイピングでは、↵ で答える、Shift+↵ で「わからない」、↵ か → で「次へ」。", // DRAFT (keyboard shortcuts)
   "about.exp.heading": "EXPとランク",

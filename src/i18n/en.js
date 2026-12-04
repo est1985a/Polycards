@@ -487,6 +487,9 @@ export default {
   "settings.sessionSize": "Cards per review",
   "settings.sessionSizeOption": "{n} cards", // always 10, 20 or 30
   "settings.sessionSizeNote": "How many cards come up in one review",
+  "settings.penReset": "Let fingers write again",
+  "settings.penResetNote": "If a pen is used again, fingers stop writing again.", // DRAFT
+  "settings.penResetDone": "Fingers can write again.", // DRAFT
   "settings.display": "Display",
   // DRAFT (Andre to check): settings.classes*, teacher.*, joinClass.*, the class errors.*
   "settings.classes": "Classes",
@@ -555,7 +558,7 @@ export default {
   "about.modes.p1": "For Japanese → English cards, you can choose how to answer. Change it in My Deck, in Settings, or on the review screen (even during a review).",
   "about.modes.tap": "Tap: look at the answer, then tap \"I knew it\" or \"Still learning\"",
   "about.modes.typing": "Typing: type the English word",
-  "about.modes.handwriting": "Handwriting: write the English word by hand (tap \"Practice?\" to practice a letter)",
+  "about.modes.handwriting": "Handwriting: write the English word by hand. Write with a pen or your finger (once a pen has been used on a device, only the pen writes there). Tap \"Practice?\" to practice a letter.",
   "about.modes.p2": "Spell it right for a +1 EXP bonus! Tap 🔊 to hear the word.",
   "about.modes.keys": "When typing, ↵ answers, Shift+↵ is \"I don't know,\" and ↵ or → goes to the next card.", // DRAFT
   "about.exp.heading": "EXP and Rank",

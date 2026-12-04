@@ -9,6 +9,7 @@ import ToggleSwitch from './ToggleSwitch';
 import { localName } from '../lib/library';
 import { nextPackPercent } from '../lib/course';
 import { t, tx, getLang } from '../i18n';
+import { clearPenSeen, loadPenSeen } from '../handwriting/pointerPolicy.js';
 
 // Round badge in the bottom-right corner of a theme tile: a check (selected) or a lock (locked).
 function TileBadge({ kind }) {
@@ -194,6 +195,27 @@ function ClassesSection({ classes, onJoinClass }) {
   );
 }
 
+// 指でも書けるようにする: shown only on a device where a pen has written in a letter box (from then
+// on a finger only selects a box, so a palm never writes). Clears that device flag, so fingers write
+// again until a pen is used again (pointerPolicy.js). Device only, never saved on the account.
+export function PenResetRow({ penSeen = loadPenSeen(), onReset = clearPenSeen }) {
+  const [state, setState] = useState(penSeen ? "seen" : "hidden");
+  if (state === "hidden") return null;
+  if (state === "done") {
+    return <div role="status" style={{ fontSize: 14, color: colors.muted }}>{t("settings.penResetDone")}</div>;
+  }
+  return (
+    <div style={{ display: "grid", gap: 6 }}>
+      <div>
+        <button onClick={() => { onReset(); setState("done"); }} style={{ ...btnGhost, minHeight: 44 }}>
+          {t("settings.penReset")}
+        </button>
+      </div>
+      <div style={{ fontSize: 13, color: colors.muted }}>{t("settings.penResetNote")}</div>
+    </div>
+  );
+}
+
 // コース: the course now (level, pack, progress) and レベルを変える / 一時停止・再開 /
 // レベルチェックをもう一度. course = { status (course_status()), onChangeLevel, onTogglePause,
 // onLevelCheck, busy, error } or null (no course feature: the section is hidden). Leaving or
@@ -299,6 +321,7 @@ export default function SettingsScreen({
       <Section title={t("settings.study")}>
         <SessionSizeSwitch size={sessionSize} onChange={onSessionSizeChange} />
         <AnswerModeSwitch mode={answerMode} onChange={onAnswerModeChange} handwritingEnabled={handwritingEnabled} wide={wide} />
+        {handwritingEnabled && <PenResetRow />}
       </Section>
 
       <CourseSection course={course} />
