@@ -2,6 +2,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { HW_COLORS, STROKE_RATIO } from "./config.js";
 import { colors } from "../styles/theme.js";
 import { boxPosition, eventDelay, penLog, registerBox } from "./penDebug.js";
+import { canDrawWith, isSelectTap, loadPenSeen, markPenSeen, onPenStart, penStarted } from "./pointerPolicy.js";
 
 // Border and background for a checked box.
 const STATE_STYLE = {
@@ -35,15 +36,18 @@ function drawStroke(ctx, stroke, lineWidth) {
 // One letter box: a canvas the student writes one letter in. Square (size × size) in the answer;
 // letter practice passes a taller `height`, an `overlay` (the four lines, drawn on top and never on the
 // canvas, so the model never sees them) and its own `inkWidth`.
-// Only the Apple Pencil draws (pointerType "pen") unless allowAnyPointer is set (test page).
-// A finger or mouse tap that doesn't draw selects the box instead (for 消す).
+// Who may write: see pointerPolicy.js (a pen always; a mouse always; a finger until a pen has written
+// on this device; anything with allowAnyPointer, the test page). A finger that may not write selects
+// the box instead (for 消す).
+// tapSelects (the answer boxes): a tiny finger / mouse tap on a box that isn't selected only selects
+// it, so fixing a box doesn't leave a dot. Letter practice has no selection, so it passes false.
 // The very first pen contact draws: no tap, focus or selection is needed first.
 // locked: answered, so nothing draws (the ink stays for the result).
 // onPenDown: a stroke is starting (before it draws). onStroke: the pen lifted.
 // ref → { undo(), clear(), isEmpty(), getGray({ inkRatio }), getStrokes() }
 export default function LetterBox({
   ref, size, height = size, inkWidth, overlay = null, state = null, selected = false, allowAnyPointer = false, locked = false,
-  label, onStroke, onSelect, onPenDown,
+  tapSelects = true, label, onStroke, onSelect, onPenDown,
 }) {
   const canvasRef = useRef(null);
   const strokes = useRef([]); // each stroke: [{ x, y }] in CSS pixels
@@ -128,9 +132,9 @@ export default function LetterBox({
   }));
 
   // Latest props for the native listeners below (attached once, so they read them from here).
-  const latest = useRef({ size, height, allowAnyPointer, locked, onStroke, onSelect, onPenDown, lineWidth, redraw });
+  const latest = useRef({ size, height, selected, allowAnyPointer, locked, tapSelects, onStroke, onSelect, onPenDown, lineWidth, redraw });
   useLayoutEffect(() => {
-    latest.current = { size, height, allowAnyPointer, locked, onStroke, onSelect, onPenDown, lineWidth, redraw };
+    latest.current = { size, height, selected, allowAnyPointer, locked, tapSelects, onStroke, onSelect, onPenDown, lineWidth, redraw };
   });
 
   // Pen input. The listeners are attached directly to the canvas with { passive: false } rather
@@ -151,7 +155,7 @@ export default function LetterBox({
       const { size: w, height: h } = latest.current;
       return { x: ((e.clientX - rect.left) / rect.width) * w, y: ((e.clientY - rect.top) / rect.height) * h };
     };
-    const canDraw = (e) => e.pointerType === "pen" || latest.current.allowAnyPointer;
+    const canDraw = (e) => canDrawWith({ pointerType: e.pointerType, penSeen: loadPenSeen(), allowAnyPointer: latest.current.allowAnyPointer });
     const ctx = () => canvas.getContext("2d");
 
     // pen-down for the debug overlay (?debugpen=1)
@@ -160,7 +164,8 @@ export default function LetterBox({
     });
     const pressed = (e) => Boolean(e.buttons & 1) || e.pressure > 0;
 
-    // Ends the stroke in progress. drop: remove it (a touch, most likely the palm, that a pen took over from).
+    // Ends the stroke in progress. drop: remove it (a touch, most likely the palm, that a pen took over
+    // from, a pinch, or a tap that only selects the box).
     function endStroke(drop = false) {
       const d = drawing.current;
       if (!d) return;
@@ -179,11 +184,18 @@ export default function LetterBox({
       } catch {
         // not available for this pointer: the stroke still works inside the box
       }
+      if (e.pointerType === "pen") {
+        markPenSeen(); // from now on a finger only selects, in every box (pointerPolicy.js)
+        penStarted(dropTouch); // a palm already writing in another box is dropped
+      }
       latest.current.onPenDown?.();
       const p = point(e);
       const stroke = [p];
       strokes.current.push(stroke);
-      drawing.current = { pointerId: e.pointerId, pointerType: e.pointerType, stroke, scrollY: window.scrollY };
+      drawing.current = {
+        pointerId: e.pointerId, pointerType: e.pointerType, stroke, scrollY: window.scrollY,
+        wasSelected: latest.current.selected,
+      };
       drawStroke(ctx(), [p], latest.current.lineWidth); // a dot at the very first contact
     }
 
@@ -192,14 +204,15 @@ export default function LetterBox({
         logDown(e, false, "box locked (answered, checked or model not ready)");
         return;
       }
-      if (!canDraw(e)) {
-        logDown(e, false, "not a pen (selects the box)");
+      const may = canDraw(e);
+      if (!may.draw) {
+        logDown(e, false, may.reason);
         latest.current.onSelect?.();
         return;
       }
       e.preventDefault();
       const d = drawing.current;
-      let reason = "";
+      let reason = may.reason;
       if (d && d.pointerId !== e.pointerId) {
         // One stroke at a time. A pen always wins: a touch while the pen writes is ignored, and a pen
         // takes over from a touch (dropped: most likely the palm). A new pen contact means the
@@ -209,7 +222,9 @@ export default function LetterBox({
           return;
         }
         if (d.pointerType !== "pen" && e.pointerType !== "pen") {
-          logDown(e, false, "another finger is already writing");
+          // Two fingers at once: a pinch or a resting hand, not writing. Drop both.
+          endStroke(true);
+          logDown(e, false, "second finger: pinch or resting hand, stroke dropped");
           return;
         }
         reason = d.pointerType === "pen" ? "previous pen-up was missed" : "pen took over from a touch";
@@ -220,15 +235,18 @@ export default function LetterBox({
     }
 
     function onPointerMove(e) {
-      if (!canDraw(e) || (latest.current.locked && !drawing.current)) return;
       let d = drawing.current;
+      // A stroke in progress follows its own pointer; only a pen may start one here (below).
+      if (d ? d.pointerId !== e.pointerId && e.pointerType !== "pen" : e.pointerType !== "pen") return;
+      if (latest.current.locked && !d) return;
       // A pen touching with a new pointer id: the old stroke's pen-up was missed, so it is over.
       if (d && d.pointerId !== e.pointerId && e.pointerType === "pen" && d.pointerType === "pen" && pressed(e) && !latest.current.locked) {
         endStroke();
         d = null;
       }
       if (!d) {
-        // The pen is touching but pointerdown never arrived: start the stroke here.
+        // The pen is touching but pointerdown never arrived: start the stroke here (pen only: for a
+        // mouse it would start a stroke when someone drags in from outside the box).
         if (!pressed(e) || latest.current.locked) return;
         e.preventDefault();
         startStroke(e);
@@ -259,6 +277,13 @@ export default function LetterBox({
           lastCancel: `${e.pointerType}, after ${d.stroke.length} points${scrolled}, ${new Date().toLocaleTimeString()}`,
         }));
       }
+      // A tiny finger / mouse tap on a box that wasn't selected: select it, don't leave a dot.
+      if (latest.current.tapSelects && isSelectTap(d)) {
+        endStroke(true);
+        latest.current.onSelect?.();
+        logDown(e, false, "tap on an unselected box: selects only");
+        return;
+      }
       endStroke();
     }
     const onLostCapture = (e) => {
@@ -266,6 +291,12 @@ export default function LetterBox({
     };
 
     const stopGesture = (e) => e.preventDefault();
+
+    // A pen started in another box: drop this box's touch stroke in progress (most likely the palm).
+    function dropTouch() {
+      if (drawing.current && drawing.current.pointerType === "touch") endStroke(true);
+    }
+    const stopPenWatch = onPenStart(dropTouch);
 
     const opts = { passive: false };
     canvas.addEventListener("pointerdown", onPointerDown, opts);
@@ -280,6 +311,7 @@ export default function LetterBox({
     window.addEventListener("pointercancel", onPointerUp);
     return () => {
       unregister();
+      stopPenWatch();
       canvas.removeEventListener("lostpointercapture", onLostCapture);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);

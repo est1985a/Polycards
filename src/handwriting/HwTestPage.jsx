@@ -153,7 +153,7 @@ function PracticeBoxDebug({ anyPointer, modelReady }) {
             inkWidth={Math.max(3, metrics.gap * 0.14)}
             overlay={<FourLines width={PRACTICE_W} height={PRACTICE_H} />}
             state={info ? (info.result.pass ? "pass" : "wrong") : null}
-            allowAnyPointer={anyPointer} label="practice"
+            allowAnyPointer={anyPointer} tapSelects={false} label="practice"
             onStroke={() => setInfo(null)}
           />
           <div style={{ display: "grid", gap: 8 }}>

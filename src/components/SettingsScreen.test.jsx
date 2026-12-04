@@ -1,7 +1,8 @@
 // Tests for the settings screen and theme previews. Run with: npm test
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import SettingsScreen, { ThemeTile, SessionSizeSwitch } from './SettingsScreen';
+import SettingsScreen, { ThemeTile, SessionSizeSwitch, PenResetRow } from './SettingsScreen';
+import { markPenSeen, clearPenSeen, resetPenSeenForTests } from '../handwriting/pointerPolicy.js';
 import ThemePreview from './ThemePreview';
 import ThemeUnlockSheet from './ThemeUnlockSheet';
 import { themes } from '../themes';
@@ -116,6 +117,26 @@ describe('SettingsScreen', () => {
 
   it('has no log-out button', () => {
     expect(render()).not.toContain('ログアウト');
+  });
+});
+
+describe('PenResetRow (let fingers write again)', () => {
+  it('is hidden on a device where no pen has written', () => {
+    expect(renderToStaticMarkup(<PenResetRow penSeen={false} />)).toBe('');
+  });
+  it('shows the button and its note once a pen has written', () => {
+    const html = renderToStaticMarkup(<PenResetRow penSeen />);
+    expect(html).toContain('指でも書けるようにする');
+    expect(html).toContain('もう一度ペンで書くと');
+  });
+  it('shows under the answer modes only when handwriting is on and a pen was seen', () => {
+    resetPenSeenForTests();
+    markPenSeen();
+    expect(render({ handwritingEnabled: true })).toContain('指でも書けるようにする');
+    expect(render({ handwritingEnabled: false })).not.toContain('指でも書けるようにする');
+    clearPenSeen();
+    expect(render({ handwritingEnabled: true })).not.toContain('指でも書けるようにする');
+    resetPenSeenForTests();
   });
 });
 
