@@ -1412,7 +1412,7 @@ export default {
   "school.noDomains": "確認済みドメイン：なし（名簿を貼り付けると、全員が招待になります）",
   "school.autoApprove": "同じドメインの先生を自動で承認",
   "school.autoApproveNote": "⚠ 生徒も同じドメインのメールアドレスを使う学校では、オンにしないでください。オンにすると、生徒も「先生として登録」から先生になれてしまいます。",
-  "school.autoApproveConfirm": "生徒が同じドメインを使っていないことを確認しましたか？",
+  "school.autoApproveConfirm": "生徒がこのドメインのメールアドレスを使っていないことを確認しましたか？",
   "school.autoApproveYes": "オンにする",
   "school.requests": "参加リクエスト",
   "school.noRequests": "承認待ちのリクエストはありません。",
@@ -1495,7 +1495,7 @@ export default {
   "live.qrLabel": "ライブクイズに参加するQRコード",
   "live.codeLabel": "コード",
   "live.qrTapHint": "タップで拡大", // under the lobby QR code
-  "live.qrEnlarge": "QRコードを大きく表示", // aria-label of the lobby QR button
+  "live.qrEnlarge": "QRコードを全画面で表示", // aria-label of the lobby QR button
   "live.qrClose": "閉じる", // × of the big QR code
   "live.copyLink": "参加リンクをコピー", // aria-label of the address button
   "live.copied": "コピーしました",

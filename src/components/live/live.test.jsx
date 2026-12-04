@@ -46,7 +46,7 @@ describe('the projector lobby', () => {
     const html = renderToStaticMarkup(
       <Lobby board={board('lobby', [])} wide origin="https://www.polyvocards.com" asking={null} onAsk={() => {}} onRemove={() => {}} onStart={() => {}} busy={false} />,
     );
-    expect(html).toMatch(/<button[^>]*data-qr-button=""[^>]*aria-label="QRコードを大きく表示"/);
+    expect(html).toMatch(/<button[^>]*data-qr-button=""[^>]*aria-label="QRコードを全画面で表示"/);
     expect(html).toContain('タップで拡大');
     expect(html).toContain('aria-label="参加リンクをコピー"');
     expect(html).toContain('role="status"');

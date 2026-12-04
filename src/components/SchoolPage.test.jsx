@@ -22,7 +22,7 @@ describe('SchoolPage', () => {
     expect(h).toContain('確認済みドメイン：@ryukokurg.ed.jp');
     expect(h).toMatch(/role="switch" aria-checked="false"[^>]*>.*同じドメインの先生を自動で承認/);
     expect(h).toContain('⚠ 生徒も同じドメインのメールアドレスを使う学校では、オンにしないでください。');
-    expect(h).not.toContain('生徒が同じドメインを使っていないことを確認しましたか？');
+    expect(h).not.toContain('生徒がこのドメインのメールアドレスを使っていないことを確認しましたか？');
     expect(h).toContain('参加リクエスト');
     expect(h).toContain('data-school-request="r1"');
     expect(h).toContain('sato@ryukokurg.ed.jp');

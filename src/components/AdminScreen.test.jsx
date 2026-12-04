@@ -39,7 +39,7 @@ describe('AdminSchoolRow auto-approve', () => {
   });
   it('switching it on asks first: オンにする / キャンセル', () => {
     const h = renderToStaticMarkup(<ul><AdminSchoolRow school={ryukoku} onSetDomains={noop} onAutoApprove={noop} initialConfirming /></ul>);
-    expect(h).toContain('生徒が同じドメインを使っていないことを確認しましたか？');
+    expect(h).toContain('生徒がこのドメインのメールアドレスを使っていないことを確認しましたか？');
     expect(h).toContain('>オンにする<');
     expect(h).toContain('>キャンセル<');
   });
