@@ -255,6 +255,7 @@ export default function LetterPractice({ letter: startLetter, onClose, onComplet
                 overlay={<FourLines width={boxW} height={boxH} trace={i === 0 ? letter : null} />}
                 state={states[i]}
                 allowAnyPointer={allowAnyPointer}
+                tapSelects={false}
                 locked={states[i] === "pass" || model !== "ready" || allPass}
                 label={t("practice.boxLabel", { n: i + 1 })}
                 onPenDown={() => handlePenDown(i)}
