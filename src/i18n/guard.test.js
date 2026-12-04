@@ -9,11 +9,9 @@ import { join, relative } from 'node:path';
 const SRC = join(import.meta.dirname, '..');
 const CHECKED = ['components', 'lib', 'content', 'handwriting', 'App.jsx'];
 
-// Allowed to contain Japanese: the login screen (always Japanese), the i18n folder itself,
+// Allowed to contain Japanese: the i18n folder itself
 // and the hidden /hw-test page with its self-check tooling. Test files are skipped too.
 const ALLOWED_FILES = new Set([
-  'components/LoginScreen.jsx',
-  'lib/login.js',
   'handwriting/HwTestPage.jsx',
   'handwriting/HwLettersPage.jsx',
   'handwriting/HwTestRoot.jsx',

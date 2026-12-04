@@ -43,6 +43,11 @@ export const metalColors = {
   diamond: "#7fdcf5",
 };
 
+// The Google sign-in button (LoginScreen.jsx): Google's "light" button, the same in every theme, as
+// Google's branding guidelines require (white fill, gray border, near-black text; the standard
+// four-color G is public/google-g.svg).
+export const googleButton = { fill: "#ffffff", border: "#747775", text: "#1f1f1f" };
+
 export const fontDisplay = "'Chakra Petch', 'BIZ UDPGothic', sans-serif"; // headings, numbers
 export const fontBody = "'Lexend', 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic', sans-serif"; // body, Japanese
 

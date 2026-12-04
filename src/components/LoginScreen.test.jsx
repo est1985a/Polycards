@@ -2,15 +2,40 @@
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import LoginScreen from './LoginScreen';
-import { OAUTH_NOTICES } from '../lib/login';
+import { oauthNotice } from '../lib/login';
+import { setLang } from '../i18n';
 
 const noop = () => {};
 
 describe('LoginScreen', () => {
-  it('keeps Sign In with Google as the main button', () => {
+  it('keeps Google sign-in as the main button, with the G logo and the note', () => {
     const html = renderToStaticMarkup(<LoginScreen onGoogleLogin={noop} onPasswordLogin={noop} />);
-    expect(html).toContain('Sign In with Google');
-    expect(html.indexOf('Sign In with Google')).toBeLessThan(html.indexOf('テスト用ログイン'));
+    expect(html).toContain('id="login"');
+    expect(html).toContain('ログインして始めよう');
+    expect(html).toContain('Google でログイン');
+    expect(html).toContain('src="/google-g.svg"');
+    expect(html).toContain('学校のアカウントでも、ふだんのアカウントでも使えます。');
+    expect(html).not.toMatch(/Googleアカウント/);
+    expect(html.indexOf('Google でログイン')).toBeLessThan(html.indexOf('テスト用ログイン'));
+  });
+
+  it('shows the terms sentence only when both pages exist', () => {
+    const none = renderToStaticMarkup(<LoginScreen onGoogleLogin={noop} onPasswordLogin={noop} links={{ privacy: null, terms: null, contact: null }} />);
+    expect(none).not.toContain('利用規約');
+    const half = renderToStaticMarkup(<LoginScreen onGoogleLogin={noop} onPasswordLogin={noop} links={{ privacy: '/privacy', terms: null, contact: null }} />);
+    expect(half).not.toContain('利用規約');
+    const both = renderToStaticMarkup(<LoginScreen onGoogleLogin={noop} onPasswordLogin={noop} links={{ privacy: '/privacy', terms: '/terms', contact: null }} />);
+    expect(both).toContain('href="/terms"');
+    expect(both).toContain('href="/privacy"');
+    expect(both).toContain('に同意したことになります');
+  });
+
+  it('follows the language', () => {
+    setLang('en');
+    const html = renderToStaticMarkup(<LoginScreen onGoogleLogin={noop} onPasswordLogin={noop} />);
+    setLang('ja');
+    expect(html).toContain('Sign in with Google');
+    expect(html).toContain('Test login');
   });
 
   it('starts with the test login collapsed', () => {
@@ -59,10 +84,11 @@ describe('LoginScreen', () => {
   });
 
   it('shows a sign-in notice above the Google button', () => {
-    const html = renderToStaticMarkup(<LoginScreen notice={OAUTH_NOTICES.expired} onGoogleLogin={noop} onPasswordLogin={noop} />);
+    const notice = oauthNotice('expired');
+    const html = renderToStaticMarkup(<LoginScreen notice={notice} onGoogleLogin={noop} onPasswordLogin={noop} />);
     expect(html).toContain('role="alert"');
-    expect(html).toContain(OAUTH_NOTICES.expired.title);
-    expect(html.indexOf(OAUTH_NOTICES.expired.title)).toBeLessThan(html.lastIndexOf('Sign In with Google'));
+    expect(html).toContain(notice.title);
+    expect(html.indexOf(notice.title)).toBeLessThan(html.lastIndexOf('src="/google-g.svg"'));
   });
 
   it('shows no notice by default', () => {

@@ -25,7 +25,7 @@ describe('HandwritingInput', () => {
     try {
       const h = render({});
       expect(h).toContain('準備中…');
-      expect(h).not.toContain('Apple Pencil で');
+      expect(h).not.toContain('1マスに1文字ずつ書いてください');
       expect(h).toContain('opacity:0.5');
       expect(h).toMatch(/<button[^>]*disabled=""[^>]*>消す<\/button>/);
       expect(h).toMatch(/<button[^>]*disabled=""[^>]*>こたえる<\/button>/);
@@ -37,7 +37,8 @@ describe('HandwritingInput', () => {
 
   it('before answering: the hint, わからない and こたえる (off until something is written)', () => {
     const h = render({});
-    expect(h).toContain('Apple Pencil で、1マスに1文字ずつ書いてください');
+    expect(h).toContain('1マスに1文字ずつ書いてください');
+    expect(h).not.toContain('Pencil');
     expect(h).toContain('わからない');
     expect(h).toMatch(/<button[^>]*disabled=""[^>]*>こたえる<\/button>/);
   });

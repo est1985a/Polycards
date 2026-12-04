@@ -3,7 +3,7 @@
 // (a number, a word, a date…). Keep every placeholder when writing another language.
 // An entry may also be a function of the placeholders, e.g. ({ n }) => (n === 1 ? "1 card" : `${n} cards`),
 // for text that changes with a number (English plurals). "" means "show nothing here".
-// Not in here: the login screen (always Japanese), word and card content from the database,
+// Not in here: word and card content from the database,
 // avatar names, theme names and the direction labels ("English to Japanese" / "Japanese to English").
 export default {
   // Shared: used on several screens
@@ -112,7 +112,7 @@ export default {
   "answerMode.typing": "タイピング",
   "answerMode.typing.note": "英語をタイプして答えます。正しいスペルで +1 EXP",
   "answerMode.handwriting": "手書き",
-  "answerMode.handwriting.note": "Apple Pencil で英語を書いて答えます。正しく書けたら +1 EXP",
+  "answerMode.handwriting.note": "英語を手書きで答えます。正しく書けたら +1 EXP",
 
   // Review and Card Sets drill: the study card and the answer area
   "review.questionEn2jp": "この単語は日本語で何と言いますか？",
@@ -155,7 +155,7 @@ export default {
   "review.nothingMoreDue": "今は復習するカードはありません",
 
   // 手書き answer mode (Apple Pencil) in reviews
-  "handwriting.hint": "Apple Pencil で、1マスに1文字ずつ書いてください",
+  "handwriting.hint": "1マスに1文字ずつ書いてください",
   "handwriting.boxLabel": "{n}文字目", // read aloud for each letter box: "letter number {n}"
   "handwriting.clear": "消す", // erase the selected box
   "handwriting.undo": "戻す", // undo the last stroke
@@ -186,7 +186,7 @@ export default {
   "training.title": "トレーニング",
   "training.abc.title": "ABCを書こう",
   "training.abc.description": "アルファベットを書く練習",
-  "training.abc.pencil": "Apple Pencil で書こう", // DRAFT
+  "training.abc.pencil": "1マスに1文字ずつ書こう",
   "training.abc.capitals": "大文字",
   "training.abc.small": "小文字",
   "training.abc.doneCount": "{n} / 26 できた", // DRAFT: letters completed this visit
@@ -544,7 +544,7 @@ export default {
   "about.modes.p1": "日本語 → English のカードは、答え方を選べます。マイデッキ、設定、復習の画面で切り替えられます（復習中もOK）。",
   "about.modes.tap": "タップ：答えを見て「わかった」「まだ」を押す",
   "about.modes.typing": "タイピング：英語をタイプして答える",
-  "about.modes.handwriting": "手書き：Apple Pencil で英語を書いて答える（「れんしゅう？」で文字の練習もできます）",
+  "about.modes.handwriting": "手書き：英語を書いて答える（「れんしゅう？」で文字の練習もできます）",
   "about.modes.p2": "スペルが正しいとボーナス +1 EXP！🔊 をタップすると発音が聞けます。",
   "about.modes.keys": "タイピングでは、↵ で答える、Shift+↵ で「わからない」、↵ か → で「次へ」。", // DRAFT (keyboard shortcuts)
   "about.exp.heading": "EXPとランク",
@@ -794,7 +794,7 @@ export default {
   "leaderboard.myPlaceWords": "あなたは {rank}位（{n}語）",
   // {deck} = tabs.myCards, {setting} = answerMode.title, {mode} = answerMode.typing / .handwriting (the on-screen labels)
   "leaderboard.myZeroTyping": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、正しいスペルで答えるとランキングに入れます。復習画面の右上でも切りかえられます。",
-  "leaderboard.myZeroHandwriting": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、Apple Pencil で正しく書くとランキングに入れます。復習画面の右上でも切りかえられます。",
+  "leaderboard.myZeroHandwriting": "今週はまだ0語。「{deck}」の「{setting}」で「{mode}」をえらんで、正しく書くとランキングに入れます。復習画面の右上でも切りかえられます。",
   "leaderboard.myPlaceShort": "あなた：{rank}位（{n}回）",
   "leaderboard.myZeroShort": "あなた：今週はまだ0回",
   "leaderboard.tiedMore": "＋{n}人 同点",
@@ -1570,4 +1570,118 @@ export default {
   "tour.label": "ツアー", // DRAFT (read aloud: the bubble's name)
   "tour.stepOf": "{n} / {total}", // read aloud for the step dots
   "menu.replayTour": "ツアーをもう一度",
+
+  // Sign-in box (LoginScreen.jsx, on the landing page). Was always Japanese before 2026-12-04.
+  "login.title": "ログインして始めよう",
+  "login.google": "Google でログイン", // Google's own Japanese label for its sign-in button
+  "login.note": "学校のアカウントでも、ふだんのアカウントでも使えます。",
+  "login.terms": "ログインすると{terms}と{privacy}に同意したことになります。", // {terms} / {privacy}: links
+  "login.termsLink": "利用規約",
+  "login.privacyLink": "プライバシーポリシー",
+  "login.testLogin": "テスト用ログイン",
+  "login.username": "ユーザー名",
+  "login.password": "パスワード",
+  "login.submit": "ログイン",
+  "login.submitting": "ログイン中…",
+  "login.failed": "ユーザー名かパスワードが違います",
+  "login.sessionExpired": "ログインの期限が切れました。もう一度ログインしてください。",
+  "login.oauth.expired.title": "ログインの時間が切れました",
+  "login.oauth.expired.body": "ログインの画面を長く開いたままにしたか、前の画面にもどったためです。下の「Google でログイン」をもう一度おしてください。",
+  "login.oauth.cancelled.title": "ログインがキャンセルされました",
+  "login.oauth.cancelled.body": "もう一度ためすときは、下の「Google でログイン」をおしてください。",
+  "login.oauth.other.title": "ログインできませんでした",
+  "login.oauth.other.body": "もう一度「Google でログイン」をおしてください。何回やってもできないときは、先生に知らせてください。",
+
+  // Landing page (src/components/landing/), shown to signed-out visitors
+  "landing.liveLogin": "ライブクイズに参加するには、ログインしてください。", // a /live/CODE link opened while signed out
+  "landing.loadFailed": "ページを読み込めませんでした。",
+  "landing.reload": "再読み込み",
+  "landing.nav.label": "ページの案内", // read aloud: the header links
+  "landing.nav.features": "できること",
+  "landing.nav.how": "はじめかた",
+  "landing.nav.teachers": "先生の方へ",
+  "landing.beta": "ベータ版",
+  "landing.hero.line1": "英単語を、",
+  "landing.hero.line2": "{em}覚えよう。", // {em}: landing.hero.em in mint
+  "landing.hero.em": "毎日たのしく",
+  "landing.hero.body": "Polyvo（ポリボ）は、カードで英単語を覚えるアプリです。パックを集めて自分だけのデッキを育て、毎日の復習でランクアップ。ポリアバターも集めよう！",
+  "landing.mock.label": "Polyvoの画面の例", // read aloud: a made-up example screen
+  "landing.mock.reviewBar": "マイデッキ ・ 復習",
+  "landing.mock.direction": "English → 日本語", // same in both languages
+  "landing.mock.answer": "覚えている、思い出す", // card content: Japanese in both languages
+  "landing.mock.notYet": "まだ",
+  "landing.mock.gotIt": "わかった",
+  "landing.mock.rank": "ランク {n}",
+  "landing.features.label": "FEATURES", // same in both languages
+  "landing.features.title": "Polyvoでできること",
+  "landing.f1.title": "毎日の復習でレベルアップ",
+  "landing.f1.body": "「わかった」でカードのレベルが上がり、次に出てくるまでの時間がのびます。「まだ」なら早めにもう一度。忘れかけたころに出てくるので、しっかり身につきます。",
+  "landing.f2.title": "パックを開けて、デッキを育てる",
+  "landing.f2.body": "教科書の単元ごとの教科書パックと、コア単語やテスト対策のセレクトパック。もう持っている単語は二重に入りません。",
+  "landing.f2.new": "NEW", // same in both languages
+  "landing.f2.owned": "所持済み",
+  "landing.f3.title": "自分に合ったコース",
+  "landing.f3.body": "かんたんなレベルチェックで、ちょうどいいレベルから始められます。覚えた分だけ、次のパックが届きます。",
+  "landing.f3.course": "あなたのコース",
+  "landing.f3.checked": "レベルチェック済み",
+  "landing.f3.toNext": "次のパックまで {n}%",
+  "landing.f4.title": "3つの答え方",
+  "landing.f4.body": "タップ、タイピング、手書きから選べます。スペルが正しいとボーナスEXP。音声ボタンで発音も聞けます。",
+  "landing.f4.prompt": "りんご", // card content: Japanese in both languages
+  "landing.f4.hint": "「l」が「1」に見えるかも？",
+  "landing.f5.title": "ガチャ券でポリアバターを集める",
+  "landing.f5.body": "ガチャ券は正解の数ではなく、復習した回数でもらえます。だから正直に答えるのがいちばん。季節限定のポリアバターも登場します。",
+  "landing.f5.tickets": "ガチャ券 ×{n}",
+  "landing.f6.title": "練習＆ゲーム",
+  "landing.f6.body": "マッチラッシュ、リスニング、ワードレインなど8つのゲームで、パックの単語を楽しく練習。アルファベットの書き方練習もあります。",
+  "landing.f6.game": "マッチラッシュ",
+  "landing.f6.run": "走る", // card content: Japanese in both languages
+  "landing.f6.cat": "ねこ", // card content
+  "landing.f6.river": "川", // card content
+  "landing.extras.label": "ほかにも", // read aloud: the list of small pills under the features
+  "landing.extras.1": "学習カレンダーと記録",
+  "landing.extras.2": "英和・和英の辞書検索",
+  "landing.extras.3": "英単語の発音音声",
+  "landing.extras.4": "ランクで増える10のテーマ",
+  "landing.extras.5": "クラスの週間ランキング",
+  "landing.extras.6": "iPad・パソコン・スマホ対応",
+  "landing.how.label": "HOW IT WORKS", // same in both languages
+  "landing.how.title": "はじめかた",
+  "landing.how.1.title": "ログイン",
+  "landing.how.1.body": "学校のアカウントでも、ふだんのアカウントでもOK。ニックネームを決めたら準備完了。",
+  "landing.how.2.title": "パックを選ぶ",
+  "landing.how.2.body": "コースのおすすめか、好きなパックを開けて「＋ マイデッキに追加」。",
+  "landing.how.3.title": "毎日少しずつ復習",
+  "landing.how.3.body": "1回10〜30枚。続けるほどEXPがたまり、ランクが上がります。",
+  "landing.how.science": "Polyvoは、研究で効果が確かめられている「間隔をあけた復習」と「思い出す練習」を使っています。",
+  "landing.teachers.label": "FOR TEACHERS", // same in both languages
+  "landing.teachers.title": "先生の方へ",
+  "landing.teachers.body": "先生のアカウントには「先生」タブがつきます。クラスを作って、生徒の学習を見守りましょう。",
+  "landing.teachers.1": "クラスと名簿：名簿を貼り付けるだけで生徒が自動でクラスに",
+  "landing.teachers.2": "課題：パックを選んで期限つきで出せる",
+  "landing.teachers.3": "学習状況の一覧と、クラスの苦手な単語",
+  "landing.teachers.4": "がんばった生徒にガチャ券をプレゼント",
+  "landing.teachers.5": "ライブクイズ：QRコードで参加する授業用クイズ",
+  "landing.teachers.guide": "先生向けの詳しい案内（近日公開）",
+  "landing.teachers.mockTitle": "2026 中1-A ・ 一覧",
+  "landing.teachers.days7": "7日間",
+  "landing.teachers.days30": "30日間",
+  "landing.teachers.colNumber": "番号",
+  "landing.teachers.colName": "名前",
+  "landing.teachers.colReviews": "復習",
+  "landing.teachers.colRank": "ランク",
+  "landing.teachers.colLast": "最後の学習",
+  "landing.teachers.student": "生徒 {x}", // made-up students: 生徒 A, 生徒 B …
+  "landing.teachers.today": "今日",
+  "landing.teachers.daysAgo": "{n}日前",
+  "landing.teachers.notStudied": "未学習",
+  "landing.teachers.trouble": "クラスの苦手な単語：borrow ・ through ・ weather",
+  "landing.beta.title": "ただいまベータ版です",
+  "landing.beta.body": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことは、お問い合わせから教えてください。",
+  "landing.beta.bodyNoContact": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことを、ぜひ教えてください。", // while there is no contact page
+  "landing.beta.start": "さっそく始める",
+  "landing.footer.privacy": "プライバシーポリシー",
+  "landing.footer.terms": "利用規約",
+  "landing.footer.contact": "お問い合わせ",
+  "landing.footer.copyright": "© 2026 Polyvo", // same in both languages
 };

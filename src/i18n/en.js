@@ -124,7 +124,7 @@ export default {
   "answerMode.typing": "Typing",
   "answerMode.typing.note": "Type the English word. Correct spelling = +1 EXP.",
   "answerMode.handwriting": "Handwriting",
-  "answerMode.handwriting.note": "Write the English word with an Apple Pencil. Write it correctly for +1 EXP.",
+  "answerMode.handwriting.note": "Write the English word by hand. Write it correctly for +1 EXP.",
 
   // Review and Card Sets drill: the study card and the answer area
   "review.questionEn2jp": "What is this word in Japanese?",
@@ -167,7 +167,7 @@ export default {
   "review.nothingMoreDue": "Nothing to review right now", // DRAFT
 
   // Handwriting answer mode (Apple Pencil) in reviews
-  "handwriting.hint": "Use your Apple Pencil. Write one letter in each box.",
+  "handwriting.hint": "Write one letter in each box.",
   "handwriting.boxLabel": "Letter {n}",
   "handwriting.clear": "Erase",
   "handwriting.undo": "Undo",
@@ -198,7 +198,7 @@ export default {
   "training.title": "Training",
   "training.abc.title": "Write the ABCs",
   "training.abc.description": "Practice writing the alphabet",
-  "training.abc.pencil": "Write with your Apple Pencil",
+  "training.abc.pencil": "Write one letter in each box",
   "training.abc.capitals": "Capital letters",
   "training.abc.small": "Small letters",
   "training.abc.doneCount": "{n} / 26 done",
@@ -555,7 +555,7 @@ export default {
   "about.modes.p1": "For Japanese → English cards, you can choose how to answer. Change it in My Deck, in Settings, or on the review screen (even during a review).",
   "about.modes.tap": "Tap: look at the answer, then tap \"I knew it\" or \"Still learning\"",
   "about.modes.typing": "Typing: type the English word",
-  "about.modes.handwriting": "Handwriting: write the English word with an Apple Pencil (tap \"Practice?\" to practice a letter)",
+  "about.modes.handwriting": "Handwriting: write the English word by hand (tap \"Practice?\" to practice a letter)",
   "about.modes.p2": "Spell it right for a +1 EXP bonus! Tap 🔊 to hear the word.",
   "about.modes.keys": "When typing, ↵ answers, Shift+↵ is \"I don't know,\" and ↵ or → goes to the next card.", // DRAFT
   "about.exp.heading": "EXP and Rank",
@@ -800,7 +800,7 @@ export default {
   "leaderboard.words": plural("{n} word", "{n} words"),
   "leaderboard.myPlaceWords": plural("You are #{rank} ({n} word)", "You are #{rank} ({n} words)"),
   "leaderboard.myZeroTyping": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and spell words correctly to get on the ranking. You can also switch at the top right of a review.",
-  "leaderboard.myZeroHandwriting": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and write words correctly with an Apple Pencil to get on the ranking. You can also switch at the top right of a review.",
+  "leaderboard.myZeroHandwriting": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and write words correctly to get on the ranking. You can also switch at the top right of a review.",
   "leaderboard.myPlaceShort": plural("You: #{rank} ({n} review)", "You: #{rank} ({n} reviews)"),
   "leaderboard.myZeroShort": "You: 0 reviews this week",
   "leaderboard.tiedMore": "+{n} more tied",
@@ -1572,4 +1572,118 @@ export default {
   "tour.label": "Tour", // DRAFT
   "tour.stepOf": "Step {n} of {total}", // DRAFT
   "menu.replayTour": "Show the tour again", // DRAFT
+
+  // Sign-in box (LoginScreen.jsx, on the landing page)
+  "login.title": "Sign in to get started", // DRAFT
+  "login.google": "Sign in with Google", // Google's own label for its button
+  "login.note": "Sign in with your school account or a personal one.", // DRAFT
+  "login.terms": "By signing in, you agree to the {terms} and the {privacy}.", // DRAFT
+  "login.termsLink": "Terms of Use", // DRAFT
+  "login.privacyLink": "Privacy Policy", // DRAFT
+  "login.testLogin": "Test login", // DRAFT
+  "login.username": "Username", // DRAFT
+  "login.password": "Password", // DRAFT
+  "login.submit": "Sign in", // DRAFT
+  "login.submitting": "Signing in…", // DRAFT
+  "login.failed": "Incorrect username or password.", // DRAFT
+  "login.sessionExpired": "You've been signed out. Please sign in again.", // DRAFT
+  "login.oauth.expired.title": "Your sign-in timed out", // DRAFT
+  "login.oauth.expired.body": "This happens if the sign-in page stays open too long or you go back a page. Tap \"Sign in with Google\" below to try again.", // DRAFT
+  "login.oauth.cancelled.title": "Sign-in was canceled", // DRAFT
+  "login.oauth.cancelled.body": "To try again, tap \"Sign in with Google\" below.", // DRAFT
+  "login.oauth.other.title": "We couldn't sign you in", // DRAFT
+  "login.oauth.other.body": "Tap \"Sign in with Google\" to try again. If it still doesn't work, tell your teacher.", // DRAFT
+
+  // Landing page (src/components/landing/)
+  "landing.liveLogin": "Sign in to join the Live Quiz.", // DRAFT
+  "landing.loadFailed": "Something went wrong while loading the page.", // DRAFT
+  "landing.reload": "Reload", // DRAFT
+  "landing.nav.label": "On this page", // DRAFT
+  "landing.nav.features": "Features", // DRAFT
+  "landing.nav.how": "How it works", // DRAFT
+  "landing.nav.teachers": "For teachers", // DRAFT
+  "landing.beta": "Beta", // DRAFT
+  "landing.hero.line1": "Learn English words", // DRAFT
+  "landing.hero.line2": "{em}, every day.", // DRAFT
+  "landing.hero.em": "the fun way", // DRAFT
+  "landing.hero.body": "Polyvo is a flashcard app for learning English words. Open word packs to build your own deck, review a little every day to rank up, and collect Polyavatars along the way!", // DRAFT
+  "landing.mock.label": "An example Polyvo screen", // DRAFT
+  "landing.mock.reviewBar": "My Deck · Review", // DRAFT
+  "landing.mock.direction": "English → 日本語",
+  "landing.mock.answer": "覚えている、思い出す", // card content: Japanese in both languages
+  "landing.mock.notYet": "Still learning", // DRAFT
+  "landing.mock.gotIt": "I knew it", // DRAFT
+  "landing.mock.rank": "Rank {n}", // DRAFT
+  "landing.features.label": "FEATURES",
+  "landing.features.title": "What you can do with Polyvo", // DRAFT
+  "landing.f1.title": "Level up with daily reviews", // DRAFT
+  "landing.f1.body": "Tap \"I knew it\" and the card levels up, so you'll see it less often. Tap \"Still learning\" and it comes back sooner. Each card returns just before you'd forget it, so the words really stick.", // DRAFT
+  "landing.f2.title": "Open packs and grow your deck", // DRAFT
+  "landing.f2.body": "Choose Textbook Packs that follow your textbook unit by unit, or Select Packs for core vocabulary and test prep. Words you already have are never added twice.", // DRAFT
+  "landing.f2.new": "NEW",
+  "landing.f2.owned": "Owned", // DRAFT
+  "landing.f3.title": "A course made for your level", // DRAFT
+  "landing.f3.body": "A quick level check finds the right place to start. When you've learned enough words, your next pack is ready.", // DRAFT
+  "landing.f3.course": "Your course", // DRAFT
+  "landing.f3.checked": "Level check done", // DRAFT
+  "landing.f3.toNext": "{n}% to the next pack", // DRAFT
+  "landing.f4.title": "Three ways to answer", // DRAFT
+  "landing.f4.body": "Tap, type, or write your answer by hand. Spell a word correctly for bonus EXP, and tap the speaker to hear how it's said.", // DRAFT
+  "landing.f4.prompt": "りんご", // card content: Japanese in both languages
+  "landing.f4.hint": "Your \"l\" looks like a \"1\".", // DRAFT
+  "landing.f5.title": "Collect Polyavatars with gacha tickets", // DRAFT
+  "landing.f5.body": "You earn gacha tickets by reviewing, not by getting answers right, so it always pays to be honest. Look out for limited-time seasonal Polyavatars, too.", // DRAFT
+  "landing.f5.tickets": "Gacha ticket ×{n}", // DRAFT
+  "landing.f6.title": "Train & Play", // DRAFT
+  "landing.f6.body": "Practice your words with 8 games, including Match Rush, Listening Pick and Word Rain. You can practice writing the alphabet, too.", // DRAFT
+  "landing.f6.game": "Match Rush",
+  "landing.f6.run": "走る", // card content: Japanese in both languages
+  "landing.f6.cat": "ねこ", // card content
+  "landing.f6.river": "川", // card content
+  "landing.extras.label": "And more", // DRAFT
+  "landing.extras.1": "Study calendar and stats", // DRAFT
+  "landing.extras.2": "Built-in English–Japanese dictionary", // DRAFT
+  "landing.extras.3": "Pronunciation audio", // DRAFT
+  "landing.extras.4": "New themes to unlock as you rank up", // DRAFT
+  "landing.extras.5": "Weekly class leaderboard", // DRAFT
+  "landing.extras.6": "Works on iPads, computers and phones", // DRAFT
+  "landing.how.label": "HOW IT WORKS",
+  "landing.how.title": "Get started in 3 steps", // DRAFT
+  "landing.how.1.title": "Sign in", // DRAFT
+  "landing.how.1.body": "Use your school account or a personal one. Pick a nickname, and you're all set.", // DRAFT
+  "landing.how.2.title": "Choose your packs", // DRAFT
+  "landing.how.2.body": "Open a pack from your course or any pack you like, then tap \"+ Add to My Deck.\"", // DRAFT
+  "landing.how.3.title": "Review a little every day", // DRAFT
+  "landing.how.3.body": "Just 10 to 30 cards at a time. Keep it up to earn EXP and climb the ranks.", // DRAFT
+  "landing.how.science": "Polyvo is built on spaced repetition and retrieval practice, two research-backed ways to remember more.", // DRAFT
+  "landing.teachers.label": "FOR TEACHERS",
+  "landing.teachers.title": "Polyvo in the classroom", // DRAFT
+  "landing.teachers.body": "Teacher accounts come with a Teacher tab, so you can set up classes and keep track of your students' progress.", // DRAFT
+  "landing.teachers.1": "Classes and rosters: paste in your class list, and students are added automatically", // DRAFT
+  "landing.teachers.2": "Assignments: choose a pack and set a due date", // DRAFT
+  "landing.teachers.3": "Class overview: see who's studying and which words your class finds hardest", // DRAFT
+  "landing.teachers.4": "Reward hard work with gacha tickets", // DRAFT
+  "landing.teachers.5": "Live Quiz: an in-class quiz students join by scanning a QR code", // DRAFT
+  "landing.teachers.guide": "Full teacher guide (coming soon)", // DRAFT
+  "landing.teachers.mockTitle": "2026 JHS 1-A · Overview", // DRAFT
+  "landing.teachers.days7": "Last 7 days", // DRAFT
+  "landing.teachers.days30": "Last 30 days", // DRAFT
+  "landing.teachers.colNumber": "No.", // DRAFT
+  "landing.teachers.colName": "Name", // DRAFT
+  "landing.teachers.colReviews": "Reviews", // DRAFT
+  "landing.teachers.colRank": "Rank", // DRAFT
+  "landing.teachers.colLast": "Last studied", // DRAFT
+  "landing.teachers.student": "Student {x}", // DRAFT
+  "landing.teachers.today": "Today", // DRAFT
+  "landing.teachers.daysAgo": plural("{n} day ago", "{n} days ago"), // DRAFT
+  "landing.teachers.notStudied": "Not started", // DRAFT
+  "landing.teachers.trouble": "Your class's hardest words: borrow · through · weather", // DRAFT
+  "landing.beta.title": "Polyvo is in beta", // DRAFT
+  "landing.beta.body": "We're improving Polyvo all the time. Tell us what you think, or let us know if something isn't working, on our contact page.", // DRAFT
+  "landing.beta.bodyNoContact": "We're improving Polyvo all the time, and we'd love to hear what you think!", // DRAFT
+  "landing.beta.start": "Get started", // DRAFT
+  "landing.footer.privacy": "Privacy Policy", // DRAFT
+  "landing.footer.terms": "Terms of Use", // DRAFT
+  "landing.footer.contact": "Contact", // DRAFT
+  "landing.footer.copyright": "© 2026 Polyvo",
 };

@@ -1,32 +1,32 @@
 // Username/password sign-in for test accounts (made by tools/create-test-users.mjs).
 // A username becomes an email on a fake domain: "aiden" -> aiden@polycards.test
 
+import { t } from '../i18n';
+
 export const TEST_EMAIL_DOMAIN = 'polycards.test';
-export const LOGIN_FAILED_MESSAGE = 'ユーザー名かパスワードが違います';
-// Shown on the login screen when the sign-in was lost or ran out (sessionWatch.js).
-export const SESSION_EXPIRED_MESSAGE = 'ログインの期限が切れました。もう一度ログインしてください。';
+
+// Sign-in messages (login.* in src/i18n): the sign-in box follows the landing page's language.
+// An error shown in the sign-in box: { key } for our own messages ('failed' | 'sessionExpired'),
+// or { text } for a message Supabase sent (a failed Google sign-in start).
+export const LOGIN_FAILED = { key: 'failed' };
+export const SESSION_EXPIRED = { key: 'sessionExpired' };
+export function authErrorText(error) {
+  if (!error) return null;
+  return error.key ? t(`login.${error.key}`) : error.text ?? null;
+}
 
 // Google sign-in that came back with an error (Supabase sends the student back to the site with
-// error / error_code / error_description in the address). The login screen shows one of these
-// as a notice above the Google button. The login screen is always Japanese, so the text lives here.
-export const OAUTH_NOTICES = {
-  // "OAuth state not found or expired" / "OAuth state has expired": the sign-in page was left open
-  // too long (over about 15 minutes), or the student went back to Google's account page after
-  // signing in and chose the account again (seen in the logs on 2026-11-04 / 05).
-  expired: {
-    title: 'ログインの時間が切れました',
-    body: 'ログインの画面を長く開いたままにしたか、前の画面にもどったためです。下の「Sign In with Google」をもう一度おしてください。',
-  },
-  // The student pressed キャンセル on Google's page.
-  cancelled: {
-    title: 'ログインがキャンセルされました',
-    body: 'もう一度ためすときは、下の「Sign In with Google」をおしてください。',
-  },
-  other: {
-    title: 'ログインできませんでした',
-    body: 'もう一度「Sign In with Google」をおしてください。何回やってもできないときは、先生に知らせてください。',
-  },
-};
+// error / error_code / error_description in the address). The sign-in box shows one of these
+// as a notice above the Google button.
+//  expired: "OAuth state not found or expired" / "OAuth state has expired": the sign-in page was left
+//    open too long (over about 15 minutes), or the student went back to Google's account page after
+//    signing in and chose the account again (seen in the logs on 2026-11-04 / 05).
+//  cancelled: the student pressed キャンセル on Google's page.
+export const OAUTH_NOTICE_KINDS = ['expired', 'cancelled', 'other'];
+export function oauthNotice(kind) {
+  if (!OAUTH_NOTICE_KINDS.includes(kind)) return null;
+  return { title: t(`login.oauth.${kind}.title`), body: t(`login.oauth.${kind}.body`) };
+}
 
 const OAUTH_ERROR_KEYS = ['error', 'error_code', 'error_description'];
 const STATE_ERROR_CODES = ['bad_oauth_state', 'bad_oauth_callback', 'flow_state_expired', 'flow_state_not_found'];
