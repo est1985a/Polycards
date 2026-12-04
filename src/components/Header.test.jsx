@@ -46,6 +46,12 @@ describe('GachaButton', () => {
     expect(html).toContain('ガチャ (券 3枚)');
   });
 
+  it('shows the mini gacha machine: tone outline and base, capsules in Midnight colors', () => {
+    const h = renderToStaticMarkup(<GachaButton tickets={2} onOpen={() => {}} />);
+    expect(h).toContain('data-icon="gacha-machine"');
+    expect(h).toMatch(/stroke="currentColor"/);
+    expect(h).toContain('--danger:#ff4f9a'); // Midnight pink on the capsules
+  });
   it('pulses only when asked and tickets are waiting', () => {
     expect(renderToStaticMarkup(<GachaButton tickets={2} pulse onOpen={() => {}} />)).toContain('gacha-pulse');
     expect(renderToStaticMarkup(<GachaButton tickets={0} pulse onOpen={() => {}} />)).not.toContain('gacha-pulse');

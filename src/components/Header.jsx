@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { colors, mix, fontDisplay, fontBody, gutter, headerBand, btnGhost, btnDanger, wideLayout } from '../styles/theme';
-import { CapsuleIcon } from './GachaIcons';
+import { GachaMachineIcon } from './GachaIcons';
 import LogoMark from './LogoMark';
 import { accountName } from '../lib/login';
 import { t, tx } from '../i18n';
@@ -235,7 +235,7 @@ export function AccountButton({ user, rank = null, dot = false, onSignOut, onOpe
   );
 }
 
-// Round gacha button next to the account button. With tickets waiting it turns gold and shows
+// Round gacha button next to the account button, with a mini gacha machine. With tickets waiting it turns gold and shows
 // a badge with the number; pulse: one gentle pulse (when the app opens with tickets waiting).
 export function GachaButton({ tickets = 0, pulse = false, onOpen }) {
   const has = tickets > 0;
@@ -252,7 +252,7 @@ export function GachaButton({ tickets = 0, pulse = false, onOpen }) {
         display: "flex", alignItems: "center", justifyContent: "center",
       }}
     >
-      <CapsuleIcon />
+      <GachaMachineIcon />
       {has && (
         <span
           data-badge=""
