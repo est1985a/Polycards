@@ -862,6 +862,12 @@ export default {
   "rosterPaste.doneCounts": "New: {pending} · Added now: {member} · Updated: {updated}",
   "rosterPaste.doneErrors": "Rows not added because of an error: {n}",
   "rosterPaste.close": "Close",
+  // Invites (Schools Phase 2): DRAFT, Andre to check
+  "invites.status.pending": "Invited · until {date}", // DRAFT
+  "invites.status.expired": "Expired", // DRAFT
+  "invites.status.declined": "Declined", // DRAFT
+  "invites.status.accepted": "Joined", // DRAFT
+  "invites.quotaLeft": plural("Invites left today: {n}", "Invites left today: {n}"), // DRAFT
   // Joined through a pre-filled roster (student pop-up). DRAFT (Andre to check)
   "rosterJoin.label": "You joined a class",
   "rosterJoin.title": "You're in {name}!",
@@ -1114,6 +1120,9 @@ export default {
   "errors.schoolNotVerified": "This school has no verified domain, so pasting a roster isn't available. Students can join with the class code.", // DRAFT
   "errors.studentNotInSchool": "You can only add students who are already in a class at this school. New students can join with the class code.", // DRAFT
   "errors.outsideSchoolDomain": "This isn't an email address on the school's domain.", // DRAFT
+  "errors.inviteNotFound": "This invite can't be used anymore.", // DRAFT
+  "errors.inviteExpired": "This invite has expired. Ask your teacher to send it again.", // DRAFT
+  "errors.inviteLimit": "Your school has reached today's limit of 100 invites. You can send more tomorrow.", // DRAFT
   // ライブクイズ / Live Quiz errors (approved by Andre, 2026-11-30)
   "errors.notInClass": "You're not in this class. Ask your teacher for the class code.",
   "errors.liveQuizNotFound": "There's no Live Quiz with this code. Check the code again.",

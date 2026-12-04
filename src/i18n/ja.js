@@ -856,6 +856,12 @@ export default {
   "rosterPaste.doneCounts": "新規 {pending}人・すぐ追加 {member}人・更新 {updated}人",
   "rosterPaste.doneErrors": "エラーで追加しなかった行：{n}",
   "rosterPaste.close": "とじる",
+  // 招待 (Schools Phase 2): DRAFT, Andre to check
+  "invites.status.pending": "招待中・期限 {date}", // DRAFT
+  "invites.status.expired": "期限切れ", // DRAFT
+  "invites.status.declined": "辞退", // DRAFT
+  "invites.status.accepted": "参加済み", // DRAFT
+  "invites.quotaLeft": "今日の招待：あと {n} 件", // DRAFT
   "rosterJoin.label": "クラスに入りました", // read aloud: the pop-up
   "rosterJoin.title": "{name}に入りました！",
   "rosterJoin.text": "先生が名簿に入れてくれました。本名と出席番号は、先生だけに見えます。",
@@ -1108,6 +1114,9 @@ export default {
   "errors.schoolNotVerified": "この学校には確認済みのドメインがないため、名簿の貼り付けは使えません。生徒には参加コードで参加してもらってください。",
   "errors.studentNotInSchool": "追加できるのは、この学校のクラスにいる生徒だけです。新しい生徒には参加コードで参加してもらってください。",
   "errors.outsideSchoolDomain": "学校のドメインのメールアドレスではありません。",
+  "errors.inviteNotFound": "この招待はもう使えません。", // DRAFT
+  "errors.inviteExpired": "この招待は期限が切れています。先生にもう一度招待してもらってください。", // DRAFT
+  "errors.inviteLimit": "今日の招待の上限（1校100件）に達しました。明日また招待できます。", // DRAFT: 100 = invite_daily_limit() in the SQL
   // ライブクイズ / Live Quiz errors (approved by Andre, 2026-11-30)
   "errors.notInClass": "このクラスのメンバーではありません。先生にクラスのコードを聞いてね。",
   "errors.liveQuizNotFound": "このコードのライブクイズは見つかりませんでした。コードをもう一度確かめてね。",
