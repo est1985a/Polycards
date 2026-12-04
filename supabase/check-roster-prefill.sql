@@ -51,7 +51,7 @@ begin
   select u.id, lower(u.email) into v_student, v_smail from auth.users u
   where lower(u.raw_user_meta_data->>'username') = lower(v_student_who) or lower(u.email) = lower(v_student_who);
   if v_student is null then raise exception 'No account found for STUDENT "%"', v_student_who; end if;
-  if exists (select 1 from public.teachers t where t.user_id = v_student) then
+  if public.user_is_teacher(v_student) then
     raise exception 'STUDENT "%" is a teacher. Use a student account.', v_student_who;
   end if;
 
@@ -59,7 +59,9 @@ begin
   if v_google is null then
     raise exception 'No account found for GOOGLE STUDENT "%". Put your own second Google account there (never a real student''s).', v_google_who;
   end if;
-  if exists (select 1 from public.teachers t where t.user_id = v_google) then
+  -- A teacher = a teachers row AND an approved school membership (polyvo-schools-phase1.sql); an old
+  -- teachers row left from testing sign-up doesn't make an account a teacher.
+  if public.user_is_teacher(v_google) then
     raise exception 'GOOGLE STUDENT "%" is a teacher. Use a non-teacher Google account.', v_google_who;
   end if;
   if not exists (select 1 from auth.identities i where i.user_id = v_google and i.provider = 'google') then
