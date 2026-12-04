@@ -315,6 +315,7 @@ export function PendingRosterRow({
           <ConfirmLine
             text={t(invite ? "teacher.cancelInviteConfirm" : "teacher.removePendingConfirm", { name: entry.real_name })}
             yesLabel={t(invite ? "teacher.cancelInvite" : "teacher.remove")}
+            cancelLabel={invite ? t("teacher.keepInvite") : null}
             danger
             busy={action.busy}
             onCancel={() => setMode(null)}

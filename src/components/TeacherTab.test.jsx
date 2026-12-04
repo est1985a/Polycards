@@ -430,10 +430,10 @@ describe('pre-filled roster (名簿を貼り付け)', () => {
       const pending = row(INVITES[0]);
       expect(pending).toContain('>取り消す<');
       expect(pending).toContain('>編集<');
-      expect(pending).not.toContain('>再送<');
+      expect(pending).not.toContain('>再招待<');
       for (const e of [INVITES[1], INVITES[2]]) {
         const h = row(e);
-        expect(h).toContain('>再送<');
+        expect(h).toContain('>再招待<');
         expect(h).toContain('>取り消す<');
         expect(h).not.toContain('>編集<');
       }
@@ -453,7 +453,9 @@ describe('pre-filled roster (名簿を貼り付け)', () => {
 
     it('取り消す asks first', () => {
       const h = renderToStaticMarkup(<PendingRosterRow entry={INVITES[0]} invite now={NOW} onUpdate={noop} onCancel={noop} initialMode="remove" />);
-      expect(h).toContain('一郎 さんへの招待を取り消しますか？');
+      expect(h).toContain('一郎 への招待を取り消しますか？');
+      expect(h).toContain('>取り消さない<');
+      expect(h).not.toContain('キャンセル');
     });
 
     it('English', () => {

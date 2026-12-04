@@ -27,7 +27,7 @@ describe('ClassInviteCard', () => {
 
   it('参加しない asks once, with 戻る', () => {
     const h = renderToStaticMarkup(<ClassInviteCard invite={INVITE} step="decline" />);
-    expect(h).toContain('参加しない場合、先生がもう一度招待するまで表示されません。');
+    expect(h).toContain('参加しない場合、先生がもう一度招待するまで、この招待は表示されません。');
     expect(h).toContain('>戻る<');
     expect(h).toContain('>参加しない<');
     expect(h).not.toContain('>参加する<');
