@@ -1487,6 +1487,12 @@ export default {
   "live.scanOrType": "QRコードを読むか、アカウントメニューの「ライブクイズに参加」でコードを入力してね",
   "live.qrLabel": "ライブクイズに参加するQRコード",
   "live.codeLabel": "コード",
+  "live.qrTapHint": "タップで拡大", // under the lobby QR code
+  "live.qrEnlarge": "QRコードを大きく表示", // aria-label of the lobby QR button
+  "live.qrClose": "閉じる", // × of the big QR code
+  "live.copyLink": "参加リンクをコピー", // aria-label of the address button
+  "live.copied": "コピーしました",
+  "live.copyFailed": "コピーできませんでした",
   "live.noPlayersYet": "参加を待っています…",
   "live.removeAria": "{name}を外す",
   "live.removeConfirm": "外す",

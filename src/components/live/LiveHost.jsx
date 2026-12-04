@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { colors, fontDisplay, panel, btnPrimary, btnGhost } from '../../styles/theme';
 import { liveQuizHostBoard, liveQuizStart, liveQuizEnd, liveQuizRemovePlayer } from '../../lib/api';
 import { hostTopic, liveUrl, goalLine, applyLobbyEvent, applyPlayerEvent, playerCountAfter } from '../../lib/liveQuiz';
 import { splitJoinCode } from '../../lib/classes';
 import useLiveSync from './useLiveSync';
 import LiveQr from './LiveQr';
+import QrOverlay from './QrOverlay';
 import RaceTrack from './RaceTrack';
 import Podium from './Podium';
 import AvatarPicture from '../AvatarPicture';
@@ -30,23 +31,74 @@ export function LobbyPlayer({ player, asking, onAsk, onRemove, small = false }) 
   );
 }
 
+// Copy icon (two overlapping sheets), in the current text color.
+function CopyIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+// The join address as a button: one tap copies the full https:// link. コピーしました for 2 s, or
+// コピーできませんでした with the text selected so it can be copied by hand.
+export function CopyLink({ url }) {
+  const [state, setState] = useState(null); // 'copied' | 'failed' | null
+  const textRef = useRef(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(url);
+      setState("copied");
+      timer.current = setTimeout(() => setState(null), 2000);
+    } catch (e) {
+      console.warn(e);
+      setState("failed");
+      const sel = window.getSelection?.();
+      if (sel && textRef.current) sel.selectAllChildren(textRef.current);
+    }
+  }
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 8 }}>
+      <button type="button" onClick={copy} aria-label={t("live.copyLink")} title={t("live.copyLink")}
+        style={{
+          display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "4px 12px", borderRadius: 12,
+          background: "transparent", border: `2px solid ${colors.line}`, color: colors.text, fontSize: 15, cursor: "pointer", maxWidth: "100%",
+        }}>
+        <span ref={textRef} style={{ overflowWrap: "anywhere", textAlign: "left", userSelect: "text", WebkitUserSelect: "text" }}>{url.replace(/^https?:\/\//, "")}</span>
+        <CopyIcon />
+      </button>
+      <span role="status" style={{ fontSize: 13, fontWeight: 700, color: state === "failed" ? colors.danger : colors.accentText }}>
+        {state === "copied" ? t("live.copied") : state === "failed" ? t("live.copyFailed") : ""}
+      </span>
+    </div>
+  );
+}
+
 // The lobby on the projector: the QR code, the big code and the address on one side; who has
 // joined (popping in) and スタート on the other.
-export function Lobby({ board, wide, origin, asking, onAsk, onRemove, onStart, busy }) {
+export function Lobby({ board, wide, origin, asking, onAsk, onRemove, onStart, busy, onEnlarge = () => {} }) {
   const quiz = board.quiz;
   const url = liveUrl(quiz.code, origin);
   const players = board.players ?? [];
   return (
     <div style={{ display: "grid", gap: 20, gridTemplateColumns: wide ? "minmax(300px, 400px) minmax(0, 1fr)" : "1fr", alignItems: "start" }}>
       <div style={{ ...panel, display: "grid", gap: 12, justifyItems: "center", textAlign: "center" }}>
-        <LiveQr text={url} size={wide ? 280 : 240} label={t("live.qrLabel")} />
+        <button type="button" data-qr-button="" onClick={onEnlarge} aria-label={t("live.qrEnlarge")}
+          style={{ display: "grid", justifyItems: "center", gap: 6, padding: 0, background: "transparent", border: "none", cursor: "zoom-in", color: colors.muted }}>
+          <LiveQr text={url} size={wide ? 280 : 240} label={t("live.qrLabel")} />
+          <span style={{ fontSize: 13 }}>{t("live.qrTapHint")}</span>
+        </button>
         <div>
           <div style={{ fontSize: 13, color: colors.muted }}>{t("live.codeLabel")}</div>
           <div data-live-code="" style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: wide ? 64 : 48, letterSpacing: "0.12em", color: colors.gold, lineHeight: 1.1 }}>
             {splitJoinCode(quiz.code).join(" ")}
           </div>
         </div>
-        <div style={{ fontSize: 15, color: colors.text, overflowWrap: "anywhere" }}>{url.replace(/^https?:\/\//, "")}</div>
+        <CopyLink url={url} />
         <p style={{ margin: 0, fontSize: 13, color: colors.muted, textWrap: "balance" }}>{t("live.scanOrType")}</p>
       </div>
       <div style={{ display: "grid", gap: 14 }}>
@@ -84,6 +136,7 @@ export default function LiveHost({ quizId, wide = false, onBack, onGiveTicket, o
   const [busy, setBusy] = useState(null); // 'start' | 'end' | null
   const [asking, setAsking] = useState(null); // player id whose × was tapped once
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false); // タップで拡大 (lobby only)
 
   const load = useCallback(async () => {
     try {
@@ -128,6 +181,8 @@ export default function LiveHost({ quizId, wide = false, onBack, onGiveTicket, o
   const quiz = board?.quiz;
   const goal = goalLine(quiz);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const inLobby = quiz?.status === "lobby";
+  // The big QR code is drawn only in the lobby, so it closes by itself when the quiz starts.
 
   return (
     <div style={{ display: "grid", gap: 12, textAlign: "left", paddingTop: 4 }}>
@@ -160,8 +215,9 @@ export default function LiveHost({ quizId, wide = false, onBack, onGiveTicket, o
 
       {quiz?.status === "lobby" && (
         <Lobby board={board} wide={wide} origin={origin} asking={asking} onAsk={setAsking} onRemove={remove}
-          onStart={() => run("start", () => liveQuizStart(quizId))} busy={busy === "start"} />
+          onStart={() => run("start", () => liveQuizStart(quizId))} busy={busy === "start"} onEnlarge={() => setQrOpen(true)} />
       )}
+      {inLobby && qrOpen && <QrOverlay url={liveUrl(quiz.code, origin)} code={quiz.code} onClose={() => setQrOpen(false)} />}
       {quiz?.status === "playing" && <RaceTrack board={board} wide={wide} />}
       {quiz?.status === "finished" && <Podium board={board} wide={wide} onGiveTicket={() => onGiveTicket?.(quiz)} onNewQuiz={onNewQuiz} />}
 

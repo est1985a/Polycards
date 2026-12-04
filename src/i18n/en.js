@@ -1489,6 +1489,12 @@ export default {
   "live.scanOrType": "Scan the QR code, or tap \"Join Live Quiz\" in the account menu and enter the code",
   "live.qrLabel": "QR code to join the Live Quiz",
   "live.codeLabel": "Code",
+  "live.qrTapHint": "Tap to enlarge", // DRAFT
+  "live.qrEnlarge": "Show the QR code large", // DRAFT
+  "live.qrClose": "Close", // DRAFT
+  "live.copyLink": "Copy the join link", // DRAFT
+  "live.copied": "Copied", // DRAFT
+  "live.copyFailed": "Couldn't copy", // DRAFT
   "live.noPlayersYet": "Waiting for players…",
   "live.removeAria": "Remove {name}",
   "live.removeConfirm": "Remove",

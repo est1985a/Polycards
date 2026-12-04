@@ -13,6 +13,7 @@ vi.mock('../../lib/api', () => ({
 const { Lobby, LobbyPlayer } = await import('./LiveHost');
 const { default: LiveQuizSetup } = await import('./LiveQuizSetup');
 const { default: LiveQr } = await import('./LiveQr');
+const { QrOverlayScreen } = await import('./QrOverlay');
 const { LiveJoinSteps } = await import('./LiveJoinSheet');
 const { LobbyWait, QuestionView, ScoreBar } = await import('./LivePlay');
 const { default: RaceTrack } = await import('./RaceTrack');
@@ -40,6 +41,23 @@ describe('the projector lobby', () => {
     expect(html).toContain('Yui');
     expect(html).toContain('人参加中');
     expect(html).not.toContain('disabled=""');
+  });
+  it('makes the QR code a button (タップで拡大) and the address a copy button', () => {
+    const html = renderToStaticMarkup(
+      <Lobby board={board('lobby', [])} wide origin="https://www.polyvocards.com" asking={null} onAsk={() => {}} onRemove={() => {}} onStart={() => {}} busy={false} />,
+    );
+    expect(html).toMatch(/<button[^>]*data-qr-button=""[^>]*aria-label="QRコードを大きく表示"/);
+    expect(html).toContain('タップで拡大');
+    expect(html).toContain('aria-label="参加リンクをコピー"');
+    expect(html).toContain('role="status"');
+    expect(html).not.toContain('>https://');
+  });
+  it('shows the big QR code with the code and a close button', () => {
+    const html = renderToStaticMarkup(<QrOverlayScreen url="https://www.polyvocards.com/live/ABC234" code="ABC234" onClose={() => {}} />);
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-label="閉じる"');
+    expect(html).toContain('ABC 234');
+    expect(html).toContain('<svg role="img" aria-label="ライブクイズに参加するQRコード"');
   });
   it('waits for players and keeps スタート off until someone joins', () => {
     const html = renderToStaticMarkup(
