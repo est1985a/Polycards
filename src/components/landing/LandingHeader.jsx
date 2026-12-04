@@ -35,22 +35,26 @@ export function LangSwitch({ lang, onChange }) {
 const NAV = [["features", "landing.nav.features"], ["how", "landing.nav.how"], ["teachers", "landing.nav.teachers"]];
 
 // Logo (back to the top), the section links and the language switch. On phones the links move to
-// a second row (.landing-nav in index.css).
-export default function LandingHeader({ lang, onLangChange }) {
+// a second row (.landing-nav in index.css). Other pages (/delete-account): nav={false} and the logo
+// goes to the front page (brandHref "/").
+export default function LandingHeader({ lang, onLangChange, nav = true, brandHref = "#top" }) {
   return (
     <header className="landing-inner landing-header">
       <a
-        href="#top" className="landing-brand"
+        href={brandHref} className="landing-brand"
         style={{ display: "inline-flex", alignItems: "center", gap: 10, minHeight: 44, textDecoration: "none" }}
       >
         <LogoMark height={30} />
         <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 24, letterSpacing: "0.02em" }}><Wordmark /></span>
       </a>
-      <nav aria-label={t("landing.nav.label")} className="landing-nav">
-        {NAV.map(([id, key]) => (
-          <a key={id} href={`#${id}`} className="landing-nav-link">{t(key)}</a>
-        ))}
-      </nav>
+      {nav && (
+        <nav aria-label={t("landing.nav.label")} className="landing-nav">
+          {NAV.map(([id, key]) => (
+            <a key={id} href={`#${id}`} className="landing-nav-link">{t(key)}</a>
+          ))}
+        </nav>
+      )}
+      {!nav && <span aria-hidden="true" style={{ flex: "1 1 0" }} />}
       <LangSwitch lang={lang} onChange={onLangChange} />
     </header>
   );

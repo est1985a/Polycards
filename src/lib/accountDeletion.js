@@ -60,14 +60,54 @@ export async function runDeletion(deleteAccount) {
   }
 }
 
+// Supabase's own sign-in entry on this device (sb-<project>-auth-token).
+const SUPABASE_AUTH_KEY = /^sb-[a-z0-9]+-auth-token(-code-verifier)?$/;
+
 // After the account is gone (OK, or 5 s after the done message): sign out on this device only
 // (the user no longer exists on the server) and forget everything the app kept on the device.
-// signOutLocal = () => supabase.auth.signOut({ scope: 'local' }). A sign-out error doesn't stop the
-// clean-up.
+// signOutLocal = () => supabase.auth.signOut({ scope: 'local' }). It still calls the server, which
+// answers with an error for a deleted user; supabase-js ignores 401 / 403 / 404 there, but to be
+// sure the sign-in entry is also removed here, so the next visit is always signed out.
 export async function finishDeletion({ signOutLocal, local = null, session = null }) {
-  try { await signOutLocal(); } catch (e) { console.error("Local sign-out after deletion failed:", e?.message); }
+  try {
+    const result = await signOutLocal();
+    if (result?.error) console.error("Local sign-out after deletion:", result.error.message);
+  } catch (e) {
+    console.error("Local sign-out after deletion failed:", e?.message);
+  }
   clearAppStorage(local, session);
+  try {
+    for (let i = (local?.length ?? 0) - 1; i >= 0; i--) {
+      const key = local.key(i);
+      if (key && SUPABASE_AUTH_KEY.test(key)) local.removeItem(key);
+    }
+  } catch { /* storage blocked */ }
 }
 
 // How long the done message stays before the app signs out by itself.
 export const DONE_AUTO_CLOSE_MS = 5000;
+
+// The public page /delete-account (vercel.json rewrites it to the app; App shows the page).
+export function isDeleteAccountPath(pathname) {
+  return pathname === '/delete-account' || pathname === '/delete-account/';
+}
+
+// サインインして削除する on that page: remembered for this tab (sessionStorage) through the Google
+// sign-in, which comes back to the front page; once signed in App opens Settings with the delete
+// sheet and forgets it (take = read once and remove).
+export const DELETE_INTENT_KEY = 'polycards.deleteAccount';
+export function saveDeleteIntent(storage) {
+  try { storage?.setItem(DELETE_INTENT_KEY, '1'); } catch { /* storage blocked */ }
+}
+export function takeDeleteIntent(storage) {
+  try {
+    const wanted = storage?.getItem(DELETE_INTENT_KEY) === '1';
+    storage?.removeItem(DELETE_INTENT_KEY);
+    return wanted;
+  } catch {
+    return false;
+  }
+}
+
+// The contact address for deletions by email (teachers, or anyone who can't sign in).
+export const DELETE_CONTACT_EMAIL = 'polyvocards@gmail.com';

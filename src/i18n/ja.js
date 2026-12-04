@@ -1678,6 +1678,17 @@ export default {
 
   // Landing page (src/components/landing/), shown to signed-out visitors
   "landing.liveLogin": "ライブクイズに参加するには、ログインしてください。", // a /live/CODE link opened while signed out
+  // /delete-account (DeleteAccountPage). Andre's wording except lines marked DRAFT; what1 / what2
+  // should match section 8 of the privacy policy word for word once it exists.
+  "deletePage.title": "アカウントの削除",
+  "deletePage.howTitle": "削除のしかた", // DRAFT
+  "deletePage.how": "Polyvoにサインインして、右上のアイコン →「設定」→「アカウントを削除」から削除できます。",
+  "deletePage.start": "サインインして削除する",
+  "deletePage.whatTitle": "削除されるもの・残るもの", // DRAFT
+  "deletePage.what1": "アカウントと、学習の記録・マイデッキのカード・ポリアバター・ガチャ券・設定などのデータは、すべてすぐに削除されます。元に戻すことはできません。", // DRAFT
+  "deletePage.what2": "先生が入力したクラス名簿の行（名前・出席番号・メールアドレス）は、先生が削除するまでクラスに残ります。", // DRAFT
+  "deletePage.contactTitle": "サインインできないとき・先生のアカウント", // DRAFT
+  "deletePage.contact": "{email} まで、アカウントのメールアドレスを書いてご連絡ください。本人確認のうえ、30日以内に削除します。",
   "landing.loadFailed": "ページを読み込めませんでした。",
   "landing.reload": "再読み込み",
   "landing.nav.label": "ページの案内", // read aloud: the header links

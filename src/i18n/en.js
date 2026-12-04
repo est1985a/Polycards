@@ -1678,6 +1678,17 @@ export default {
 
   // Landing page (src/components/landing/)
   "landing.liveLogin": "Sign in to join the Live Quiz.", // DRAFT
+  // /delete-account (DeleteAccountPage). Every line is a DRAFT for Andre to check; what1 / what2
+  // should match section 8 of the privacy policy once it exists.
+  "deletePage.title": "Delete your Polyvo account", // DRAFT
+  "deletePage.howTitle": "How to delete your account", // DRAFT
+  "deletePage.how": "Sign in to Polyvo, then tap the icon at the top right → \"Settings\" → \"Delete account\".", // DRAFT
+  "deletePage.start": "Sign in to delete", // DRAFT
+  "deletePage.whatTitle": "What is deleted and what stays", // DRAFT
+  "deletePage.what1": "Your account and all its data (study records, My Deck cards, Polyavatars, gacha tickets, settings and more) are deleted right away. This can't be undone.", // DRAFT
+  "deletePage.what2": "The class roster line your teacher typed in (name, student number and email address) stays in the class until your teacher removes it.", // DRAFT
+  "deletePage.contactTitle": "If you can't sign in, or for a teacher account", // DRAFT
+  "deletePage.contact": "Email {email} with the email address of your account. We will check that it's you and delete the account within 30 days.", // DRAFT
   "landing.loadFailed": "Something went wrong while loading the page.", // DRAFT
   "landing.reload": "Reload", // DRAFT
   "landing.nav.label": "On this page", // DRAFT

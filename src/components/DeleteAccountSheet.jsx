@@ -68,8 +68,9 @@ export function DeleteAccountBody({
 }
 
 // アカウントを削除 (from Settings). onDelete(): deleteMyAccount(); onDeleted(): sign out and clean up
-// (App); onClose(): only while nothing is happening. teacher: open on the teacher note (e.g. from the
-// /delete-account page on a teacher account).
+// (App); onClose(): only while nothing is happening. teacher: the teacher note instead of the form
+// (also when the teacher check arrives after the sheet opened, e.g. right after sign-in from the
+// /delete-account page).
 export default function DeleteAccountSheet({ counts, inClass = false, teacher = false, onDelete, onDeleted, onClose }) {
   const [phase, setPhase] = useState(teacher ? "teacher" : "form");
   const [ticked, setTicked] = useState(false);
@@ -109,7 +110,7 @@ export default function DeleteAccountSheet({ counts, inClass = false, teacher = 
   return (
     <SheetFrame titleId="delete-account-title" title={t("deleteAccount.title")} onClose={onClose} locked={locked}>
       <DeleteAccountBody
-        phase={phase} ticked={ticked} confirming={confirming} error={error} counts={counts} inClass={inClass}
+        phase={teacher && phase === "form" ? "teacher" : phase} ticked={ticked} confirming={confirming} error={error} counts={counts} inClass={inClass}
         onTick={(on) => { setTicked(on); if (!on) setConfirming(false); }}
         onAsk={() => { setError(null); setConfirming(true); }}
         onCancelAsk={() => setConfirming(false)}

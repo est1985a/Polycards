@@ -90,6 +90,14 @@ describe('finishDeletion', () => {
     expect(local.keys()).toEqual(['keep']);
     expect(session.keys()).toEqual([]);
   });
+  it('also removes Supabase\'s sign-in entry, in case the sign-out call failed', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const local = memoryStorage({ 'sb-erhudovlvqynpkmtgsef-auth-token': '{}', 'polycards.lang': 'en', 'sb-other': 'x', keep: '1' });
+    await finishDeletion({ signOutLocal: async () => ({ error: { message: 'session_not_found' } }), local });
+    expect(local.keys().sort()).toEqual(['keep', 'sb-other']);
+    error.mockRestore();
+  });
+
   it('still clears storage when the sign-out fails', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const local = memoryStorage({ 'polycards.theme': 'pizza' });

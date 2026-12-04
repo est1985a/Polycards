@@ -66,7 +66,7 @@ import JoinClassSheet from './components/JoinClassSheet';
 import LiveJoinSheet from './components/live/LiveJoinSheet';
 import LivePlay from './components/live/LivePlay';
 import { peekLiveCode, clearLiveCode } from './lib/liveQuiz';
-import { isTeacherAccount, finishDeletion } from './lib/accountDeletion';
+import { isTeacherAccount, finishDeletion, isDeleteAccountPath, saveDeleteIntent, takeDeleteIntent } from './lib/accountDeletion';
 import DeleteAccountSheet from './components/DeleteAccountSheet';
 import TeacherSignupSheet from './components/TeacherSignupSheet';
 import AdminScreen from './components/AdminScreen';
@@ -170,8 +170,10 @@ function App() {
   // Schools (supabase/polyvo-schools-phase1.sql): my_school_status() for the account menu, and 先生として登録.
   const [schoolStatus, setSchoolStatus] = useState(null);
   const [signupOpen, setSignupOpen] = useState(false);
-  // アカウントを削除 (Settings → アカウント): the sheet is open.
+  // アカウントを削除 (Settings → アカウント): the sheet is open. publicPage: the public
+  // /delete-account page is showing (vercel.json rewrites it to the app; shown signed in or out).
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [publicPage, setPublicPage] = useState(() => (isDeleteAccountPath(window.location.pathname) ? "deleteAccount" : null));
   const [myClasses, setMyClasses] = useState(null);
   // クラス tab: the class shown, remembered per account on this device ({ userId, classId }).
   const [classChoice, setClassChoice] = useState(null);
@@ -591,6 +593,12 @@ function App() {
     const onVisible = () => { if (document.visibilityState === "visible") loadCourse(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // サインインして削除する on /delete-account: once signed in (Google comes back to the front page in
+  // the same tab; a test account signs in on the page itself) open Settings with the delete sheet.
+  useEffect(() => {
+    if (session) openDeleteFromIntent();
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gacha status: when the app opens, after every review (the dashboard is shown again),
@@ -1248,11 +1256,28 @@ function App() {
         session: window.sessionStorage,
       });
     } finally { loggingOutRef.current = false; }
+    setSession(null); // in case SIGNED_OUT didn't come (the sign-out call failed)
     setThemeKey(DEFAULT_THEME);
     goHome();
     setTrainingDone(new Set());
     setTrainingRewards(null);
   };
+  // The wish from /delete-account (sessionStorage, read once): leave the page for the app's front
+  // address and open Settings with the delete sheet (teachers get the teacher note in it).
+  function openDeleteFromIntent() {
+    if (!takeDeleteIntent(tabStorage())) return;
+    setPublicPage(null);
+    if (isDeleteAccountPath(window.location.pathname)) window.history.replaceState(window.history.state, "", "/");
+    openSettings();
+    setDeleteOpen(true);
+  }
+  // サインインして削除する: remember the wish; already signed in = straight there. Signed out, the page
+  // shows the sign-in box and the effect above takes over after sign-in.
+  const startDeleteFromPage = () => {
+    saveDeleteIntent(tabStorage());
+    if (session) openDeleteFromIntent();
+  };
+
   // The delete button: a held まだ / わかった answer (a review kept under settings) is dropped, not
   // sent: the account is about to go.
   const deleteAccount = () => {
@@ -1745,17 +1770,24 @@ function App() {
   const screen = authScreen({ authChecked, session, liveCode: session ? null : peekLiveCode(tabStorage()) });
   const pageBackground = <div className="app-backdrop" aria-hidden="true" />;
   if (screen === "wait") return pageBackground;
+  const loginProps = {
+    error: authErrorText(authError), notice: oauthNotice(oauthNoticeKind),
+    onGoogleLogin: handleGoogleLogin, onPasswordLogin: handlePasswordLogin,
+  };
+  if (publicPage === "deleteAccount") {
+    return (
+      <LandingBoundary fallback={pageBackground}>
+        <Suspense fallback={pageBackground}>
+          <SignedOut mode="deleteAccount" lang={lang} onLangChange={changeLang} login={loginProps} signedIn={!!session} onStart={startDeleteFromPage} />
+        </Suspense>
+      </LandingBoundary>
+    );
+  }
   if (screen !== "app") {
     return (
       <LandingBoundary fallback={pageBackground}>
         <Suspense fallback={pageBackground}>
-          <SignedOut
-            mode={screen} lang={lang} onLangChange={changeLang}
-            login={{
-              error: authErrorText(authError), notice: oauthNotice(oauthNoticeKind),
-              onGoogleLogin: handleGoogleLogin, onPasswordLogin: handlePasswordLogin,
-            }}
-          />
+          <SignedOut mode={screen} lang={lang} onLangChange={changeLang} login={loginProps} />
         </Suspense>
       </LandingBoundary>
     );
