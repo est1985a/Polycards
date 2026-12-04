@@ -94,8 +94,8 @@ describe('CardSetsTab', () => {
     const t = text(render({ screen: 'units', textbookId: 2 }));
     expect(t).toContain('Textbook Packs');
     expect(t.indexOf('Unit 1')).toBeLessThan(t.indexOf('Unit 2'));
-    expect(t).toContain('2 デッキ');
-    expect(t).toContain('0 デッキ');
+    expect(t).toContain('2 パック');
+    expect(t).toContain('0 パック');
   });
 
   it('decks: word counts, back to the textbook', () => {
@@ -118,7 +118,7 @@ describe('CardSetsTab', () => {
   });
 
   it('decks: an empty unit says so', () => {
-    expect(text(render({ screen: 'decks', textbookId: 2, unitId: 21 }))).toContain('まだデッキがありません');
+    expect(text(render({ screen: 'decks', textbookId: 2, unitId: 21 }))).toContain('まだパックがありません');
   });
 
   it('decks: rows are disabled while a deck is loading', () => {
@@ -143,7 +143,7 @@ describe('CardSetsTab', () => {
     expect(t).toContain('Select Packs');
     expect(t).toContain('セレクトパック');
     expect(t.indexOf('小学校の英語')).toBeLessThan(t.indexOf('英検'));
-    expect(t).toContain('3 デッキ'); // 英検: 1 of its own + 2 in 5級
+    expect(t).toContain('3 パック'); // 英検: 1 of its own + 2 in 5級
     expect(t).not.toContain('Coming soon');
     expect(t).not.toContain('5級'); // sub-collections only show inside
   });
@@ -152,7 +152,7 @@ describe('CardSetsTab', () => {
     const t = text(render({ screen: 'collection', collectionId: 'eiken', level: 'JHS' }, { collections: COLLECTIONS }));
     expect(t).toContain('Select Packs');
     expect(t.indexOf('5級')).toBeLessThan(t.indexOf('Mix'));
-    expect(t).toContain('2 デッキ');
+    expect(t).toContain('2 パック');
     const elem = text(render({ screen: 'collection', collectionId: 'elem' }, { collections: COLLECTIONS }));
     expect(elem.indexOf('2 色')).toBeLessThan(elem.indexOf('10 一日の生活'));
     expect(elem).toContain('16 語');

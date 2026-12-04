@@ -22,7 +22,7 @@ describe('AboutSheet', () => {
     const html = render();
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain('aria-label="閉じる (Close)"');
+    expect(html).toContain('aria-label="閉じる"');
   });
 
   it('shows the title, subtitle, the intro and the ten numbered sections ①–⑩ in order', () => {
@@ -31,7 +31,7 @@ describe('AboutSheet', () => {
     expect(html).toContain('ポリボのしくみ');
     expect(html).toContain('英単語をカードで覚えるアプリです');
     expect(ABOUT.sections).toHaveLength(10);
-    const headings = ['パックを選ぶ', 'コース', 'マイデッキで復習', '正直に答えよう', '答え方を選ぶ', 'EXPとランク', 'ガチャ券とポリアバター', '練習＆ゲーム', 'クラス', '自分の記録'];
+    const headings = ['パックを選ぶ', 'コース', 'マイデッキで復習', '正直に答えよう', '答え方を選ぶ', 'EXPとランク', 'ガチャ券とポリアバター', '練習＆ゲーム', 'クラス', '学習の記録'];
     let last = -1;
     headings.forEach((heading, i) => {
       const at = html.search(new RegExp(`<h3[^>]*><span aria-hidden="true"[^>]*>[^<]+</span><span[^>]*>${String.fromCharCode(0x2460 + i)} </span>${heading}</h3>`));
@@ -70,9 +70,9 @@ describe('AboutSheet', () => {
 
   it('puts the chips between the わかった and まだ paragraphs', () => {
     const html = render();
-    const before = html.indexOf('「わかった」を押すと');
+    const before = html.indexOf('「わかった」をタップすると');
     const chips = html.indexOf('about-ladder-chip');
-    const after = html.indexOf('「まだ」を押すと');
+    const after = html.indexOf('「まだ」をタップすると');
     expect(before).toBeGreaterThan(-1);
     expect(before).toBeLessThan(chips);
     expect(chips).toBeLessThan(after);
@@ -106,7 +106,7 @@ describe('AboutSheet', () => {
 
   it('quotes the real button names in the teacher guide', () => {
     const guide = text(render({ isTeacher: true }));
-    ['＋ クラスを作る', '大きく表示', '＋ 生徒を追加', 'チケットを贈る', '＋ 課題を出す', '生徒にランキングを表示', 'CSVで保存', 'クラスに参加', '＋ 名簿を貼り付け', '名簿に追加', '参加する', '再招待', '先生として登録', '参加リクエスト', '承認する', '管理者にする', '同じドメインの先生を自動で承認'].forEach((label) => {
+    ['＋ クラスを作る', '大きく表示', '＋ 生徒を追加', 'ガチャ券を贈る', '＋ 課題を出す', '生徒にランキングを表示', 'CSVで保存', 'クラスに参加', '＋ 名簿を貼り付け', '名簿に追加', '参加する', '再招待', '先生として登録', '参加リクエスト', '承認する', '管理者にする', '同じドメインの先生を自動で承認'].forEach((label) => {
       expect(guide).toContain(label);
     });
   });

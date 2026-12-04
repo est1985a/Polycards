@@ -111,14 +111,14 @@ describe('ClassLeaderboard: typing / handwriting boards', () => {
 
   it('the zero line names the real answer-mode switch (off by default)', () => {
     const h = renderToStaticMarkup(<ClassLeaderboard board={MODE_BOARD} />);
-    expect(section(h, 'handwriting')).toContain('今週はまだ0語。「マイデッキ」の「答え方（日本語 → English）」で「手書き」をえらんで');
+    expect(section(h, 'handwriting')).toContain('今週はまだ0語。「マイデッキ」の「答え方（日本語 → English）」で「手書き」を選んで');
     const zero = { ...BOARDS, typing: { ...BOARDS.typing, me: { rank: null, count: 0 } } };
     const z = renderToStaticMarkup(<ClassLeaderboard board={{ ...MODE_BOARD, boards: zero }} />);
-    expect(section(z, 'typing')).toContain('「マイデッキ」の「答え方（日本語 → English）」で「タイピング」をえらんで');
+    expect(section(z, 'typing')).toContain('「マイデッキ」の「答え方（日本語 → English）」で「タイピング」を選んで');
     expect(section(z, 'typing')).toContain('復習画面の右上でも切りかえられます');
     setLang('en');
     const en = renderToStaticMarkup(<ClassLeaderboard board={{ ...MODE_BOARD, boards: zero }} />);
-    expect(en).toContain('On My Deck, choose &quot;Typing&quot; under &quot;How to answer (Japanese → English)&quot;');
+    expect(en).toContain('In My Deck, choose &quot;Typing&quot; under &quot;How to answer (Japanese → English)&quot;');
     expect(en).toContain('7 words');
     expect(en).toContain('+2 more tied');
   });

@@ -33,10 +33,10 @@ describe('ClassInviteCard', () => {
     expect(h).not.toContain('>参加する<');
   });
 
-  it('after an error only とじる is left', () => {
+  it('after an error only 閉じる is left', () => {
     const h = renderToStaticMarkup(<ClassInviteCard invite={INVITE} error="この招待は期限が切れています。" />);
     expect(h).toContain('この招待は期限が切れています。');
-    expect(h).toContain('>とじる<');
+    expect(h).toContain('>閉じる<');
     expect(h).not.toContain('>参加する<');
   });
 

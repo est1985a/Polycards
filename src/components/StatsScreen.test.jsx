@@ -183,7 +183,7 @@ describe('MonthCalendar', () => {
   it("shows the tapped day's reviews under the grid", () => {
     expect(text(cal())).not.toContain('レビュー');
     const html = cal({ selectedDay: '2026-10-19' });
-    expect(html).toMatch(/role="status"[^>]*>10月19日：30レビュー</);
+    expect(html).toMatch(/role="status"[^>]*>10月19日：30回</);
     expect(html).toMatch(/data-day="2026-10-19"[^>]*aria-pressed="true"/);
   });
 

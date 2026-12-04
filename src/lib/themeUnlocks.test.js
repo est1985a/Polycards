@@ -69,7 +69,7 @@ describe('newThemes / featuredUnlock', () => {
 describe('unlockLabel', () => {
   it('says from the start, unlocked or the rank needed', () => {
     expect(unlockLabel(list[0], 1)).toBe('はじめから');
-    expect(unlockLabel(list[1], 7)).toBe('ランク 5 で解放ずみ');
+    expect(unlockLabel(list[1], 7)).toBe('ランク 5 で解放済み');
     expect(unlockLabel(list[2], 7)).toBe('ランク 10 で解放');
   });
 });

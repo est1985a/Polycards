@@ -54,9 +54,9 @@ describe('SettingsScreen', () => {
   it('labels Midnight, unlocked and locked themes', () => {
     const html = render();
     expect(tile(html, 'midnight')).toContain('はじめから');
-    expect(tile(html, 'snow')).toContain('ランク 10 で解放ずみ');
+    expect(tile(html, 'snow')).toContain('ランク 10 で解放済み');
     expect(tile(html, 'pizza')).toContain('ランク 15 で解放');
-    expect(tile(html, 'pizza')).not.toContain('解放ずみ');
+    expect(tile(html, 'pizza')).not.toContain('解放済み');
   });
 
   it('marks the selected theme with an accent border and a check badge', () => {

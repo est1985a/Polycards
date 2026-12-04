@@ -18,11 +18,11 @@ describe('CollectionTile', () => {
     expect(html).not.toContain('>柴犬<');
     expect(html).toContain('aria-label="柴犬 (Shiba Inu) をつける"');
     expect(html).toMatch(/^<button/);
-    expect(html).not.toContain('つけ中');
+    expect(html).not.toContain('使用中');
   });
 
-  it('owned and worn: shows つけ中', () => {
-    expect(tile({ ...owned, equipped: true })).toContain('つけ中');
+  it('owned and worn: shows 使用中', () => {
+    expect(tile({ ...owned, equipped: true })).toContain('使用中');
   });
 
   it('not owned: a dark silhouette with no name', () => {

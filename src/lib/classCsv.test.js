@@ -61,6 +61,6 @@ describe('classCsvName', () => {
     setLang('en');
     expect(classCsvName('1年A組', 'overview', now)).toBe('1年A組_一覧_2026-10-30.csv');
     expect(classCsvName('1年A組', 'assignment', now, 'Lesson 1')).toBe('1年A組_課題_Lesson 1_2026-10-30.csv');
-    expect(classCsvName('1年A組', 'awards', now)).toBe('1年A組_チケット_2026-10-30.csv');
+    expect(classCsvName('1年A組', 'awards', now)).toBe('1年A組_ガチャ券_2026-10-30.csv');
   });
 });

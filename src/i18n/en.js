@@ -33,12 +33,12 @@ export default {
   "menu.account": "Account",
   "menu.accountNewTheme": "Account: new theme unlocked",
   "menu.rank": "Rank {n}",
-  "menu.stats": "My stats",
+  "menu.stats": "My Stats",
   "menu.joinClass": "Join a class",
   "menu.settings": "Settings",
   "menu.help": "Help",
-  "menu.signOut": "Log out",
-  "menu.signOutConfirm": "Log out?",
+  "menu.signOut": "Sign out",
+  "menu.signOutConfirm": "Sign out?",
 
   // Bottom tab bar
   "tabs.myCards": "My Deck",
@@ -60,8 +60,8 @@ export default {
   "myCards.deckNothingDue": "Nothing due",
   "myCards.remove": "Remove",
   "myCards.removing": "Removing…",
-  "myCards.removeConfirm": "Remove \"{name}\" from My Deck? Your review progress for this deck will be lost.",
-  "myCards.empty.heading": "No decks yet",
+  "myCards.removeConfirm": "Remove \"{name}\" from My Deck? Words that aren't in your other packs will lose their review progress.",
+  "myCards.empty.heading": "No packs yet",
   "myCards.empty.body": "Go to the Word Packs tab, choose a unit from your textbook, and tap \"+ Add to My Deck.\" Then you can review the cards here.",
   "myCards.empty.button": "Go to Word Packs",
 
@@ -79,8 +79,8 @@ export default {
   "stats.chartLevel": "Lv{n}",
   "stats.chartNote": "Lv7 cards come back in about 4 months. Get them right to master them!",
   // Stats page
-  "stats.open": "Open my stats",
-  "stats.openHint": "My stats",
+  "stats.open": "Open My Stats",
+  "stats.openHint": "My Stats",
   "stats.pageTitle": "My Stats",
   "stats.streakDays": "{n}-day streak",
   "stats.streakBest": plural("Best: {n} day", "Best: {n} days"),
@@ -114,13 +114,13 @@ export default {
   "stats.troubleNote": "Words you missed most in the last 30 days",
   "stats.troubleCount": plural("{n} time", "{n} times"),
   "stats.troubleEmpty": "No trouble words right now. Great job!",
-  "stats.empty": "No stats yet. Review your My Deck and your stats will show up here.",
+  "stats.empty": "No stats yet. Review the cards in My Deck and your stats will show up here.",
 
   // How-to-answer switch (My Cards and settings)
   "answerMode.title": "How to answer (Japanese → English)",
   "answerMode.label": "How to answer",
   "answerMode.tap": "Tap",
-  "answerMode.tap.note": "Look at the answer, then tap I knew it or Still learning.",
+  "answerMode.tap.note": "Look at the answer, then tap \"I knew it\" or \"Still learning.\"",
   "answerMode.typing": "Typing",
   "answerMode.typing.note": "Type the English word. Correct spelling = +1 EXP.",
   "answerMode.handwriting": "Handwriting",
@@ -144,7 +144,7 @@ export default {
   "review.notYet.ja": "", // English mode: English only
   "review.gotIt.en": "I knew it",
   "review.gotIt.ja": "", // English mode: English only
-  "review.notYetNote": "Still learning is OK! You'll see this card again soon.",
+  "review.notYetNote": "\"Still learning\" is OK! You'll see this card again soon.",
   "review.typingLabel": "Type the answer in English",
   "review.typingPlaceholder": "English",
   "review.otherMeaning": "That word has the same meaning, but it's not this card's word. Try again!",
@@ -158,9 +158,9 @@ export default {
   "review.textbookAnswer": "Textbook answer: {answer}",
   "review.spellBonus": "Spelling +1 EXP",
   "review.next": "Next",
-  "review.previousCard": "Last card",
+  "review.previousCard": "Previous card",
   "review.undo": "Undo",
-  "review.undoAria": "Undo your answer to the last card",
+  "review.undoAria": "Undo your answer to the previous card",
   "review.allCleared": "All done!",
   "review.continue": "Keep reviewing ({n})", // DRAFT
   "review.moreDue": "Cards to review now: {n}", // DRAFT
@@ -174,7 +174,7 @@ export default {
   "handwriting.submit": "Answer",
   "handwriting.reading": "Reading…",
   "handwriting.loading": "Getting ready…", // DRAFT
-  "handwriting.read": "I read: {answer}",
+  "handwriting.read": "Read as: {answer}",
   "handwriting.lenient": "Your \"{target}\" looks like \"{read}\". Write carefully!",
   "handwriting.unavailable": "Handwriting isn't ready. Please type your answer this time.",
 
@@ -208,7 +208,7 @@ export default {
 
   // Practice games: Andre's wording; lines marked DRAFT are Claude's (Andre to check)
   "games.title": "Games",
-  "games.subtitle": "Practice with Games",
+  "games.subtitle": "Practice with games",
   "games.button": "Games",
   "games.match.name": "Match Rush",
   "games.match.description": "Tap the English–Japanese pairs as fast as you can!",
@@ -252,7 +252,7 @@ export default {
   "games.choose.tickAria": "Choose {name}", // DRAFT
   "games.start": "Start",
   "games.notEnough": "Not enough words for this game",
-  "games.bestNote": "Bests are saved when you play a single pack.",
+  "games.bestNote": "Your best is only saved when you play one pack.",
   "games.noLevels": "Games don't change your My Deck levels.",
   "games.time": "Time",
   "games.correct": "Correct",
@@ -274,7 +274,7 @@ export default {
   "games.scrambleWrong": "Not quite. Tap a tile to send it back.", // DRAFT
   "games.loadFailed": "Couldn't load the words. Try again.", // DRAFT
   "games.openFor": "Games with {name}", // DRAFT
-  "games.pickerTitle": "Practice with Games",
+  "games.pickerTitle": "Practice with games",
   "games.quit": "Quit", // DRAFT
   "games.source.random": "Random from My Deck",
   "games.source.mix": plural("{n} pack", "{n} packs"), // DRAFT
@@ -298,7 +298,7 @@ export default {
   "practice.hint.baseline": "Sit the letter on the red line.",
   "practice.hint.capitalI": "Write capital I with a short line at the top and the bottom.",
   "practice.hint.dot": "Don't forget the dot on {letter}. Put it above line 2.",
-  "practice.hint.erase": "To write it again, tap \"Erase\".",
+  "practice.hint.erase": "To write it again, tap \"Erase.\"",
   "practice.hint.retry": "Please write it again.", // DRAFT
   "practice.stroke.down": "Straight down",
   "practice.stroke.across": "Left to right",
@@ -372,9 +372,9 @@ export default {
   "cardSets.levelOther": "Other",
   "cardSets.noTextbooks": "No textbooks yet.",
   "cardSets.noUnits": "No units yet.",
-  "cardSets.noDecks": "No decks yet.",
+  "cardSets.noDecks": "No packs yet.",
   "cardSets.unitCount": plural("{n} unit", "{n} units"),
-  "cardSets.deckCount": plural("{n} deck", "{n} decks"),
+  "cardSets.deckCount": plural("{n} pack", "{n} packs"),
   "cardSets.wordCount": plural("{n} word", "{n} words"),
   "cardSets.addedBadge": "Added",
   "cardSets.add": "+ Add to My Deck",
@@ -383,8 +383,8 @@ export default {
   "cardSets.adding": "Adding…",
   "cardSets.added": "✓ Added to My Deck",
   "cardSets.goToMyDeck": "Go to My Deck ›", // DRAFT
-  "cardSets.deckEmpty": "This deck has no cards yet.",
-  "cardSets.signInToAdd": "Please log in to add decks to My Deck.",
+  "cardSets.deckEmpty": "This pack has no cards yet.",
+  "cardSets.signInToAdd": "Please sign in to add packs to My Deck.",
 
   // Pack opening (DRAFT English, Andre to check)
   "pack.dialog": "Opening the pack",
@@ -454,10 +454,10 @@ export default {
   "collection.wornAvatar": "Your Polyavatar",
   "collection.notOwned": "A Polyavatar you don't have yet",
   "collection.silhouetteLabel": "?",
-  "collection.wornLabel": "{nameEn}, wearing now",
+  "collection.wornLabel": "{nameEn} (wearing)",
   "collection.equipLabel": "Wear {nameEn}",
   "collection.tapToEnlarge": "Tap to enlarge",
-  "collection.viewLarge": "View {nameEn} large", // DRAFT
+  "collection.viewLarge": "See {nameEn} bigger",
   "collection.viewerLabel": "Polyavatar", // DRAFT
   "collection.obtainedOn": ({ year, month, day } = {}) => `Unlocked: ${MONTHS[Number(month) - 1] ?? month} ${day}, ${year}`,
   "collection.specialSeries": "Special", // DRAFT
@@ -550,7 +550,7 @@ export default {
   "about.ladderLevel": "Lv{n}",
   "about.ladderMastered": "Mastered!",
   "about.honest.heading": "Answer honestly",
-  "about.honest.p1": "Be honest when you tap \"I knew it\" or \"Still learning.\" Cheating doesn't help you. You get gacha tickets for how much you review, not for right answers.",
+  "about.honest.p1": "Be honest when you tap \"I knew it\" or \"Still learning.\" Pretending you know a word doesn't help you. You get gacha tickets for how much you review, not for right answers.",
   "about.modes.heading": "Choose how to answer",
   "about.modes.p1": "For Japanese → English cards, you can choose how to answer. Change it in My Deck, in Settings, or on the review screen (even during a review).",
   "about.modes.tap": "Tap: look at the answer, then tap \"I knew it\" or \"Still learning\"",
@@ -561,9 +561,9 @@ export default {
   "about.exp.heading": "EXP and Rank",
   "about.exp.p1": "When your cards level up, you get EXP and your Rank goes up. Your Rank never goes down.",
   "about.exp.p2": "A higher Rank unlocks new themes (change them in Settings → Themes).",
-  "about.tickets.heading": "Tickets and Polyavatars",
+  "about.tickets.heading": "Gacha tickets and Polyavatars",
   "about.tickets.p1": "You get a gacha ticket every 100 reviews (up to 1 a day), every 150 spelling bonus EXP, and every 10 Ranks. Your teacher can give you tickets too. Spin the gacha and collect Polyavatars!",
-  "about.tickets.p2": "Special Polyavatars unlock every 10 ranks from Rank 80.", // DRAFT
+  "about.tickets.p2": "Special Polyavatars unlock every 10 Ranks from Rank 80.",
   "about.training.heading": "Train & Play",
   "about.training.p1": "Practice writing the alphabet in the Train & Play tab.", // DRAFT (tab renamed)
   "about.training.p2": "Write all 26 capital letters and all 26 small letters, and you get 1 gacha ticket for each.", // DRAFT
@@ -571,8 +571,8 @@ export default {
   "about.class.heading": "Class",
   "about.class.p1": "To join your teacher's class, open the menu, tap \"Join a class,\" and enter the join code from your teacher.",
   "about.class.p2": "In the Class tab, you can see this week's class ranking (words answered correctly by typing and handwriting, with nicknames, reset every Monday) and assignments from your teacher.",
-  "about.stats.heading": "My stats",
-  "about.stats.p1": "Tap the Rank and EXP card at the top of My Deck to see your study calendar and stats (or open the menu and tap \"My stats\").",
+  "about.stats.heading": "My Stats",
+  "about.stats.p1": "Tap the Rank and EXP card at the top of My Deck to see your study calendar and stats (or open the menu and tap \"My Stats\").",
   "about.tips.heading": "Tips",
   "about.tips.1": "Study a little every day. Up to {sessionSize} cards at a time (you can change this in Settings).",
   "about.tips.2": "Really try to remember before you look at the answer.",
@@ -595,7 +595,7 @@ export default {
   "teacherGuide.create.3": "Students open the menu → \"Join a class\" → enter the code → real name and student number → a class nickname → \"Join.\" (They can also use \"+ Join a class\" in the Class tab.)",
   "teacherGuide.search.heading": "Find and add students",
   "teacherGuide.search.1": "Open the class → \"Roster\" → \"+ Add student.\"",
-  "teacherGuide.search.2": "Search by username, name or email (2 or more characters). Students who have never signed in, or who aren't in a class at your school yet, can't be found (they join with the class code or a pasted roster).",
+  "teacherGuide.search.2": "Search by username, name or email (2 or more characters). Students who have never signed in, or who aren't in a class at your school yet, can't be found (they join with the join code or a pasted roster).",
   "teacherGuide.search.3": "\"Choose\" → enter their real name and student number → \"Add.\"",
   "teacherGuide.roster.heading": "Roster: real names and student numbers",
   "teacherGuide.roster.p1": "In \"Roster,\" tap \"Edit\" on a student to change their real name, student number or nickname. \"Remove\" takes them out of the class.",
@@ -618,7 +618,7 @@ export default {
   "teacherGuide.student.p1": "Tap a student's name in \"Roster\" or \"Overview\" to open their page. It shows the same stats the student sees (Rank, cards per level, study calendar). It shows effort only, never accuracy.",
   "teacherGuide.student.p2": "\"How they answer\" below it is a hint about Japanese → English cards (last 30 days).",
   "teacherGuide.honesty.gap": "It compares how often they tapped \"I knew it\" with how often they spelled the word right. A gap of 30 points or more shows \"Might be worth a check.\"",
-  "teacherGuide.honesty.speed": "If 50% or more of their \"I knew it\" taps came less than 1 second after the card appeared, it also shows \"Might be worth a check.\"",
+  "teacherGuide.honesty.speed": "If 50% or more of their \"I knew it\" answers were on cards flipped less than 1 second after they appeared, it also shows \"Might be worth a check.\"",
   "teacherGuide.honesty.data": "Each check says \"Not enough data\" until there are 30 answers.",
   "teacherGuide.honesty.note": "This is a hint, not proof. Spelling is harder than recognizing a word, so a small gap is normal. If you are worried, talk with the student.",
   "teacherGuide.overview.heading": "Overview and most missed words",
@@ -636,7 +636,7 @@ export default {
   "teacherGuide.award.3": "Students see a pop-up with your message the next time they open the app. Your gifts are listed under \"Recent tickets\" on the class page.",
   "teacherGuide.ranking.heading": "Class ranking",
   "teacherGuide.ranking.p1": "Open the class → \"Ranking\" → turn \"Show the ranking to students\" on or off. Teachers can see it even when it is off.",
-  "teacherGuide.ranking.p2": "Students are ranked by the words they answered with the correct spelling this week (Monday to Sunday), in Typing and in Handwriting. Tap answers don't count, so tapping fast doesn't move a student up. Reviews are shown small at the side. When two students have the same number, the one who reached it first is higher. Only nicknames are shown. Students with no nickname or 0 are not listed.",
+  "teacherGuide.ranking.p2": "Students are ranked by the words they answered with the correct spelling this week (Monday to Sunday), in Typing and in Handwriting. Tap answers don't count, so tapping fast doesn't move a student up. Reviews are shown small at the side. When two students have the same number, the one who reached it first is higher. Only nicknames are shown. Students with no nickname or 0 words are not listed.",
   "teacherGuide.csv.heading": "Save as CSV",
   "teacherGuide.csv.p1": "\"Save as CSV\" is in three places.",
   "teacherGuide.csv.overview": "Overview: number, name, nickname, last study, reviews, study days, streak, Rank, cards, tickets, worth a check",
@@ -683,7 +683,7 @@ export default {
   // Teacher tab: one class. DRAFT
   "teacher.roster": "Students",
   "teacher.addStudent": "+ Add student",
-  "teacher.noStudents": "No students yet. Give students the join code, or tap \"+ Add student\".",
+  "teacher.noStudents": "No students yet. Give students the join code, or tap \"+ Add student.\"",
   "teacher.colNumber": "No.",
   "teacher.colName": "Name",
   "teacher.colAccount": "Account",
@@ -697,7 +697,7 @@ export default {
   "teacher.studentNumber": "Student number",
   "teacher.studentNumberHint": "1–99 (optional)",
   "teacher.joinCode": "Join code",
-  "teacher.joinCodeHelp": "Students enter this code in the menu: Join a class.",
+  "teacher.joinCodeHelp": "Students enter this code under \"Join a class\" in the menu.",
   "teacher.copy": "Copy",
   "teacher.copied": "Copied",
   "teacher.copyFailed": "Couldn't copy",
@@ -732,7 +732,7 @@ export default {
   "teacher.searchStudentTitle": "Add a student",
   "teacher.searchTeacherTitle": "Add a teacher",
   "teacher.searchLabel": "Search by username, name or email",
-  "teacher.searchHint": "Type at least 2 letters",
+  "teacher.searchHint": "Type at least 2 characters",
   "teacher.searching": "Searching…",
   "teacher.noResults": "No one found",
   "teacher.resultsLimited": "Showing up to 20. Type more to narrow it down.",
@@ -746,7 +746,7 @@ export default {
 
   // Join a class (students, from the account menu). DRAFT
   "joinClass.title": "Join a class",
-  "joinClass.codeLabel": "Join code (6 letters)",
+  "joinClass.codeLabel": "Join code (6 characters)",
   "joinClass.codeHint": "Enter the code from your teacher.",
   "joinClass.next": "Next",
   "joinClass.checking": "Checking…",
@@ -782,6 +782,7 @@ export default {
   "classTab.join": "+ Join a class",
   "classTab.pickerLabel": "Choose a class",
   "classTab.teachers": "Teacher: {names}",
+  "classTab.teachersMany": "Teachers: {names}", // a class with 2 or more teachers
   "classTab.teacherSeparator": ", ",
   "classTab.nickname": "Nickname: {name}",
   "classTab.changeNickname": "Change",
@@ -806,8 +807,8 @@ export default {
   "leaderboard.reviewsTitle": "Most reviews",
   "leaderboard.words": plural("{n} word", "{n} words"),
   "leaderboard.myPlaceWords": plural("You are #{rank} ({n} word)", "You are #{rank} ({n} words)"),
-  "leaderboard.myZeroTyping": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and spell words correctly to get on the ranking. You can also switch at the top right of a review.",
-  "leaderboard.myZeroHandwriting": "0 words this week so far. On {deck}, choose \"{mode}\" under \"{setting}\" and write words correctly to get on the ranking. You can also switch at the top right of a review.",
+  "leaderboard.myZeroTyping": "0 words this week so far. In {deck}, choose \"{mode}\" under \"{setting}\" and spell words correctly to get on the ranking. You can also switch at the top right of a review.",
+  "leaderboard.myZeroHandwriting": "0 words this week so far. In {deck}, choose \"{mode}\" under \"{setting}\" and write words correctly to get on the ranking. You can also switch at the top right of a review.",
   "leaderboard.myPlaceShort": plural("You: #{rank} ({n} review)", "You: #{rank} ({n} reviews)"),
   "leaderboard.myZeroShort": "You: 0 reviews this week",
   "leaderboard.tiedMore": "+{n} more tied",
@@ -817,7 +818,7 @@ export default {
   "leaderboard.avatarAlt": "Polyavatar",
   "leaderboard.switch": "Show the ranking to students",
   "leaderboard.teacherOff": "The ranking is off. Students can't see it.",
-  "leaderboard.teacherNote": "Typing and Handwriting rank students by the words they answered with the correct spelling this week (Monday to Sunday). Tap answers don't count. Reviews are shown small. Students with no nickname or 0 are not shown.",
+  "leaderboard.teacherNote": "Typing and Handwriting rank students by the words they answered with the correct spelling this week (Monday to Sunday). Tap answers don't count. Reviews are shown small. Students with no nickname or 0 words are not shown.",
   "classView.leaderboard": "Ranking",
   "teacher.nicknameValue": "Nickname: {name}",
   "teacher.noNickname": "No nickname yet",
@@ -845,7 +846,7 @@ export default {
   "rosterPaste.noteNoDomain": "Each student gets an invite (no email is sent). They join the class after signing in to Polyvo with the address you paste here and tapping \"Join.\" Join codes still work too.",
   "rosterPaste.oneLine": "To add just one student, type a single line, like: 1 Taro Yamada taro@example.com",
   "rosterPaste.label": "Roster to paste",
-  "rosterPaste.placeholder": "1\tTaro Yamada\ttaro.yamada@ryukokurg.ed.jp\n2\tHanako Sato\thanako.sato@ryukokurg.ed.jp",
+  "rosterPaste.placeholder": "1\tTaro Yamada\ttaro.yamada@example.ed.jp\n2\tHanako Sato\thanako.sato@example.ed.jp",
   "rosterPaste.check": "Check",
   "rosterPaste.checking": "Checking…",
   "rosterPaste.empty": "No student rows found. Paste three columns: student number, name and email.",
@@ -872,7 +873,7 @@ export default {
   "rosterPaste.reason.noName": "No name (put the student number, name and email in that order)",
   "rosterPaste.reason.email": "This email address doesn't look right",
   "rosterPaste.reason.duplicateEmail": "The same email appears more than once",
-  "rosterPaste.reason.alreadyClaimed": "This row was already used (that account was deleted)",
+  "rosterPaste.reason.alreadyClaimed": "This student's account was deleted. Ask them to sign in again and then paste again, or give them the join code",
   "rosterPaste.reason.other": "Can't be added",
   "rosterPaste.reason.outsideSchool": "Not a school address ({domains}), so it can't be added", // DRAFT
   "rosterPaste.errorsSkipped": "Rows with an error won't be added.",
@@ -895,7 +896,7 @@ export default {
   "rosterJoin.text": "Your teacher added you to the class. Only your teachers can see your real name and student number.",
   "rosterJoin.next": "Next",
   "rosterJoin.nicknameTitle": "Choose a nickname",
-  "rosterJoin.nicknameText": "The {name} leaderboard shows your nickname, not your real name.",
+  "rosterJoin.nicknameText": "In the {name} ranking, classmates see your nickname, not your real name.",
   "rosterJoin.save": "OK",
   // Class invites (Schools Phase 2) (English reviewed by Andre, 2026-12-04)
   "classInvite.label": "Class invite",
@@ -944,11 +945,11 @@ export default {
   "award.messagePlaceholder": "e.g. Great job!",
   "award.messageCount": "{n}/60",
   "award.next": "Next",
-  "award.confirm": "Students: {students} × Tickets each: {amount} (total {total}). Give them?",
+  "award.confirm": "Give tickets? Students: {students} · Each: {amount} · Total: {total}",
   "award.back": "Back",
   "award.send": "Give",
   "award.sending": "Giving…",
-  "award.done": "Tickets sent!",
+  "award.done": "Tickets given!",
   "award.ok": "OK",
   "award.historyTitle": "Recent tickets",
   "award.historyEmpty": "No tickets given yet",
@@ -961,7 +962,7 @@ export default {
   "awardPopup.title": plural("{name} gave you {n} ticket!", "{name} gave you {n} tickets!"),
   "awardPopup.titleMany": plural("Your teachers gave you {n} ticket!", "Your teachers gave you {n} tickets!"),
   "awardPopup.message": "{name}: {text}",
-  "awardPopup.toGacha": "Go to Gacha",
+  "awardPopup.toGacha": "Go to the gacha",
   "awardPopup.close": "Close",
 
   // Teacher tab, Phase 3: class overview, class trouble words, honesty hint. DRAFT (Andre to check)
@@ -990,21 +991,21 @@ export default {
   "overview.note": "Reviews and Days cover the last {n} days; the other columns are current totals. A flag means the student's answers might be worth a check (tap a name for details).",
   "classTrouble.title": "Most missed words ({n} days)",
   "classTrouble.empty": "No missed words in this period",
-  "classTrouble.note": "Words whose first answer was Not yet or I don't know. Only words still in the student's deck and not Mastered count.",
+  "classTrouble.note": "Words whose first answer was \"Still learning\" or \"I don't know.\" Only words still in the student's My Deck and not yet Mastered count.",
   "classTrouble.students": plural("{n} student", "{n} students"),
   "classTrouble.misses": plural("{n} miss", "{n} misses"),
   "classTrouble.missCount": "×{n}",
   "classTrouble.copy": "Copy",
   "honesty.title": "How they answer ({n} days)",
   "honesty.gapLabel": "Tap vs. spelling (Japanese → English cards)",
-  "honesty.gapLine": "Got it by tapping {tap}% / Spelled correctly {typed}%",
+  "honesty.gapLine": "\"I knew it\" by tapping {tap}% / Spelled correctly {typed}%",
   "honesty.gapPoints": "Gap: {n} points",
   "honesty.gapCounts": "Tap: {tap} · Spelling: {typed}",
   "honesty.gapNotEnough": "Not enough data (tap: {tap} of {minTap}, spelling: {typed} of {minTyped})",
   "honesty.speedLabel": "Flip speed (Japanese → English cards)",
-  "honesty.speedLine": "Got it after flipping in under {sec} s: {n}%",
+  "honesty.speedLine": "\"I knew it\" on cards flipped in under {sec} s: {n}%",
   "honesty.speedCounts": "{fast} of {timed}",
-  "honesty.speedNotEnough": "Not enough data ({timed} timed Got it taps; {min} needed)",
+  "honesty.speedNotEnough": "Not enough data ({timed} timed \"I knew it\" answers; {min} needed)",
   "honesty.speedSince": "Speed is recorded from the day this feature was added.",
   "honesty.flag": "Might be worth a check",
   "honesty.noFlag": "Nothing stands out",
@@ -1044,7 +1045,7 @@ export default {
   "errors.reportFailed": "The report couldn't be sent. Please try again.", // DRAFT
   "errors.reportOpenFailed": "The report screen couldn't open. Please try again.", // DRAFT
   "errors.cardNotFound": "Couldn't find this card",
-  "errors.notSignedIn": "Please log in",
+  "errors.notSignedIn": "Please sign in",
   "errors.noTickets": "You have no gacha tickets",
   "errors.collectionComplete": "You have them all! Watch for new Polyavatars.",
   "errors.notOwned": "You don't have this Polyavatar yet",
@@ -1061,7 +1062,7 @@ export default {
   "errors.badSchoolYear": "Enter the school year as 4 digits (e.g. 2026).",
   "errors.badRealName": "Enter a name (up to 40 characters).",
   "errors.badStudentNumber": "Enter a student number from 1 to 99.",
-  "errors.queryTooShort": "Type at least 2 letters.",
+  "errors.queryTooShort": "Type at least 2 characters.",
   "errors.userNotFound": "No account found.",
   "errors.targetNotTeacher": "This person doesn't have a teacher account.",
   "errors.lastTeacher": "You can't remove the last teacher. Add another teacher first.",
@@ -1073,7 +1074,7 @@ export default {
   "errors.classFailed": "Something went wrong ({detail})",
 
   // Parts of speech
-  "pos.title": "Parts of Speech",
+  "pos.title": "What are parts of speech?",
   "pos.subtitle": "Word groups",
   "pos.chipAria": "Part of speech: {label}. Tap to learn more",
   "pos.label.noun": "noun",
@@ -1148,14 +1149,14 @@ export default {
   "errors.badDomain": "This domain doesn't look right (for example: school.ed.jp).", // DRAFT
   "errors.freeMailDomain": "Free email and phone company domains (like Gmail) can't be a school domain.", // DRAFT
   "errors.domainTaken": "Another school already uses this domain.", // DRAFT
-  "errors.schoolNotVerified": "This school has no verified domain, so pasting a roster isn't available. Students can join with the class code.", // DRAFT
-  "errors.studentNotInSchool": "You can only add students who are already in a class at this school. New students can join with the class code.", // DRAFT
+  "errors.schoolNotVerified": "This school has no verified domain, so this setting can't be turned on.",
+  "errors.studentNotInSchool": "You can only add students who are already in a class at this school. New students can join with the join code.",
   "errors.outsideSchoolDomain": "This isn't an email address on the school's domain.", // DRAFT
   "errors.inviteNotFound": "This invite is no longer available.",
   "errors.inviteExpired": "This invite has expired. Ask your teacher to invite you again.",
   "errors.inviteLimit": "Your school has reached today's limit of 100 invites. You can invite more students tomorrow.",
   // ライブクイズ / Live Quiz errors (approved by Andre, 2026-11-30)
-  "errors.notInClass": "You're not in this class. Ask your teacher for the class code.",
+  "errors.notInClass": "You're not in this class. Ask your teacher for the join code.",
   "errors.liveQuizNotFound": "There's no Live Quiz with this code. Check the code again.",
   "errors.liveQuizFinished": "This Live Quiz is already over.",
   "errors.liveRemoved": "You can't join this Live Quiz.",
@@ -1179,7 +1180,7 @@ export default {
   "assignment.percent": "{n}%",
   "assign.title": "Assignments",
   "assign.new": "+ Assign a pack",
-  "assign.empty": "No assignments yet. Choose a Word Pack with \"+ Assign a pack\".",
+  "assign.empty": "No assignments yet. Choose a Word Pack with \"+ Assign a pack.\"",
   "assign.archivedNote": "You can't add assignments to an archived class.",
   "assign.summary": "Done {done}/{total} · Added {started}",
   "assign.open": "See progress on \"{name}\"",
@@ -1192,12 +1193,12 @@ export default {
   "assign.dueLabel": "Due date (optional)",
   "assign.clearDue": "No due date",
   "assign.noteLabel": "Note (optional)",
-  "assign.notePlaceholder": "e.g. On Friday's quiz",
+  "assign.notePlaceholder": "e.g. These words are on Friday's quiz",
   "assign.noteCount": "{n}/60",
   "assign.studentsNote": "Students see it in their Class tab.",
   "assign.submit": "Assign",
   "assign.delete": "Delete",
-  "assign.deleteConfirm": "Delete this assignment? It stays in students' My Decks.",
+  "assign.deleteConfirm": "Delete this assignment? The pack stays in each student's My Deck.",
   "assign.tableTitle": "Progress by student",
   "assign.col.number": "No.",
   "assign.col.name": "Name",
@@ -1214,7 +1215,7 @@ export default {
   "myAssign.review": "Review",
   "myAssign.reviewCount": plural("Review ({n} card)", "Review ({n} cards)"),
   "myAssign.progressAria": "Progress {n}%",
-  "myAssign.showDone": "Show all done assignments ({n})",
+  "myAssign.showDone": "Show done assignments ({n})",
   "myAssign.hideDone": "Hide done assignments",
   // CSV headers and file names are always Japanese (tJa); these English entries are not used in files.
   "csv.save": "Save as CSV",
@@ -1378,8 +1379,8 @@ export default {
   "signup.registerNew": "Register a new school", // DRAFT
   "signup.schoolLine": "{prefecture} · {type}", // DRAFT
   "signup.displayName": "Display name", // DRAFT
-  "signup.displayNameHint": "The name students see (e.g. Mr. Andre). Up to 20 characters.", // DRAFT
-  "signup.displayNamePlaceholder": "e.g. Mr. Andre", // DRAFT
+  "signup.displayNameHint": "The name students see (e.g. Ms. Yamada). Up to 20 characters.",
+  "signup.displayNamePlaceholder": "e.g. Ms. Yamada",
   "signup.request": "Request to join", // DRAFT
   "signup.sending": "Sending…", // DRAFT
   "signup.back": "Back", // DRAFT
@@ -1387,7 +1388,7 @@ export default {
   "signup.schoolNameHint": "Use the official name (e.g. ABC City Junior High School).", // DRAFT
   "signup.schoolKana": "Reading in kana (optional)", // DRAFT
   "signup.schoolType": "Type of school", // DRAFT
-  "signup.choosePlaceholder": "Choose", // DRAFT
+  "signup.choosePlaceholder": "Choose one",
   "signup.next": "Next", // DRAFT
   "signup.similarTitle": "Is it one of these schools?", // DRAFT
   "signup.similarNone": "None of these: register a new school", // DRAFT
@@ -1395,14 +1396,14 @@ export default {
   "signup.newSchoolNote": "A new school can be used once a Polyvo admin has checked it. You become the school's admin.", // DRAFT
   "signup.requestSent": "Request sent. When you're approved, the Teacher tab appears.", // DRAFT
   "signup.approved": "You're now a teacher at {school}!", // DRAFT
-  "signup.schoolSent": "Your new school was sent. A Polyvo admin will check it. When it's approved, the Teacher tab appears.", // DRAFT
+  "signup.schoolSent": "Your new school has been sent for checking. A Polyvo admin will look at it, and when it's approved, the Teacher tab appears.",
   "signup.close": "Close", // DRAFT
   "school.switchLabel": "Teacher screens", // DRAFT
   "school.tabClasses": "Classes", // DRAFT
   "school.tabSchool": "School", // DRAFT
   "school.tabSchoolRequests": "School ({n})", // DRAFT
   "school.domains": "Verified domain: {domains}", // DRAFT
-  "school.noDomains": "Verified domain: none (roster paste isn't available)", // DRAFT
+  "school.noDomains": "Verified domain: none (every pasted address becomes an invite)",
   "school.autoApprove": "Approve teachers on the school's domain automatically", // DRAFT
   "school.autoApproveNote": "Turn this off if students use the same domain.", // DRAFT
   "school.requests": "Join requests", // DRAFT
@@ -1439,7 +1440,7 @@ export default {
   "admin.editDomains": "Edit domains", // DRAFT
   "admin.save": "Save", // DRAFT
   "admin.noAdmin": "No admin", // DRAFT
-  "teacher.searchSchoolOnly": "Only students already in a class at this school can be found. New students can join with the class code.", // DRAFT
+  "teacher.searchSchoolOnly": "Only students already in a class at this school can be found. New students can join with the join code.",
   // ライブクイズ / Live Quiz (Andre's wording: title, create, start, end, join, enterCode, waiting, joined,
   // goalPoints, goalClear, right, wrong, combo, winner, place, giveTicket; the rest DRAFT)
   "live.title": "Live Quiz",
@@ -1456,11 +1457,11 @@ export default {
   "live.wrong": "Not quite…",
   "live.combo": "Combo",
   "live.winner": "Winner!",
-  "live.place": ({ n, count } = {}) => `You came {n}${ordinalEnd(Number(count ?? n))}`,
+  "live.place": ({ n, count } = {}) => `You finished {n}${ordinalEnd(Number(count ?? n))}`,
   "live.setup.classOption": "{name} ({year})",
   "live.giveTicket": "Give the winner a ticket",
   "live.awardMessage": "Congratulations on winning the Live Quiz!",
-  "live.intro": "A class race! Choose packs and show the code. Students join on their iPads.",
+  "live.intro": "A class race! Choose packs and show the code. Students join on their tablets or phones.",
   "live.noStudy": "Live Quiz is a game. It doesn't change card levels or study records.",
   "live.setup.class": "Class",
   "live.setup.noClasses": "You have no classes. Make a class first.",
@@ -1479,10 +1480,10 @@ export default {
   "live.setup.tooFew": "You need at least 8 words (now {n}).",
   "live.setup.shortWords": "These words can't get 3 fair wrong choices: {list}. Add or change packs.",
   "live.setup.untickAria": "Remove {name}",
-  "live.setup.selected": "Chosen",
+  "live.setup.selected": "Selected",
   "live.creating": "Creating…",
   "live.resume": "Open the running Live Quiz",
-  "live.scanOrType": "Scan the QR code, or tap Join Live Quiz in the account menu and enter the code",
+  "live.scanOrType": "Scan the QR code, or tap \"Join Live Quiz\" in the account menu and enter the code",
   "live.qrLabel": "QR code to join the Live Quiz",
   "live.codeLabel": "Code",
   "live.noPlayersYet": "Waiting for players…",
@@ -1501,7 +1502,7 @@ export default {
   "live.progress": "{n} / {total}",
   "live.morePlayers": plural("and {n} more", "and {n} more"),
   "live.leave": "Leave",
-  "live.codeHint": "The 6-letter code on your teacher's screen",
+  "live.codeHint": "The 6-character code on your teacher's screen",
   "live.next": "Next",
   "live.checking": "Checking…",
   "live.nicknameNote": "Your class nickname is shown in the Live Quiz.",
@@ -1578,7 +1579,7 @@ export default {
   "onboarding.review": "Review", // DRAFT
   "onboarding.later": "Later", // DRAFT
   "placement.title": "Level check", // DRAFT
-  "placement.intro": "Choose the meaning of each English word. If you don't know, press \"I don't know.\" This is not a test and doesn't affect your grades. (About 2 minutes)", // DRAFT
+  "placement.intro": "Choose the meaning of each English word. If you don't know, tap \"I don't know.\" This is not a test and doesn't affect your grades. (About 2 minutes)",
   "placement.start": "Start", // DRAFT
   "placement.pickSelf": "Choose a level myself", // DRAFT
   "placement.question": "What does this word mean?", // DRAFT
@@ -1600,9 +1601,9 @@ export default {
   "tour.review": "Start your review here! A little every day is the best way to learn.", // DRAFT
   "tour.course": "This is your course. As you learn the cards, new packs arrive.", // DRAFT
   "tour.cardSets": "Textbook words and theme packs are here. You can add any pack you like.", // DRAFT
-  "tour.player": "Reviewing earns EXP, and your rank goes up.", // DRAFT
+  "tour.player": "Reviewing earns EXP, and your Rank goes up.",
   "tour.training": "Practice words with games.", // DRAFT
-  "tour.class": "Your class's assignments and rankings are here.", // DRAFT
+  "tour.class": "Your class's assignments and ranking are here.",
   "tour.about": "If you're not sure about something, look here.", // DRAFT
   "tour.gachaHint": "You got a gacha ticket! Spin the gacha here to get a Polyavatar.", // DRAFT
   "tour.next": "Next", // DRAFT
@@ -1685,7 +1686,7 @@ export default {
   "landing.extras.2": "Built-in English–Japanese dictionary", // DRAFT
   "landing.extras.3": "Pronunciation audio", // DRAFT
   "landing.extras.4": "New themes to unlock as you rank up", // DRAFT
-  "landing.extras.5": "Weekly class leaderboard", // DRAFT
+  "landing.extras.5": "Weekly class ranking",
   "landing.extras.6": "Works on iPads, computers and phones", // DRAFT
   "landing.how.label": "HOW IT WORKS",
   "landing.how.title": "Get started in 3 steps", // DRAFT
@@ -1716,7 +1717,7 @@ export default {
   "landing.teachers.student": "Student {x}", // DRAFT
   "landing.teachers.today": "Today", // DRAFT
   "landing.teachers.daysAgo": plural("{n} day ago", "{n} days ago"), // DRAFT
-  "landing.teachers.notStudied": "Not started", // DRAFT
+  "landing.teachers.notStudied": "No study",
   "landing.teachers.trouble": "Your class's hardest words: borrow · through · weather", // DRAFT
   "landing.beta.title": "Polyvo is in beta", // DRAFT
   "landing.beta.body": "We're improving Polyvo all the time. Tell us what you think, or let us know if something isn't working, on our contact page.", // DRAFT

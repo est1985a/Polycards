@@ -11,7 +11,7 @@ describe('ReviewPlanSheet', () => {
     const html = render([]);
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain('aria-label="閉じる (Close)"');
+    expect(html).toContain('aria-label="閉じる"');
   });
 
   it('shows a row per hour and a total for each day', () => {

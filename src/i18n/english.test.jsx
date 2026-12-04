@@ -42,7 +42,7 @@ describe('English mode', () => {
     const en = text(myCards());
     expect(en).toContain('Start review');
     expect(en).toContain('1 card');
-    expect(en).toContain('No decks yet');
+    expect(en).toContain('No packs yet');
     expect(en).not.toContain('復習を始める');
     setLang('ja');
     expect(text(myCards())).toContain('復習を始める');

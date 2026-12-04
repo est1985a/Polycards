@@ -36,10 +36,10 @@ const chooser = (props = {}) => renderToStaticMarkup(
     onToggle={() => {}} onTab={() => {}} onLibNavigate={() => {}} onStart={() => {}} onBack={() => {}} {...props} />,
 );
 
-describe('単語をえらぶ', () => {
+describe('単語を選ぶ', () => {
   it('header with N/5 and スタート, then Random from My Deck, then the 追加したパック | 他のパック switch', () => {
     const h = chooser();
-    expect(h).toContain('単語をえらぶ');
+    expect(h).toContain('単語を選ぶ');
     expect(h).toContain('0/5');
     expect(h).toMatch(/<button type="button" disabled=""[^>]*>スタート</);
     expect(h.indexOf('スタート')).toBeLessThan(h.indexOf('マイデッキからランダムで遊ぶ'));
@@ -68,7 +68,7 @@ describe('単語をえらぶ', () => {
     const ticked = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, name: `P${id}` }));
     const h = chooser({ ticked });
     expect(h).toContain('5/5');
-    expect(h).toMatch(/aria-checked="false" aria-label="Unit 1をえらぶ" disabled=""/);
+    expect(h).toMatch(/aria-checked="false" aria-label="Unit 1を選ぶ" disabled=""/);
   });
 
   it('shows the 追加した単語 row and each pack\'s best for this game', () => {
@@ -107,14 +107,14 @@ describe('ready screen and result', () => {
     expect(h).toContain('ベストは1つのパックで遊んだときだけ記録されます');
   });
 
-  it('result: time, ベスト更新！ when the save says so, もう一度 / もどる', () => {
+  it('result: time, ベスト更新！ when the save says so, もう一度 / 戻る', () => {
     const h = renderToStaticMarkup(<GameResult game="match" result={{ score: 0, ms: 41234 }} total={12} singlePack best={{ score: 0, ms: 50000 }}
       saved={{ best_ms: 41234, best_score: 0, plays: 3, is_new_best: true }} onAgain={() => {}} onBack={() => {}} />);
     expect(h).toContain('タイム');
     expect(h).toContain('41.2秒');
     expect(h).toContain('ベスト更新！');
     expect(h).toContain('もう一度');
-    expect(h).toContain('もどる');
+    expect(h).toContain('戻る');
   });
 
   it('result: not a new best shows the best; a failed save shows the old best and no ベスト更新！', () => {
@@ -297,7 +297,7 @@ describe('game picker and My Deck rows', () => {
     // order in the row: game button, pack name, then × at the far end
     const game = h.indexOf('aria-label="Words 1でゲーム"');
     const name = h.indexOf('Words 1</span>', game);
-    const remove = h.indexOf('aria-label="削除 (Remove)"', game);
+    const remove = h.indexOf('aria-label="削除"', game);
     expect(game).toBeLessThan(name);
     expect(name).toBeLessThan(remove);
     expect(renderToStaticMarkup(<MyCardsTab decks={[{ id: 'd1', name: 'Words 1' }]} dueRows={[]} stats={null} onReview={() => {}} />)).not.toContain('でゲーム');
