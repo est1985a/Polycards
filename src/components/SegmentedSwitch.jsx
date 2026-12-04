@@ -3,13 +3,15 @@ import { colors, fontBody } from '../styles/theme';
 // A pill-shaped segmented switch, the same look as LevelSwitch (used by the teacher's class page:
 // 一覧 / 名簿 and 7日間 / 30日間). options: [{ value, label }]; label: read aloud for the group.
 // fit: each button as wide as its label needs, with less padding (the class page's four views on a phone).
-export default function SegmentedSwitch({ options, value, onChange, label, fit = false }) {
+// wrap: a label may break onto two lines when the row has no room (the pack sort switch in English on a
+// phone), so the switch never makes the page wider than the screen.
+export default function SegmentedSwitch({ options, value, onChange, label, fit = false, wrap = false }) {
   return (
     <div
       role="group"
       aria-label={label}
       style={{
-        display: "flex", gap: 4, padding: 4, borderRadius: 999,
+        display: "flex", gap: 4, padding: 4, borderRadius: wrap ? 28 : 999, minWidth: 0,
         background: colors.surface, border: `2px solid ${colors.line}`,
       }}
     >
@@ -21,9 +23,11 @@ export default function SegmentedSwitch({ options, value, onChange, label, fit =
             onClick={() => onChange(o.value)}
             aria-pressed={selected}
             style={{
-              flex: fit ? "1 1 auto" : 1, minWidth: 0, minHeight: 44, padding: fit ? "0 8px" : "0 14px", borderRadius: 999, border: "none",
+              flex: fit ? "1 1 auto" : 1, minWidth: 0, minHeight: 44, padding: fit ? (wrap ? "4px 8px" : "0 8px") : "0 14px",
+              borderRadius: wrap ? 24 : 999, border: "none",
               background: selected ? colors.accent : "transparent", color: selected ? colors.accentInk : colors.muted,
-              fontFamily: fontBody, fontWeight: 700, fontSize: 15, whiteSpace: "nowrap", cursor: "pointer",
+              fontFamily: fontBody, fontWeight: 700, fontSize: 15, cursor: "pointer",
+              ...(wrap ? { whiteSpace: "normal", lineHeight: 1.15, overflowWrap: "anywhere" } : { whiteSpace: "nowrap" }),
             }}
           >
             {o.label}
