@@ -40,7 +40,7 @@ export function QrOverlayScreen({ url, code, onClose, closeRef = null }) {
       <div
         data-live-code=""
         lang="en"
-        style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: "clamp(40px, 9vh, 96px)", letterSpacing: "0.12em", color: colors.gold, lineHeight: 1.1 }}
+        style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: "clamp(32px, min(9vh, 12vw), 96px)", letterSpacing: "0.12em", color: colors.gold, lineHeight: 1.1, textAlign: "center", whiteSpace: "nowrap" }}
       >
         {splitJoinCode(code).join(" ")}
       </div>
