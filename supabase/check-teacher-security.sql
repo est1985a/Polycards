@@ -143,6 +143,17 @@ begin
       ('call internal join_code_wrong', 'select public.join_code_wrong()',                                                              'permission denied'),
       -- Pre-filled rosters (polycards-roster-prefill.sql; check-roster-prefill.sql has the full checks)
       ('add_roster_entries',         format('select public.add_roster_entries(%L, %L::jsonb)', v_class, '[]'),                          'not_teacher'),
+      -- Invites (polyvo-schools-phase2-invites.sql; check-invites.sql has the full checks)
+      ('class_invites',              format('select count(*) from public.class_invites(%L)', v_class),                                 'not_teacher'),
+      ('class_invite_quota',         format('select public.class_invite_quota(%L)', v_class),                                          'not_teacher'),
+      ('cancel_class_invite',        format('select public.cancel_class_invite(%L)', v_fake),                                          'not_teacher'),
+      ('resend_class_invite',        format('select public.resend_class_invite(%L)', v_fake),                                          'not_teacher'),
+      ('accept_class_invite: made-up id', format('select public.accept_class_invite(%L)', v_fake),                                      'invite_not_found'),
+      ('decline_class_invite: made-up id', format('select public.decline_class_invite(%L)', v_fake),                                    'invite_not_found'),
+      ('read class_invite_log',      'select count(*) from public.class_invite_log',                                                    'permission denied'),
+      ('call internal invites_used_today', 'select public.invites_used_today(''f0000000-0000-4000-8000-000000000001'')',                'permission denied'),
+      ('call internal invite_daily_limit', 'select public.invite_daily_limit()',                                                       'permission denied'),
+      ('call internal roster_kind_for', format('select public.roster_kind_for(%L, ''a@b.jp'')', v_class),                              'permission denied'),
       -- Schools (polyvo-schools-phase1.sql; check-schools.sql has the full checks)
       ('my_school',                  'select public.my_school()',                                                                       'not_teacher'),
       ('decide_school_request',      format('select public.decide_school_request(%L, true)', v_student),                                'not_school_admin'),
