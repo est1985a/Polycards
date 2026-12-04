@@ -35,6 +35,8 @@ Until the function is deployed, the アカウントを削除 button shows 削除
 - `verify_jwt: true`
 - the file's contents
 
+If the button answers 401 and the function's logs show nothing (the gateway refused the token, which can happen on projects using the new JWT signing keys), deploy it again with `verify_jwt: false`. That is still safe: the function checks the token itself with `auth.getUser(token)` and only ever deletes the caller.
+
 After any change to the file, deploy it again the same way. With the CLI it would be `supabase functions deploy delete-account`.
 
 **Test:** `deleteAccountFunction.test.js` (run by `npm test`) reads the source and checks:
