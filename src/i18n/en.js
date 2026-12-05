@@ -1659,9 +1659,9 @@ export default {
   "login.title": "Sign in to get started", // DRAFT
   "login.google": "Sign in with Google", // Google's own label for its button
   "login.note": "Sign in with your school account or a personal one.", // DRAFT
-  "login.terms": "By signing in, you agree to the {terms} and the {privacy}.", // DRAFT
-  "login.termsLink": "Terms of Use", // DRAFT
-  "login.privacyLink": "Privacy Policy", // DRAFT
+  "login.terms": "By signing in, you agree to the {terms} and the {privacy}.",
+  "login.termsLink": "Terms of Use",
+  "login.privacyLink": "Privacy Policy",
   "login.testLogin": "Test login", // DRAFT
   "login.username": "Username", // DRAFT
   "login.password": "Password", // DRAFT
@@ -1770,18 +1770,18 @@ export default {
   "landing.teachers.daysAgo": plural("{n} day ago", "{n} days ago"), // DRAFT
   "landing.teachers.notStudied": "No study",
   "landing.teachers.trouble": "Your class's hardest words: borrow · through · weather", // DRAFT
-  "landing.beta.title": "Polyvo is in beta", // DRAFT
-  "landing.beta.body": "We're improving Polyvo all the time. Tell us what you think, or let us know if something isn't working: tap \"Contact\" at the bottom of this page.", // DRAFT
-  "landing.beta.bodyNoContact": "We're improving Polyvo all the time, and we'd love to hear what you think!", // DRAFT
-  "landing.beta.start": "Get started", // DRAFT
-  "landing.footer.privacy": "Privacy Policy", // DRAFT
-  "landing.footer.terms": "Terms of Use", // DRAFT
-  "landing.footer.contact": "Contact", // DRAFT
-  "landing.footer.deleteAccount": "Delete account", // DRAFT
+  "landing.beta.title": "Polyvo is in beta",
+  "landing.beta.body": "We're improving Polyvo all the time. Tell us what you think, or let us know if something isn't working: tap \"Contact\" at the bottom of this page.",
+  "landing.beta.bodyNoContact": "We're improving Polyvo all the time, and we'd love to hear what you think!",
+  "landing.beta.start": "Get started",
+  "landing.footer.privacy": "Privacy Policy",
+  "landing.footer.terms": "Terms of Use",
+  "landing.footer.contact": "Contact",
+  "landing.footer.deleteAccount": "Delete account",
   "landing.footer.copyright": "© 2026 Polyvo",
   // /privacy and /terms (LegalPage.jsx; the text itself is in src/content/legal.js)
-  "legal.privacyTitle": "Privacy Policy", // DRAFT
-  "legal.termsTitle": "Terms of Use", // DRAFT
-  "legal.tocLabel": "Contents", // DRAFT
-  "legal.linksLabel": "Privacy Policy and Terms of Use", // DRAFT
+  "legal.privacyTitle": "Privacy Policy",
+  "legal.termsTitle": "Terms of Use",
+  "legal.tocLabel": "Contents",
+  "legal.linksLabel": "Privacy Policy and Terms of Use",
 };

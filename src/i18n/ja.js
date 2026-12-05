@@ -1770,7 +1770,7 @@ export default {
   "landing.teachers.notStudied": "未学習",
   "landing.teachers.trouble": "クラスの苦手な単語：borrow ・ through ・ weather",
   "landing.beta.title": "ただいまベータ版です",
-  "landing.beta.body": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことは、お問い合わせから教えてください。",
+  "landing.beta.body": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことは、ページ下の「お問い合わせ」から教えてください。",
   "landing.beta.bodyNoContact": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことを、ぜひ教えてください。", // while there is no contact page
   "landing.beta.start": "さっそく始める",
   "landing.footer.privacy": "プライバシーポリシー",

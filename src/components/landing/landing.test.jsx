@@ -64,7 +64,7 @@ describe('LandingPage', () => {
     expect(html).toContain('href="/contact"');
     expect(html).toMatch(/href="\/delete-account"[^>]*>アカウントの削除</);
     expect(html.indexOf('href="/contact"')).toBeLessThan(html.indexOf('href="/delete-account"'));
-    expect(html).toContain('お問い合わせから教えてください');
+    expect(html).toContain('「お問い合わせ」から教えてください');
   });
 
   it('uses the real pages by default (footer, terms line, beta text)', () => {
@@ -73,7 +73,7 @@ describe('LandingPage', () => {
     expect(html).toContain('href="mailto:polyvocards@gmail.com"');
     expect(html).toContain('href="/delete-account"');
     expect(html).toContain('ログインすると');
-    expect(html).toContain('お問い合わせから教えてください');
+    expect(html).toContain('「お問い合わせ」から教えてください');
   });
 
   it('has the CEFR-J credit word for word', () => {
