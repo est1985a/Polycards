@@ -16,6 +16,9 @@ const ALLOWED_FILES = new Set([
   'handwriting/HwLettersPage.jsx',
   'handwriting/HwTestRoot.jsx',
   'handwriting/selfCheck.js',
+  // The privacy policy and terms of use: Andre's final legal text in both languages, data like
+  // word content (shown on /privacy and /terms).
+  'content/legal.js',
 ]);
 
 // spelling.js clean-up rules remove Japanese punctuation, the same as spelling_normalize() in
