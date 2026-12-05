@@ -1581,23 +1581,22 @@ export default {
   "settings.courseRetest": "レベルチェックをもう一度",
   "settings.courseNote": "レベルを変えたり一時停止したりしても、マイデッキのカードやパックは消えません。", // DRAFT
 
-  // Account deletion (Settings → アカウント, DeleteAccountSheet). Wording from Andre's brief; lines
-  // marked DRAFT are Claude's.
+  // Account deletion (Settings → アカウント, DeleteAccountSheet). Reviewed by Andre (2026-12-05).
   "settings.account": "アカウント", // section with the email and アカウントを削除
   "account.delete": "アカウントを削除",
   "account.teacherNote": "先生のアカウントを削除するときは、polyvocards@gmail.com までご連絡ください。",
   "deleteAccount.title": "アカウントを削除",
-  "deleteAccount.lossIntro": "削除すると、次のものがすべて消えます。", // DRAFT
+  "deleteAccount.lossIntro": "削除すると、次のものがすべて消えます。",
   "deleteAccount.lossCards": "マイデッキのカード（{n}枚）とレベル",
   "deleteAccount.lossCardsNoCount": "マイデッキのカードとレベル",
-  "deleteAccount.lossRank": "Rank {n}・EXP",
-  "deleteAccount.lossRankNoCount": "Rank・EXP",
+  "deleteAccount.lossRank": "ランク {n} と EXP",
+  "deleteAccount.lossRankNoCount": "ランクと EXP",
   "deleteAccount.lossAvatars": "ポリアバター（{n}体）とガチャ券",
   "deleteAccount.lossAvatarsNoCount": "ポリアバターとガチャ券",
   "deleteAccount.lossStudy": "学習の記録",
-  "deleteAccount.lossClasses": "クラスへの参加",
+  "deleteAccount.lossClasses": "参加しているクラス",
   "deleteAccount.cantUndo": "削除すると、元に戻すことはできません。",
-  "deleteAccount.classNote": "クラスに入っている人は、削除する前に先生に相談してね。",
+  "deleteAccount.classNote": "削除する前に、クラスの先生に相談してね。",
   "deleteAccount.understand": "元に戻せないことがわかりました",
   "deleteAccount.button": "アカウントを削除する",
   "deleteAccount.confirm": "本当に削除しますか？",
@@ -1678,16 +1677,16 @@ export default {
 
   // Landing page (src/components/landing/), shown to signed-out visitors
   "landing.liveLogin": "ライブクイズに参加するには、ログインしてください。", // a /live/CODE link opened while signed out
-  // /delete-account (DeleteAccountPage). Andre's wording except lines marked DRAFT; what1 / what2
-  // should match section 8 of the privacy policy word for word once it exists.
+  // /delete-account (DeleteAccountPage). Reviewed by Andre (2026-12-05); what1 / what2 match
+  // section 8 of the privacy policy.
   "deletePage.title": "アカウントの削除",
-  "deletePage.howTitle": "削除のしかた", // DRAFT
-  "deletePage.how": "Polyvoにサインインして、右上のアイコン →「設定」→「アカウントを削除」から削除できます。",
+  "deletePage.howTitle": "削除のしかた",
+  "deletePage.how": "Polyvoにサインインして、右上のアイコンをタップし、「設定」→「アカウントを削除」から削除できます。",
   "deletePage.start": "サインインして削除する",
-  "deletePage.whatTitle": "削除されるもの・残るもの", // DRAFT
-  "deletePage.what1": "アカウントと、学習の記録・マイデッキのカード・ポリアバター・ガチャ券・設定などのデータは、すべてすぐに削除されます。元に戻すことはできません。", // DRAFT
-  "deletePage.what2": "先生が入力したクラス名簿の行（名前・出席番号・メールアドレス）は、先生が削除するまでクラスに残ります。", // DRAFT
-  "deletePage.contactTitle": "サインインできないとき・先生のアカウント", // DRAFT
+  "deletePage.whatTitle": "削除されるもの・残るもの",
+  "deletePage.what1": "アカウントと、学習の記録・マイデッキのカード・ポリアバター・ガチャ券・設定などのデータは、すべてすぐに削除されます。元に戻すことはできません。",
+  "deletePage.what2": "先生が登録したクラス名簿の情報（氏名・出席番号・メールアドレス）は学校の情報として残り、先生が削除できます。",
+  "deletePage.contactTitle": "サインインできないとき・先生のアカウント",
   "deletePage.contact": "{email} まで、アカウントのメールアドレスを書いてご連絡ください。本人確認のうえ、30日以内に削除します。",
   "landing.loadFailed": "ページを読み込めませんでした。",
   "landing.reload": "再読み込み",

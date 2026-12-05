@@ -30,14 +30,14 @@ describe('AccountSection (Settings)', () => {
 describe('DeleteAccountBody', () => {
   it('lists what will be lost with the student\'s numbers, and the warning', () => {
     const html = body();
-    for (const text of ['マイデッキのカード（120枚）とレベル', 'Rank 7・EXP', 'ポリアバター（3体）とガチャ券', '学習の記録', 'クラスへの参加']) {
+    for (const text of ['マイデッキのカード（120枚）とレベル', 'ランク 7 と EXP', 'ポリアバター（3体）とガチャ券', '学習の記録', '参加しているクラス']) {
       expect(html).toContain(text);
     }
     expect(html).toContain('削除すると、元に戻すことはできません。');
     expect(html).not.toContain('先生に相談してね');
   });
   it('asks students in a class to talk to their teacher first', () => {
-    expect(body({ inClass: true })).toContain('クラスに入っている人は、削除する前に先生に相談してね。');
+    expect(body({ inClass: true })).toContain('削除する前に、クラスの先生に相談してね。');
   });
   it('the delete button stays disabled until the box is ticked', () => {
     expect(deleteButton(body())).toContain('disabled=""');

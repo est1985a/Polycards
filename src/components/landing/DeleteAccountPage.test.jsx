@@ -57,10 +57,10 @@ describe('DeleteAccountPage', () => {
   it('explains how, what is deleted and the email contact', () => {
     const html = page();
     expect(html).toMatch(/<h1[^>]*>アカウントの削除<\/h1>/);
-    expect(html).toContain('右上のアイコン →「設定」→「アカウントを削除」');
+    expect(html).toContain('右上のアイコンをタップし、「設定」→「アカウントを削除」');
     expect(html).toContain('data-delete-start=""');
     expect(html).toContain('>サインインして削除する</button>');
-    expect(html).toContain('先生が削除するまでクラスに残ります');
+    expect(html).toContain('学校の情報として残り、先生が削除できます');
     expect(html).toContain('href="mailto:polyvocards@gmail.com"');
     expect(html).toContain('30日以内に削除します');
   });
