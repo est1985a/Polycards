@@ -13,7 +13,7 @@ import { singleFlight } from './lib/gacha';
 import { openScreen, leaveScreen, reviewKept } from './lib/screens';
 import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transitions';
 import { testLoginEmail, LOGIN_FAILED, SESSION_EXPIRED, authErrorText, oauthNotice, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
-import { authScreen, AUTH_WAIT_MS } from './lib/landing';
+import { authScreen, AUTH_WAIT_MS, legalPageFor } from './lib/landing';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
 import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride } from './lib/settings';
 import {
@@ -171,9 +171,12 @@ function App() {
   const [schoolStatus, setSchoolStatus] = useState(null);
   const [signupOpen, setSignupOpen] = useState(false);
   // アカウントを削除 (Settings → アカウント): the sheet is open. publicPage: the public
-  // /delete-account page is showing (vercel.json rewrites it to the app; shown signed in or out).
+  // /delete-account, /privacy or /terms page is showing (vercel.json rewrites them to the app;
+  // shown signed in or out): "deleteAccount" | "privacy" | "terms" | null.
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [publicPage, setPublicPage] = useState(() => (isDeleteAccountPath(window.location.pathname) ? "deleteAccount" : null));
+  const [publicPage, setPublicPage] = useState(() => (
+    isDeleteAccountPath(window.location.pathname) ? "deleteAccount" : legalPageFor(window.location.pathname)
+  ));
   const [myClasses, setMyClasses] = useState(null);
   // クラス tab: the class shown, remembered per account on this device ({ userId, classId }).
   const [classChoice, setClassChoice] = useState(null);
@@ -595,7 +598,7 @@ function App() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // サインインして削除する on /delete-account: once signed in (Google comes back to the front page in
+  // ログインして削除する on /delete-account: once signed in (Google comes back to the front page in
   // the same tab; a test account signs in on the page itself) open Settings with the delete sheet.
   useEffect(() => {
     if (session) openDeleteFromIntent();
@@ -1271,7 +1274,7 @@ function App() {
     openSettings();
     setDeleteOpen(true);
   }
-  // サインインして削除する: remember the wish; already signed in = straight there. Signed out, the page
+  // ログインして削除する: remember the wish; already signed in = straight there. Signed out, the page
   // shows the sign-in box and the effect above takes over after sign-in.
   const startDeleteFromPage = () => {
     saveDeleteIntent(tabStorage());
@@ -1779,6 +1782,16 @@ function App() {
       <LandingBoundary fallback={pageBackground}>
         <Suspense fallback={pageBackground}>
           <SignedOut mode="deleteAccount" lang={lang} onLangChange={changeLang} login={loginProps} signedIn={!!session} onStart={startDeleteFromPage} />
+        </Suspense>
+      </LandingBoundary>
+    );
+  }
+  // /privacy and /terms (vercel.json rewrites them to the app): readable signed in or out.
+  if (publicPage === "privacy" || publicPage === "terms") {
+    return (
+      <LandingBoundary fallback={pageBackground}>
+        <Suspense fallback={pageBackground}>
+          <SignedOut mode={publicPage} lang={lang} onLangChange={changeLang} />
         </Suspense>
       </LandingBoundary>
     );

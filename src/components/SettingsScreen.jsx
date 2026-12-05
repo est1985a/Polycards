@@ -10,6 +10,7 @@ import ToggleSwitch from './ToggleSwitch';
 import { localName } from '../lib/library';
 import { nextPackPercent } from '../lib/course';
 import { t, tx, getLang } from '../i18n';
+import LegalLinks from './LegalLinks';
 import { clearPenSeen, loadPenSeen } from '../handwriting/pointerPolicy.js';
 
 // Round badge in the bottom-right corner of a theme tile: a check (selected) or a lock (locked).
@@ -273,6 +274,7 @@ export function AccountSection({ account }) {
       {account.email && (
         <div data-account-email="" style={{ fontSize: 13, color: colors.muted, overflowWrap: "anywhere" }}>{account.email}</div>
       )}
+      <LegalLinks style={{ marginLeft: -4 }} />
       {account.teacher ? (
         <TeacherDeleteNote />
       ) : (

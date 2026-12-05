@@ -1677,16 +1677,15 @@ export default {
 
   // Landing page (src/components/landing/), shown to signed-out visitors
   "landing.liveLogin": "ライブクイズに参加するには、ログインしてください。", // a /live/CODE link opened while signed out
-  // /delete-account (DeleteAccountPage). Reviewed by Andre (2026-12-05); what1 / what2 match
-  // section 8 of the privacy policy.
+  // /delete-account (DeleteAccountPage). Reviewed by Andre (2026-12-05).
   "deletePage.title": "アカウントの削除",
   "deletePage.howTitle": "削除のしかた",
-  "deletePage.how": "Polyvoにサインインして、右上のアイコンをタップし、「設定」→「アカウントを削除」から削除できます。",
-  "deletePage.start": "サインインして削除する",
+  "deletePage.how": "Polyvoにログインして、右上のアイコンをタップし、「設定」→「アカウントを削除」から削除できます。",
+  "deletePage.start": "ログインして削除する",
   "deletePage.whatTitle": "削除されるもの・残るもの",
   "deletePage.what1": "アカウントと、学習の記録・マイデッキのカード・ポリアバター・ガチャ券・設定などのデータは、すべてすぐに削除されます。元に戻すことはできません。",
   "deletePage.what2": "先生が登録したクラス名簿の情報（氏名・出席番号・メールアドレス）は学校の情報として残り、先生が削除できます。",
-  "deletePage.contactTitle": "サインインできないとき・先生のアカウント",
+  "deletePage.contactTitle": "ログインできないとき・先生のアカウント",
   "deletePage.contact": "{email} まで、アカウントのメールアドレスを書いてご連絡ください。本人確認のうえ、30日以内に削除します。",
   "landing.loadFailed": "ページを読み込めませんでした。",
   "landing.reload": "再読み込み",
@@ -1771,11 +1770,17 @@ export default {
   "landing.teachers.notStudied": "未学習",
   "landing.teachers.trouble": "クラスの苦手な単語：borrow ・ through ・ weather",
   "landing.beta.title": "ただいまベータ版です",
-  "landing.beta.body": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことは、お問い合わせから教えてください。",
+  "landing.beta.body": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことは、ページ下の「お問い合わせ」から教えてください。",
   "landing.beta.bodyNoContact": "Polyvoはただいまベータ版で、毎日少しずつよくなっています。使ってみた感想や気づいたことを、ぜひ教えてください。", // while there is no contact page
   "landing.beta.start": "さっそく始める",
   "landing.footer.privacy": "プライバシーポリシー",
   "landing.footer.terms": "利用規約",
-  "landing.footer.contact": "お問い合わせ",
+  "landing.footer.contact": "お問い合わせ", // opens an email to polyvocards@gmail.com
+  "landing.footer.deleteAccount": "アカウントの削除",
   "landing.footer.copyright": "© 2026 Polyvo", // same in both languages
+  // /privacy and /terms (LegalPage.jsx; the text itself is in src/content/legal.js)
+  "legal.privacyTitle": "プライバシーポリシー", // page title: 〇〇 | Polyvo
+  "legal.termsTitle": "利用規約",
+  "legal.tocLabel": "目次",
+  "legal.linksLabel": "プライバシーポリシーと利用規約", // Settings → アカウント and the account menu
 };

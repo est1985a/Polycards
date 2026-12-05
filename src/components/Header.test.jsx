@@ -81,6 +81,13 @@ describe('account menu', () => {
     expect(html).not.toContain('data-account-email');
     expect(html.split('x@example.ed.jp').length - 1).toBe(1);
   });
+  it('ends with small privacy policy and terms links under ログアウト', () => {
+    const html = menu();
+    expect(html).toMatch(/role="menuitem" href="\/privacy"|href="\/privacy"[^>]*role="menuitem"/);
+    expect(html).toContain('href="/terms"');
+    expect(html.indexOf('ログアウト')).toBeLessThan(html.indexOf('href="/privacy"'));
+    expect(menu({ confirming: true })).not.toContain('href="/privacy"');
+  });
   it('shows the name and rank, then 設定, 使い方, a divider and ログアウト in the danger color', () => {
     const html = menu();
     expect(html).toContain('aiden');

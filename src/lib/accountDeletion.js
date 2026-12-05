@@ -92,7 +92,7 @@ export function isDeleteAccountPath(pathname) {
   return pathname === '/delete-account' || pathname === '/delete-account/';
 }
 
-// サインインして削除する on that page: remembered for this tab (sessionStorage) through the Google
+// ログインして削除する on that page: remembered for this tab (sessionStorage) through the Google
 // sign-in, which comes back to the front page; once signed in App opens Settings with the delete
 // sheet and forgets it (take = read once and remove).
 export const DELETE_INTENT_KEY = 'polycards.deleteAccount';

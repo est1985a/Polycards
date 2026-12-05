@@ -36,16 +36,20 @@ describe('authScreen', () => {
 
 describe('links that do not exist yet', () => {
   const none = { privacy: null, terms: null, contact: null };
-  const all = { privacy: '/privacy', terms: '/terms', contact: '/contact' };
+  const all = { privacy: '/privacy', terms: '/terms', contact: '/contact', deleteAccount: '/delete-account' };
 
   it('all three pages are still missing (January)', () => {
-    expect(LANDING_LINKS).toEqual(none);
+    expect(LANDING_LINKS).toEqual({
+      privacy: '/privacy', terms: '/terms', contact: 'mailto:polyvocards@gmail.com', deleteAccount: '/delete-account',
+    });
+    expect(showTerms()).toBe(true);
+    expect(betaTextKey()).toBe('landing.beta.body');
   });
 
   it('footer: only the pages that exist, in order', () => {
     expect(footerLinks(none)).toEqual([]);
     expect(footerLinks({ ...none, terms: '/terms' })).toEqual([{ key: 'terms', href: '/terms' }]);
-    expect(footerLinks(all).map((l) => l.key)).toEqual(['privacy', 'terms', 'contact']);
+    expect(footerLinks(all).map((l) => l.key)).toEqual(['privacy', 'terms', 'contact', 'deleteAccount']);
   });
 
   it('terms sentence: only with both pages', () => {

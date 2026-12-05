@@ -1,9 +1,19 @@
 // The landing page (src/components/landing/): what a signed-out visitor sees. Pure helpers.
 
-// The privacy policy, terms and contact pages (coming in January 2027). While a value is null its
-// link is hidden: the footer leaves it out, the sign-in box leaves out the terms sentence (it needs
-// both pages) and the beta box uses the text without お問い合わせ.
-export const LANDING_LINKS = { privacy: null, terms: null, contact: null };
+// The footer's pages: the privacy policy and terms (/privacy, /terms: LegalPage), contact (an email)
+// and account deletion (/delete-account). A null value hides its link: the footer leaves it out, the
+// sign-in box leaves out the terms sentence (it needs both pages) and the beta box uses the text
+// without お問い合わせ. Tests pass their own objects.
+export const LANDING_LINKS = {
+  privacy: '/privacy', terms: '/terms', contact: 'mailto:polyvocards@gmail.com', deleteAccount: '/delete-account',
+};
+
+// The public legal pages (vercel.json rewrites them to the app; shown signed in or out):
+// '/privacy' → 'privacy', '/terms' → 'terms' (a trailing slash is fine), anything else → null.
+export function legalPageFor(pathname) {
+  const m = /^\/(privacy|terms)\/?$/.exec(pathname ?? '');
+  return m ? m[1] : null;
+}
 
 // Which screen App shows:
 //  'wait'    getSession() hasn't answered yet (or the 5 s fallback hasn't passed): only the page
@@ -23,7 +33,7 @@ export const AUTH_WAIT_MS = 5000;
 
 // Footer links that exist, in order: [{ key, href }].
 export function footerLinks(links = LANDING_LINKS) {
-  return ['privacy', 'terms', 'contact'].filter((key) => links[key]).map((key) => ({ key, href: links[key] }));
+  return ['privacy', 'terms', 'contact', 'deleteAccount'].filter((key) => links[key]).map((key) => ({ key, href: links[key] }));
 }
 
 // The "by signing in you agree to …" sentence needs both pages.
