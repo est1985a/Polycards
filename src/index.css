@@ -727,3 +727,20 @@ html:has(.landing) { scroll-behavior: smooth; }
   html:has(.landing) { scroll-behavior: auto; }
 }
 :root[data-reduce-motion="true"]:has(.landing) { scroll-behavior: auto; }
+
+/* ---------------------------------------------------------------------------------------------
+   Legal pages (/privacy, /terms: LegalPage.jsx), inside .landing (Midnight). Tables scroll
+   sideways on a phone instead of squashing; table-of-contents links are 44 px tall.
+   --------------------------------------------------------------------------------------------- */
+.legal-section { scroll-margin-top: 12px; }
+.legal-list li::marker { color: var(--muted); font-weight: 700; }
+.legal-toc-link {
+  display: flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 8px;
+  color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none;
+}
+.legal-toc-link:hover { color: var(--text); }
+.legal-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; }
+.legal-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; line-height: 1.7; color: var(--text); }
+.legal-table th, .legal-table td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+.legal-table thead th { border-top: none; background: var(--surface2); color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.legal-table tbody th { font-weight: 700; white-space: nowrap; }

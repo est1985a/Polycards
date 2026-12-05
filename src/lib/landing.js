@@ -5,6 +5,13 @@
 // both pages) and the beta box uses the text without お問い合わせ.
 export const LANDING_LINKS = { privacy: null, terms: null, contact: null };
 
+// The public legal pages (vercel.json rewrites them to the app; shown signed in or out):
+// '/privacy' → 'privacy', '/terms' → 'terms' (a trailing slash is fine), anything else → null.
+export function legalPageFor(pathname) {
+  const m = /^\/(privacy|terms)\/?$/.exec(pathname ?? '');
+  return m ? m[1] : null;
+}
+
 // Which screen App shows:
 //  'wait'    getSession() hasn't answered yet (or the 5 s fallback hasn't passed): only the page
 //            background, so a signed-in student never sees the landing page flash by.

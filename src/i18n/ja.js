@@ -1778,4 +1778,8 @@ export default {
   "landing.footer.terms": "利用規約",
   "landing.footer.contact": "お問い合わせ",
   "landing.footer.copyright": "© 2026 Polyvo", // same in both languages
+  // /privacy and /terms (LegalPage.jsx; the text itself is in src/content/legal.js)
+  "legal.privacyTitle": "プライバシーポリシー", // page title: 〇〇 | Polyvo
+  "legal.termsTitle": "利用規約",
+  "legal.tocLabel": "目次",
 };

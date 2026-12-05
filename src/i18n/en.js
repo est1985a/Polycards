@@ -1779,4 +1779,8 @@ export default {
   "landing.footer.terms": "Terms of Use", // DRAFT
   "landing.footer.contact": "Contact", // DRAFT
   "landing.footer.copyright": "© 2026 Polyvo",
+  // /privacy and /terms (LegalPage.jsx; the text itself is in src/content/legal.js)
+  "legal.privacyTitle": "Privacy Policy", // DRAFT
+  "legal.termsTitle": "Terms of Use", // DRAFT
+  "legal.tocLabel": "Contents", // DRAFT
 };
