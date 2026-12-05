@@ -64,7 +64,7 @@ export default function LegalPage({ doc, lang, onLangChange, links = LANDING_LIN
         <main className="landing-inner landing-section">
           <article lang={lang === "en" ? "en" : "ja"} style={{ maxWidth: 760, margin: "0 auto", display: "grid", gap: 28, background: colors.surface, border: `2px solid ${colors.line}`, borderRadius: 20, padding: "28px clamp(18px, 4vw, 40px)", boxSizing: "border-box" }}>
             <header style={{ display: "grid", gap: 10 }}>
-              <h1 style={{ margin: 0, fontFamily: fontBody, fontWeight: 700, fontSize: "clamp(26px, 4.4vw, 34px)", lineHeight: 1.3, color: colors.text }}>{d.title}</h1>
+              <h1 style={{ margin: 0, fontFamily: fontBody, fontWeight: 700, fontSize: "clamp(24px, 6vw, 34px)", lineHeight: 1.3, color: colors.text, textWrap: "balance" }}>{d.title}</h1>
               <p style={{ margin: 0, fontSize: 14, color: colors.muted }}>{effectiveDateLine(lang)}</p>
               <p style={body}><Inline text={d.intro} /></p>
             </header>
