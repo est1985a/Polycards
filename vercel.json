@@ -13,6 +13,8 @@
     { "source": "/hw-letters", "destination": "/index.html" },
     { "source": "/hw-letters/", "destination": "/index.html" },
     { "source": "/live/:code", "destination": "/index.html" },
-    { "source": "/live/:code/", "destination": "/index.html" }
+    { "source": "/live/:code/", "destination": "/index.html" },
+    { "source": "/delete-account", "destination": "/index.html" },
+    { "source": "/delete-account/", "destination": "/index.html" }
   ]
 }

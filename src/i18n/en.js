@@ -1581,6 +1581,31 @@ export default {
   "settings.coursePause": "Pause", // DRAFT
   "settings.courseRetest": "Take the level check again", // DRAFT
   "settings.courseNote": "Changing the level or pausing never removes cards or packs from My Deck.", // DRAFT
+
+  // Account deletion (Settings → Account, DeleteAccountSheet). Reviewed by Andre (2026-12-05).
+  "settings.account": "Account",
+  "account.delete": "Delete account",
+  "account.teacherNote": "To delete a teacher account, email polyvocards@gmail.com.",
+  "deleteAccount.title": "Delete account",
+  "deleteAccount.lossIntro": "If you delete your account, you will lose all of this:",
+  "deleteAccount.lossCards": plural("Your {n} card in My Deck and its level", "Your {n} cards in My Deck and their levels"),
+  "deleteAccount.lossCardsNoCount": "Your cards in My Deck and their levels",
+  "deleteAccount.lossRank": "Rank {n} and your EXP",
+  "deleteAccount.lossRankNoCount": "Your Rank and EXP",
+  "deleteAccount.lossAvatars": plural("Your {n} Polyavatar and your gacha tickets", "Your {n} Polyavatars and your gacha tickets"),
+  "deleteAccount.lossAvatarsNoCount": "Your Polyavatars and your gacha tickets",
+  "deleteAccount.lossStudy": "Your study records",
+  "deleteAccount.lossClasses": "The classes you've joined",
+  "deleteAccount.cantUndo": "Once you delete your account, you can't get it back.",
+  "deleteAccount.classNote": "Talk to your teacher before you delete your account.",
+  "deleteAccount.understand": "I understand this can't be undone",
+  "deleteAccount.button": "Delete my account",
+  "deleteAccount.confirm": "Are you sure?",
+  "deleteAccount.yes": "Delete",
+  "deleteAccount.deleting": "Deleting…",
+  "deleteAccount.done": "Your account has been deleted. Thank you for using Polyvo.",
+  "deleteAccount.ok": "OK",
+  "deleteAccount.failed": "Couldn't delete your account. Please try again.",
   "errors.courseFailed": "Something went wrong with the course. Please try again.", // DRAFT
   "errors.courseNotStarted": "You haven't started a course yet.", // DRAFT
   "errors.coursePaused": "Your course is paused.", // DRAFT
@@ -1653,6 +1678,17 @@ export default {
 
   // Landing page (src/components/landing/)
   "landing.liveLogin": "Sign in to join the Live Quiz.", // DRAFT
+  // /delete-account (DeleteAccountPage). Reviewed by Andre (2026-12-05); what1 / what2 match
+  // section 8 of the privacy policy.
+  "deletePage.title": "Delete your Polyvo account",
+  "deletePage.howTitle": "How to delete your account",
+  "deletePage.how": "Sign in to Polyvo, tap the icon at the top right, then go to \"Settings\" → \"Delete account.\"",
+  "deletePage.start": "Sign in to delete",
+  "deletePage.whatTitle": "What gets deleted and what stays",
+  "deletePage.what1": "Your account and all its data (study records, My Deck cards, Polyavatars, gacha tickets, settings and more) are deleted right away. This can't be undone.",
+  "deletePage.what2": "Class roster details entered by your teacher (name, student number and email address) are school records and stay until your teacher removes them.",
+  "deletePage.contactTitle": "Can't sign in, or have a teacher account?",
+  "deletePage.contact": "Email {email} and include the email address you use with Polyvo. Once we've confirmed it's you, we'll delete the account within 30 days.",
   "landing.loadFailed": "Something went wrong while loading the page.", // DRAFT
   "landing.reload": "Reload", // DRAFT
   "landing.nav.label": "On this page", // DRAFT

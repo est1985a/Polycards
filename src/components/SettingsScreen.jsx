@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { colors, fontDisplay, fontBody, panel, btnGhost } from '../styles/theme';
+import { TeacherDeleteNote } from './DeleteAccountSheet';
 import { StickyBackButton } from './BackButton';
 import { SESSION_SIZES } from '../lib/srs';
 import { isUnlocked, unlockLabel } from '../lib/themeUnlocks';
@@ -263,6 +264,33 @@ export function CourseSection({ course }) {
   );
 }
 
+// アカウント: the signed-in email and アカウントを削除 (students), or the teacher note (teachers and
+// admins delete their account by email). account = { email, teacher, onDelete } or null (hidden).
+export function AccountSection({ account }) {
+  if (!account) return null;
+  return (
+    <Section title={t("settings.account")}>
+      {account.email && (
+        <div data-account-email="" style={{ fontSize: 13, color: colors.muted, overflowWrap: "anywhere" }}>{account.email}</div>
+      )}
+      {account.teacher ? (
+        <TeacherDeleteNote />
+      ) : (
+        <div>
+          <button
+            type="button"
+            onClick={account.onDelete}
+            data-delete-account=""
+            style={{ ...btnGhost, minHeight: 44, color: colors.danger, border: `2px solid ${colors.danger}` }}
+          >
+            {t("account.delete")}
+          </button>
+        </div>
+      )}
+    </Section>
+  );
+}
+
 // 設定 screen (view "settings" in App.jsx).
 // themes: themeList() rows (null while loading); themesFailed: theme_unlocks couldn't be read (then
 // themes holds only Midnight). currentTheme: the key in use; rank: the student's rank (null while
@@ -270,7 +298,7 @@ export function CourseSection({ course }) {
 // themeError: the save error to show. The 答え方 switch shares App's state with the one on My Cards.
 // lang / onLangChange: the 言語 / Language switch (saved on the device by App).
 // canSpeak: the browser can read words aloud; only then the 発音 section (自動再生, ゆっくり) shows.
-// classes / onJoinClass: the クラス section (see ClassesSection).
+// classes / onJoinClass: the クラス section (see ClassesSection). account: the アカウント section.
 export default function SettingsScreen({
   themes, themesFailed = false, currentTheme, rank, onChooseTheme, themeError = null,
   sessionSize, onSessionSizeChange,
@@ -280,6 +308,7 @@ export default function SettingsScreen({
   lang = "ja", onLangChange = () => {},
   classes = null, onJoinClass = () => {},
   course = null,
+  account = null,
   onBack, wide = false,
 }) {
   const [lockedNote, setLockedNote] = useState(null);
@@ -339,6 +368,8 @@ export default function SettingsScreen({
       </Section>
 
       <ClassesSection classes={classes} onJoinClass={onJoinClass} />
+
+      <AccountSection account={account} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ const defaultRpc = async (name, args) => { calls.push(['rpc', name, args]); retu
 let rpcImpl = defaultRpc;
 let sessionUser = 'u1';
 let uploadError = null;
+let functionsImpl = async () => ({ data: { ok: true }, error: null });
 
 // A fake query: every method records its name and arguments and returns the same query;
 // awaiting it gives `result`.
@@ -28,6 +29,7 @@ vi.mock('./supabaseClient', () => ({
     from: (table) => { calls.push(['from', table]); return fakeQuery(); },
     rpc: (...args) => rpcImpl(...args),
     auth: { getSession: async () => ({ data: { session: sessionUser ? { user: { id: sessionUser } } : null } }) },
+    functions: { invoke: (...args) => functionsImpl(...args) },
     storage: {
       from: (bucket) => ({
         upload: async (...args) => { calls.push(['upload', bucket, ...args]); return { error: uploadError }; },
@@ -50,6 +52,7 @@ beforeEach(() => {
   rpcImpl = defaultRpc;
   sessionUser = 'u1';
   uploadError = null;
+  functionsImpl = async () => ({ data: { ok: true }, error: null });
 });
 
 describe('Mastered cards are never due', () => {
@@ -1389,3 +1392,44 @@ describe('course', () => {
   });
 });
 
+
+describe('account deletion', () => {
+  const httpError = (status, body) => {
+    const error = new Error('Edge Function returned a non-2xx status code');
+    error.name = 'FunctionsHttpError';
+    error.context = { status, json: async () => body };
+    return error;
+  };
+  const codeOf = (promise) => promise.then(() => 'ok', (e) => e.code);
+
+  it('calls the delete-account function with the confirmation', async () => {
+    const seen = [];
+    functionsImpl = async (...args) => { seen.push(args); return { data: { ok: true }, error: null }; };
+    await expect(api.deleteMyAccount()).resolves.toEqual({ ok: true });
+    expect(seen).toEqual([['delete-account', { body: { confirm: 'DELETE' } }]]);
+    expect(calls).toEqual([]); // no table or rpc call from the browser
+  });
+
+  it('maps a refused teacher account to teacher', async () => {
+    functionsImpl = async () => ({ data: null, error: httpError(403, { code: 'teacher' }) });
+    expect(await codeOf(api.deleteMyAccount())).toBe('teacher');
+  });
+
+  it('maps a server error to failed', async () => {
+    functionsImpl = async () => ({ data: null, error: httpError(500, { code: 'failed' }) });
+    expect(await codeOf(api.deleteMyAccount())).toBe('failed');
+    functionsImpl = async () => ({ data: null, error: httpError(500, null) });
+    expect(await codeOf(api.deleteMyAccount())).toBe('failed');
+    functionsImpl = async () => ({ data: {}, error: null }); // no ok: true
+    expect(await codeOf(api.deleteMyAccount())).toBe('failed');
+  });
+
+  it('maps a request that never arrived to offline', async () => {
+    for (const name of ['FunctionsFetchError', 'FunctionsRelayError']) {
+      functionsImpl = async () => { const e = new Error('Failed to send'); e.name = name; return { data: null, error: e }; };
+      expect(await codeOf(api.deleteMyAccount())).toBe('offline');
+    }
+    functionsImpl = async () => { throw new TypeError('fetch failed'); };
+    expect(await codeOf(api.deleteMyAccount())).toBe('offline');
+  });
+});
