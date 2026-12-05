@@ -21,7 +21,7 @@ function Block({ title, children }) {
 }
 
 // /delete-account: how to delete a Polyvo account, open to everyone (Google Play asks for a web
-// page). Always Midnight, like the landing page. サインインして削除する calls onStart() (App remembers
+// page). Always Midnight, like the landing page. ログインして削除する calls onStart() (App remembers
 // the wish for this tab and, when signed in, opens Settings with the delete sheet); signed out, it
 // also shows the sign-in box under the button.
 // signedIn: someone is signed in on this device. login: LoginScreen's props.

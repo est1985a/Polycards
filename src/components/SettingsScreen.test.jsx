@@ -1,7 +1,7 @@
 // Tests for the settings screen and theme previews. Run with: npm test
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import SettingsScreen, { ThemeTile, SessionSizeSwitch, PenResetRow } from './SettingsScreen';
+import SettingsScreen, { ThemeTile, SessionSizeSwitch, PenResetRow, AccountSection } from './SettingsScreen';
 import { markPenSeen, clearPenSeen, resetPenSeenForTests } from '../handwriting/pointerPolicy.js';
 import ThemePreview from './ThemePreview';
 import ThemeUnlockSheet from './ThemeUnlockSheet';
@@ -233,4 +233,17 @@ describe('SettingsScreen: クラス', () => {
     expect(render({ classes: [] })).toContain('まだクラスに入っていません');
     expect(render({ classes: 'failed' })).toContain('クラスを読み込めませんでした');
   });
+});
+
+describe('アカウント: privacy policy and terms links', () => {
+  for (const teacher of [false, true]) {
+    it(`shows both links under the email (${teacher ? 'teacher' : 'student'})`, () => {
+      const html = renderToStaticMarkup(<AccountSection account={{ email: 'a@example.ed.jp', teacher, onDelete: () => {} }} />);
+      expect(html).toContain('data-legal-links');
+      expect(html).toMatch(/href="\/privacy"[^>]*>プライバシーポリシー</);
+      expect(html).toMatch(/href="\/terms"[^>]*>利用規約</);
+      expect(html).not.toContain('target=');
+      expect(html.indexOf('data-account-email')).toBeLessThan(html.indexOf('data-legal-links'));
+    });
+  }
 });

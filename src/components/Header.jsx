@@ -3,6 +3,7 @@ import { colors, mix, fontDisplay, fontBody, gutter, headerBand, btnGhost, btnDa
 import { GachaMachineIcon } from './GachaIcons';
 import LogoMark from './LogoMark';
 import { accountName } from '../lib/login';
+import LegalLinks from './LegalLinks';
 import { t, tx } from '../i18n';
 
 // Low-poly background: 14 triangles on a 390 × 230 grid, stretched to the band's width.
@@ -146,6 +147,7 @@ export function AccountMenu({
           )}
           <div aria-hidden="true" style={{ height: 2, background: colors.line, margin: "4px 4px" }} />
           <button role="menuitem" onClick={onAskSignOut} style={{ ...menuItem, color: colors.danger }}>{t("menu.signOut")}</button>
+          <LegalLinks menu style={{ padding: "0 8px" }} />
         </>
       )}
     </div>

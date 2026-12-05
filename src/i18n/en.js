@@ -1678,8 +1678,7 @@ export default {
 
   // Landing page (src/components/landing/)
   "landing.liveLogin": "Sign in to join the Live Quiz.", // DRAFT
-  // /delete-account (DeleteAccountPage). Reviewed by Andre (2026-12-05); what1 / what2 match
-  // section 8 of the privacy policy.
+  // /delete-account (DeleteAccountPage). Reviewed by Andre (2026-12-05).
   "deletePage.title": "Delete your Polyvo account",
   "deletePage.howTitle": "How to delete your account",
   "deletePage.how": "Sign in to Polyvo, tap the icon at the top right, then go to \"Settings\" → \"Delete account.\"",
@@ -1772,15 +1771,17 @@ export default {
   "landing.teachers.notStudied": "No study",
   "landing.teachers.trouble": "Your class's hardest words: borrow · through · weather", // DRAFT
   "landing.beta.title": "Polyvo is in beta", // DRAFT
-  "landing.beta.body": "We're improving Polyvo all the time. Tell us what you think, or let us know if something isn't working, on our contact page.", // DRAFT
+  "landing.beta.body": "We're improving Polyvo all the time. Tell us what you think, or let us know if something isn't working: tap \"Contact\" at the bottom of this page.", // DRAFT
   "landing.beta.bodyNoContact": "We're improving Polyvo all the time, and we'd love to hear what you think!", // DRAFT
   "landing.beta.start": "Get started", // DRAFT
   "landing.footer.privacy": "Privacy Policy", // DRAFT
   "landing.footer.terms": "Terms of Use", // DRAFT
   "landing.footer.contact": "Contact", // DRAFT
+  "landing.footer.deleteAccount": "Delete account", // DRAFT
   "landing.footer.copyright": "© 2026 Polyvo",
   // /privacy and /terms (LegalPage.jsx; the text itself is in src/content/legal.js)
   "legal.privacyTitle": "Privacy Policy", // DRAFT
   "legal.termsTitle": "Terms of Use", // DRAFT
   "legal.tocLabel": "Contents", // DRAFT
+  "legal.linksLabel": "Privacy Policy and Terms of Use", // DRAFT
 };

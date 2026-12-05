@@ -36,7 +36,7 @@ describe('the /delete-account path', () => {
   });
 });
 
-describe('the intent hand-off (サインインして削除する)', () => {
+describe('the intent hand-off (ログインして削除する)', () => {
   it('is kept for this tab and read only once', () => {
     const s = memoryStorage();
     expect(takeDeleteIntent(s)).toBe(false);
@@ -59,7 +59,7 @@ describe('DeleteAccountPage', () => {
     expect(html).toMatch(/<h1[^>]*>アカウントの削除<\/h1>/);
     expect(html).toContain('右上のアイコンをタップし、「設定」→「アカウントを削除」');
     expect(html).toContain('data-delete-start=""');
-    expect(html).toContain('>サインインして削除する</button>');
+    expect(html).toContain('>ログインして削除する</button>');
     expect(html).toContain('学校の情報として残り、先生が削除できます');
     expect(html).toContain('href="mailto:polyvocards@gmail.com"');
     expect(html).toContain('30日以内に削除します');

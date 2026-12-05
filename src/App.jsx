@@ -598,7 +598,7 @@ function App() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // サインインして削除する on /delete-account: once signed in (Google comes back to the front page in
+  // ログインして削除する on /delete-account: once signed in (Google comes back to the front page in
   // the same tab; a test account signs in on the page itself) open Settings with the delete sheet.
   useEffect(() => {
     if (session) openDeleteFromIntent();
@@ -1274,7 +1274,7 @@ function App() {
     openSettings();
     setDeleteOpen(true);
   }
-  // サインインして削除する: remember the wish; already signed in = straight there. Signed out, the page
+  // ログインして削除する: remember the wish; already signed in = straight there. Signed out, the page
   // shows the sign-in box and the effect above takes over after sign-in.
   const startDeleteFromPage = () => {
     saveDeleteIntent(tabStorage());

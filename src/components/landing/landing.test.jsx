@@ -12,7 +12,7 @@ import { CEFRJ_CITATION } from '../../content/aboutPolycards';
 const noop = () => {};
 const login = { error: null, notice: null, onGoogleLogin: noop, onPasswordLogin: noop };
 const none = { privacy: null, terms: null, contact: null };
-const all = { privacy: '/privacy', terms: '/terms', contact: '/contact' };
+const all = { privacy: '/privacy', terms: '/terms', contact: '/contact', deleteAccount: '/delete-account' };
 const page = (props = {}) => renderToStaticMarkup(<LandingPage lang="ja" onLangChange={noop} login={login} links={none} {...props} />);
 
 afterEach(() => setLang('ja'));
@@ -62,6 +62,17 @@ describe('LandingPage', () => {
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
     expect(html).toContain('href="/contact"');
+    expect(html).toMatch(/href="\/delete-account"[^>]*>アカウントの削除</);
+    expect(html.indexOf('href="/contact"')).toBeLessThan(html.indexOf('href="/delete-account"'));
+    expect(html).toContain('お問い合わせから教えてください');
+  });
+
+  it('uses the real pages by default (footer, terms line, beta text)', () => {
+    const html = page({ links: undefined });
+    expect(html).toContain('href="/privacy"');
+    expect(html).toContain('href="mailto:polyvocards@gmail.com"');
+    expect(html).toContain('href="/delete-account"');
+    expect(html).toContain('ログインすると');
     expect(html).toContain('お問い合わせから教えてください');
   });
 
