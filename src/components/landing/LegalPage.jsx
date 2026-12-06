@@ -8,6 +8,7 @@ import LowPolyBackdrop from './LowPolyBackdrop';
 import LandingHeader from './LandingHeader';
 import LandingFooter from './LandingFooter';
 import { StickyBackButton } from '../BackButton';
+import useScrollMemory from './useScrollMemory';
 
 const body = { color: colors.text, fontSize: 16, lineHeight: 1.8, margin: 0 };
 const linkStyle = { color: colors.accentText, fontWeight: 700, overflowWrap: "anywhere" };
@@ -70,6 +71,7 @@ export default function LegalPage({ doc, lang, onLangChange, links = LANDING_LIN
   const backHref = legalReturnHref(search);
   const pageTitle = t(doc === "terms" ? "legal.termsTitle" : "legal.privacyTitle");
   useEffect(() => { clearChunkReload(sessionStore()); }, []);
+  useScrollMemory(); // /terms → /privacy → Back returns to the same spot
   useEffect(() => {
     const before = document.title;
     document.title = `${pageTitle} | Polyvo`;

@@ -1,6 +1,6 @@
 // Tests for the landing page's rules (src/lib/landing.js). Run with: npm test
 import { describe, it, expect } from 'vitest';
-import { legalHref, legalReturnHref, wantsSettings, legalBackTarget, isPlainClick, jumpToSection, authScreen, footerLinks, showTerms, betaTextKey, chunkErrorAction, clearChunkReload, LANDING_LINKS, LANDING_RELOAD_KEY, AUTH_WAIT_MS } from './landing';
+import { withScrollY, scrollToRestore, SCROLL_STATE_KEY, legalHref, legalReturnHref, wantsSettings, legalBackTarget, isPlainClick, jumpToSection, authScreen, footerLinks, showTerms, betaTextKey, chunkErrorAction, clearChunkReload, LANDING_LINKS, LANDING_RELOAD_KEY, AUTH_WAIT_MS } from './landing';
 
 const session = { user: { id: 'u1' } };
 
@@ -160,5 +160,22 @@ describe('coming back to Settings from the legal pages', () => {
     expect(wantsSettings('/', '')).toBe(false);
     expect(wantsSettings('/', '?open=stats')).toBe(false);
     expect(wantsSettings('/privacy', '?open=settings')).toBe(false);
+  });
+});
+
+describe('scroll memory (landing and legal pages)', () => {
+  it('adds the position to history.state and keeps other keys', () => {
+    expect(withScrollY({ a: 1 }, 912.4)).toEqual({ a: 1, [SCROLL_STATE_KEY]: 912 });
+    expect(withScrollY(null, 300)).toEqual({ [SCROLL_STATE_KEY]: 300 });
+    expect(withScrollY('text', 300)).toEqual({ [SCROLL_STATE_KEY]: 300 });
+    expect(withScrollY({}, -5)).toEqual({ [SCROLL_STATE_KEY]: 0 });
+  });
+  it('restores only after Back / Forward, and only a real position', () => {
+    expect(scrollToRestore({ [SCROLL_STATE_KEY]: 900 }, 'back_forward')).toBe(900);
+    expect(scrollToRestore({ [SCROLL_STATE_KEY]: 900 }, 'navigate')).toBe(null);
+    expect(scrollToRestore({ [SCROLL_STATE_KEY]: 900 }, 'reload')).toBe(null);
+    expect(scrollToRestore({ [SCROLL_STATE_KEY]: 0 }, 'back_forward')).toBe(null);
+    expect(scrollToRestore(null, 'back_forward')).toBe(null);
+    expect(scrollToRestore({ [SCROLL_STATE_KEY]: 'x' }, 'back_forward')).toBe(null);
   });
 });
