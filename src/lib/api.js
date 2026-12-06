@@ -1680,7 +1680,7 @@ export async function saveCoursePlacement(result) {
 }
 
 // Level check questions: [{ word_id, english, audio_path, pos, options: [4 Japanese], answer }].
-export async function fetchPlacementQuestions(levelId, count = 5) {
+export async function fetchPlacementQuestions(levelId, count = 6) {
   const data = await callClass('placement_questions', { p_level: levelId, p_count: count });
   return Array.isArray(data) ? data : [];
 }

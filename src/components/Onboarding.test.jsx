@@ -8,7 +8,7 @@ import { firstRunDue } from '../lib/course';
 const question = { word_id: 'w1', english: 'library', audio_path: null, pos: 'noun', options: ['図書館', '病院', '公園', '駅'], answer: 0 };
 
 describe('PlacementQuestion', () => {
-  const html = renderToStaticMarkup(<PlacementQuestion question={question} levelName="基本の単語" number={2} total={5} onAnswer={() => {}} />);
+  const html = renderToStaticMarkup(<PlacementQuestion question={question} levelName="基本の単語" number={2} total={6} onAnswer={() => {}} />);
   it('asks the meaning of the English word with its audio button', () => {
     expect(html).toContain('この単語の意味は？');
     expect(html).toContain('library');
@@ -20,7 +20,7 @@ describe('PlacementQuestion', () => {
     expect(html).toContain('>わからない</button>');
   });
   it('shows the question number within the level, not a total', () => {
-    expect(html).toContain('基本の単語  2 / 5');
+    expect(html).toContain('基本の単語  2 / 6');
   });
   it('never marks the right answer', () => {
     expect(html).not.toContain('正解');

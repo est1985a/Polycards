@@ -1374,8 +1374,8 @@ describe('course', () => {
     expect(calls).toContainEqual(['rpc', 'course_set_paused', { p_paused: true }]);
     expect(calls).toContainEqual(['rpc', 'course_save_placement', { p_result: { v: 1 } }]);
     result = { data: [{ english: 'dog', options: ['a', 'b', 'c', 'd'], answer: 2 }], error: null };
-    expect(await api.fetchPlacementQuestions('L1', 5)).toHaveLength(1);
-    expect(calls).toContainEqual(['rpc', 'placement_questions', { p_level: 'L1', p_count: 5 }]);
+    expect(await api.fetchPlacementQuestions('L1', 6)).toHaveLength(1);
+    expect(calls).toContainEqual(['rpc', 'placement_questions', { p_level: 'L1', p_count: 6 }]);
   });
 
   it('markCourse never throws', async () => {

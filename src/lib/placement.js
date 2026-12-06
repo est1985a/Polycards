@@ -2,11 +2,22 @@
 // placement.test.js. No rewards, nothing saved to the answer log; only the result is kept
 // (course_save_placement, see placementResult()).
 //
-// 5 questions at the first level. 4 or 5 right → 5 questions at the next level. Fewer → stop.
+// 6 questions at the first level (from the hand-picked bank, supabase/polyvo-placement-bank.sql).
+// 5 or 6 right → 6 questions at the next level. Fewer → stop.
 // Recommendation = the first level not passed; every level passed → the last level (Expert).
-// わからない and wrong answers both count as wrong. At most 20 questions.
+// わからない and wrong answers both count as wrong. At most 24 questions.
+//
+// Save the result only once per FINISHED check (see placementToSave()): course_save_placement
+// also moves the student to the other form (A / B) of the bank, so an extra save skips a form.
 
-export const PLACEMENT = { perLevel: 5, passAt: 4, maxQuestions: 20 };
+export const PLACEMENT = { perLevel: 6, passAt: 5, maxQuestions: 24 };
+
+// What LevelCheck hands to App to save: the result only when the result screen was reached and it
+// hasn't been handed over yet; else null (no save: a level picked without finishing the check, or
+// a second press after starting the course failed).
+export function placementToSave({ finished, alreadySaved }, build) {
+  return finished && !alreadySaved ? build() : null;
+}
 
 // results: [{ level (0-based), correct }] in the order answered. levelCount: how many levels.
 // → { done: false, level, question (0-based within the level) } or { done: true, recommended }.

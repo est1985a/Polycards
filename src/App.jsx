@@ -76,6 +76,7 @@ import RosterJoinPopup from './components/RosterJoinPopup';
 import ClassInvitePopup from './components/ClassInvitePopup';
 import { pickDashboardPopup } from './lib/dashboardPopups';
 import { shouldAutoAdvance, shouldOffer, courseLevels, firstRunDue, hasReviewed, gachaHintDue } from './lib/course';
+import { PLACEMENT } from './lib/placement';
 import CourseCard from './components/CourseCard';
 import CourseOfferSheet from './components/CourseOfferSheet';
 import CourseLevelSheet from './components/CourseLevelSheet';
@@ -1092,7 +1093,7 @@ function App() {
   // このコースではじめる (or a level picked by hand): save the result, start the course and take its
   // first pack with the pack opening. In the first-run flow the end card follows the pack opening.
   async function chooseFromLevelCheck(kind, levelId, placement) {
-    api.saveCoursePlacement(placement).catch((e) => console.error(e));
+    if (placement) api.saveCoursePlacement(placement).catch((e) => console.error(e)); // null = nothing to save
     await startCourseAt(levelId);
     if (kind === "first_run") {
       setOnboardingClosed(true);
@@ -1107,7 +1108,7 @@ function App() {
   // あとで on the result: no course for now. In the first-run flow the tour still follows (no end
   // card: there are no cards to review yet).
   function laterFromLevelCheck(kind, placement) {
-    api.saveCoursePlacement(placement).catch((e) => console.error(e));
+    if (placement) api.saveCoursePlacement(placement).catch((e) => console.error(e)); // null = nothing to save
     finishOnboarding(kind);
     if (kind === "first_run") setOnboarding({ step: "tour", kind, end: false });
   }
@@ -1975,7 +1976,7 @@ function App() {
                 {dashboardPopup === "onboarding" && onboarding?.step === "check" && (
                   <LevelCheck
                     levels={courseLevels(collectionsData)}
-                    loadQuestions={(levelId) => api.fetchPlacementQuestions(levelId, 5)}
+                    loadQuestions={(levelId) => api.fetchPlacementQuestions(levelId, PLACEMENT.perLevel)}
                     onChoose={(levelId, placement) => chooseFromLevelCheck("first_run", levelId, placement)}
                     onLater={(placement) => laterFromLevelCheck("first_run", placement)}
                     onClose={() => finishOnboarding("first_run")}
@@ -2191,7 +2192,7 @@ function App() {
       {session && levelCheckOpen && onboarding.step === "check" && (
         <LevelCheck
           levels={courseLevels(collectionsData)}
-          loadQuestions={(levelId) => api.fetchPlacementQuestions(levelId, 5)}
+          loadQuestions={(levelId) => api.fetchPlacementQuestions(levelId, PLACEMENT.perLevel)}
           onChoose={(levelId, placement) => chooseFromLevelCheck(onboarding.kind, levelId, placement)}
           onLater={(placement) => laterFromLevelCheck(onboarding.kind, placement)}
           onClose={() => finishOnboarding(onboarding.kind)}
