@@ -30,3 +30,20 @@ describe('BackButton', () => {
     expect(html).toContain('>戻る</span>');
   });
 });
+
+describe('BackButton as a link', () => {
+  it('renders an <a href> with the same look when href is given, else a button', () => {
+    const link = renderToStaticMarkup(<BackButton label="戻る" href="/" onClick={() => {}} />);
+    expect(link).toMatch(/^<a href="\/"/);
+    expect(link).toContain('class="back-button"');
+    expect(link).toContain('text-decoration:none');
+    expect(link).not.toContain('type="button"');
+    expect(renderToStaticMarkup(<BackButton label="戻る" onClick={() => {}} />)).toMatch(/^<button type="button"/);
+  });
+  it('StickyBackButton passes href through and merges style into the sticky row', () => {
+    const html = renderToStaticMarkup(<StickyBackButton label="戻る" href="/" style={{ maxWidth: 760 }} />);
+    expect(html).toContain('position:sticky');
+    expect(html).toContain('max-width:760px');
+    expect(html).toContain('<a href="/"');
+  });
+});

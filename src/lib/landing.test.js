@@ -1,6 +1,6 @@
 // Tests for the landing page's rules (src/lib/landing.js). Run with: npm test
 import { describe, it, expect } from 'vitest';
-import { authScreen, footerLinks, showTerms, betaTextKey, chunkErrorAction, clearChunkReload, LANDING_LINKS, LANDING_RELOAD_KEY, AUTH_WAIT_MS } from './landing';
+import { legalHref, legalReturnHref, wantsSettings, legalBackTarget, isPlainClick, jumpToSection, authScreen, footerLinks, showTerms, betaTextKey, chunkErrorAction, clearChunkReload, LANDING_LINKS, LANDING_RELOAD_KEY, AUTH_WAIT_MS } from './landing';
 
 const session = { user: { id: 'u1' } };
 
@@ -84,5 +84,81 @@ describe('chunkErrorAction', () => {
   it('never reloads when storage is blocked', () => {
     const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
     expect(chunkErrorAction(blocked)).toBe('message');
+  });
+});
+
+describe("legalBackTarget (the legal pages' 戻る)", () => {
+  const origin = 'https://www.polyvocards.com';
+  it('goes back to a Polyvo page in this tab', () => {
+    expect(legalBackTarget('https://www.polyvocards.com/', origin, 3)).toBe('back');
+    expect(legalBackTarget('https://www.polyvocards.com/terms', origin, 2)).toBe('back');
+  });
+  it('goes home when there is nothing to go back to or the visitor came from elsewhere', () => {
+    expect(legalBackTarget('https://www.polyvocards.com/', origin, 1)).toBe('home'); // a new tab
+    expect(legalBackTarget('', origin, 3)).toBe('home');
+    expect(legalBackTarget(undefined, origin, 3)).toBe('home');
+    expect(legalBackTarget('https://www.google.com/', origin, 3)).toBe('home');
+    expect(legalBackTarget('http://www.polyvocards.com/', origin, 3)).toBe('home');
+    expect(legalBackTarget('https://polyvocards.com/', origin, 3)).toBe('home');
+    expect(legalBackTarget('not a url', origin, 3)).toBe('home');
+  });
+});
+
+describe('isPlainClick', () => {
+  const plain = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, defaultPrevented: false };
+  it('is true only for a plain left click', () => {
+    expect(isPlainClick(plain)).toBe(true);
+    for (const extra of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }, { defaultPrevented: true }]) {
+      expect(isPlainClick({ ...plain, ...extra })).toBe(false);
+    }
+    expect(isPlainClick(null)).toBe(false);
+  });
+});
+
+describe('jumpToSection (table of contents)', () => {
+  const setup = () => {
+    const calls = [];
+    const el = { scrollIntoView: (o) => calls.push(['scroll', o]), focus: (o) => calls.push(['focus', o]) };
+    const doc = { getElementById: (id) => (id === 'legal-s2' ? el : null) };
+    const hist = {
+      state: { k: 1 },
+      replaceState: (...a) => calls.push(['replace', ...a]),
+      pushState: (...a) => calls.push(['push', ...a]),
+    };
+    return { calls, doc, hist };
+  };
+  it('scrolls, replaces the address hash (no new history entry) and focuses the section', () => {
+    const { calls, doc, hist } = setup();
+    expect(jumpToSection('legal-s2', doc, hist)).toBe(true);
+    expect(calls).toEqual([
+      ['scroll', undefined],
+      ['replace', { k: 1 }, '', '#legal-s2'],
+      ['focus', { preventScroll: true }],
+    ]);
+    expect(calls.some((c) => c[0] === 'push')).toBe(false);
+  });
+  it('leaves the click alone when the section is missing', () => {
+    const { calls, doc, hist } = setup();
+    expect(jumpToSection('legal-s9', doc, hist)).toBe(false);
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('coming back to Settings from the legal pages', () => {
+  it('Settings links carry ?from=settings; other links stay plain', () => {
+    expect(legalHref('/privacy', 'settings')).toBe('/privacy?from=settings');
+    expect(legalHref('/terms', null)).toBe('/terms');
+  });
+  it('the legal page\'s 戻る links to /?open=settings only when opened from Settings', () => {
+    expect(legalReturnHref('?from=settings')).toBe('/?open=settings');
+    expect(legalReturnHref('')).toBe('/');
+    expect(legalReturnHref(undefined)).toBe('/');
+    expect(legalReturnHref('?from=elsewhere')).toBe('/');
+  });
+  it('App opens Settings only for ?open=settings on the front page', () => {
+    expect(wantsSettings('/', '?open=settings')).toBe(true);
+    expect(wantsSettings('/', '')).toBe(false);
+    expect(wantsSettings('/', '?open=stats')).toBe(false);
+    expect(wantsSettings('/privacy', '?open=settings')).toBe(false);
   });
 });

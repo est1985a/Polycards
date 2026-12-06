@@ -274,7 +274,7 @@ export function AccountSection({ account }) {
       {account.email && (
         <div data-account-email="" style={{ fontSize: 13, color: colors.muted, overflowWrap: "anywhere" }}>{account.email}</div>
       )}
-      <LegalLinks style={{ marginLeft: -4 }} />
+      <LegalLinks style={{ marginLeft: -4 }} from="settings" />
       {account.teacher ? (
         <TeacherDeleteNote />
       ) : (

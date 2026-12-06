@@ -67,3 +67,50 @@ export function clearChunkReload(storage) {
 export function sessionStore() {
   try { return window.sessionStorage; } catch { return null; }
 }
+
+// The legal pages' 戻る (LegalPage): 'back' (history.back()) when the visitor came from a Polyvo page
+// in this tab (same-origin referrer and something to go back to), else 'home' (the link's own "/"):
+// opened directly, from a QR code, from another site, or in a new tab (history length 1).
+export function legalBackTarget(referrer, origin, historyLength) {
+  if (!referrer || !(historyLength > 1)) return 'home';
+  try {
+    return new URL(referrer).origin === origin ? 'back' : 'home';
+  } catch {
+    return 'home';
+  }
+}
+
+// A plain left click: no ⌘ / Ctrl / Shift / Alt (those open a new tab or window), not already handled.
+export function isPlainClick(e) {
+  return !!e && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.defaultPrevented;
+}
+
+// A table-of-contents link on the legal pages: scroll to the section and put its #id in the address
+// with replaceState, so jumping between sections adds no history entries (戻る then leaves the page in
+// one tap). scrollIntoView() without a behavior follows the page's smooth scroll / reduce motion
+// rules. Focus moves to the section, like a normal anchor jump. false = no such section (the click is
+// left to the browser).
+export function jumpToSection(id, doc, hist) {
+  const el = doc?.getElementById(id);
+  if (!el) return false;
+  el.scrollIntoView();
+  try { hist?.replaceState(hist.state, '', `#${id}`); } catch { /* address not updated: fine */ }
+  el.focus?.({ preventScroll: true });
+  return true;
+}
+
+// Settings → プライバシーポリシー / 利用規約 opens /privacy?from=settings; the legal page's 戻る then
+// links to /?open=settings, which App reads once (signed in) to open Settings again. Settings is
+// in-app state with no address of its own, so without this a reload would land on My Deck.
+export const OPEN_SETTINGS = 'settings';
+export function legalHref(href, from) {
+  return from ? `${href}?from=${encodeURIComponent(from)}` : href;
+}
+// Where the legal page's 戻る link points: '/?open=settings' when opened from Settings, else '/'.
+export function legalReturnHref(search) {
+  return new URLSearchParams(search ?? '').get('from') === OPEN_SETTINGS ? `/?open=${OPEN_SETTINGS}` : '/';
+}
+// App, once signed in: true when the address asks to open Settings (?open=settings on the front page).
+export function wantsSettings(pathname, search) {
+  return pathname === '/' && new URLSearchParams(search ?? '').get('open') === OPEN_SETTINGS;
+}
