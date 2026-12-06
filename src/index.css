@@ -730,9 +730,13 @@ html:has(.landing) { scroll-behavior: smooth; }
 
 /* ---------------------------------------------------------------------------------------------
    Legal pages (/privacy, /terms: LegalPage.jsx), inside .landing (Midnight). Tables scroll
-   sideways on a phone instead of squashing; table-of-contents links are 44 px tall.
+   sideways on a phone instead of squashing; table-of-contents links are 44 px tall. 戻る is pinned
+   at the top (StickyBackButton).
    --------------------------------------------------------------------------------------------- */
-.legal-section { scroll-margin-top: 12px; }
+/* Section headings land below the pinned 戻る (top 8 px + 44 px button + 12 px gap). Sections take
+   focus after a table-of-contents jump (tabindex -1): no focus ring on the whole section. */
+.legal-section { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }
+.legal-section:focus { outline: none; }
 .legal-list li::marker { color: var(--muted); font-weight: 700; }
 .legal-toc-link {
   display: flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 8px;

@@ -240,8 +240,9 @@ describe('アカウント: privacy policy and terms links', () => {
     it(`shows both links under the email (${teacher ? 'teacher' : 'student'})`, () => {
       const html = renderToStaticMarkup(<AccountSection account={{ email: 'a@example.ed.jp', teacher, onDelete: () => {} }} />);
       expect(html).toContain('data-legal-links');
-      expect(html).toMatch(/href="\/privacy"[^>]*>プライバシーポリシー</);
-      expect(html).toMatch(/href="\/terms"[^>]*>利用規約</);
+      // ?from=settings: the page's 戻る comes back to Settings.
+      expect(html).toMatch(/href="\/privacy\?from=settings"[^>]*>プライバシーポリシー</);
+      expect(html).toMatch(/href="\/terms\?from=settings"[^>]*>利用規約</);
       expect(html).not.toContain('target=');
       expect(html.indexOf('data-account-email')).toBeLessThan(html.indexOf('data-legal-links'));
     });

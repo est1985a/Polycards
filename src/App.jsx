@@ -13,7 +13,7 @@ import { singleFlight } from './lib/gacha';
 import { openScreen, leaveScreen, reviewKept } from './lib/screens';
 import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transitions';
 import { testLoginEmail, LOGIN_FAILED, SESSION_EXPIRED, authErrorText, oauthNotice, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
-import { authScreen, AUTH_WAIT_MS, legalPageFor } from './lib/landing';
+import { authScreen, AUTH_WAIT_MS, legalPageFor, wantsSettings } from './lib/landing';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
 import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride } from './lib/settings';
 import {
@@ -600,8 +600,15 @@ function App() {
 
   // ログインして削除する on /delete-account: once signed in (Google comes back to the front page in
   // the same tab; a test account signs in on the page itself) open Settings with the delete sheet.
+  // 戻る on /privacy or /terms opened from Settings comes back as /?open=settings: open Settings
+  // once signed in and take the request out of the address.
   useEffect(() => {
-    if (session) openDeleteFromIntent();
+    if (!session) return;
+    if (wantsSettings(window.location.pathname, window.location.search)) {
+      window.history.replaceState(window.history.state, "", "/");
+      openSettings();
+    }
+    openDeleteFromIntent();
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gacha status: when the app opens, after every review (the dashboard is shown again),
