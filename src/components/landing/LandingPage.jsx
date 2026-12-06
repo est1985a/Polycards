@@ -9,12 +9,14 @@ import HowItWorks from './HowItWorks';
 import TeachersBand from './TeachersBand';
 import BetaBox from './BetaBox';
 import LandingFooter from './LandingFooter';
+import useScrollMemory from './useScrollMemory';
 
 // What a signed-out visitor sees at www.polyvocards.com: a full-width page (outside the app's shell)
 // with the sign-in box in the hero. Always in Midnight colors, whatever theme the device last used.
 // login: LoginScreen's props. links: LANDING_LINKS (the tests pass their own).
 export default function LandingPage({ lang, onLangChange, login, links = LANDING_LINKS }) {
   useEffect(() => { clearChunkReload(sessionStore()); }, []);
+  useScrollMemory(); // Back from /privacy etc. returns to the same spot
   return (
     <div id="top" className="landing" style={themeVars(themes.midnight)}>
       <LowPolyBackdrop />

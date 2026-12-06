@@ -114,3 +114,20 @@ export function legalReturnHref(search) {
 export function wantsSettings(pathname, search) {
   return pathname === '/' && new URLSearchParams(search ?? '').get('open') === OPEN_SETTINGS;
 }
+
+// Scroll memory for the landing and legal pages (useScrollMemory.js). The app first waits for the
+// sign-in check and loads the page lazily, so the browser's own restore on Back finds a page that is
+// too short and gives up (back from /privacy landed at the top). The scroll position is kept in the
+// page's own history entry (history.state) when leaving, and put back once the page has drawn.
+export const SCROLL_STATE_KEY = 'polyvoScrollY';
+// history.state with the scroll position added (other keys kept; a non-object state is replaced).
+export function withScrollY(state, y) {
+  const base = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+  return { ...base, [SCROLL_STATE_KEY]: Math.max(0, Math.round(y || 0)) };
+}
+// The position to restore: only when the page was reached with Back / Forward, and only once.
+export function scrollToRestore(state, navigationType) {
+  if (navigationType !== 'back_forward') return null;
+  const y = state && typeof state === 'object' ? state[SCROLL_STATE_KEY] : null;
+  return Number.isFinite(y) && y > 0 ? y : null;
+}
