@@ -16,9 +16,9 @@ export const PREVIEW_LIMIT = 10;
 export const MP3_KBPS = 48;
 export const MAX_RETRIES = 4;
 
-// Prices (USD) for the cost estimate. Audio is about 25 tokens per second.
-export const INPUT_PRICE_PER_M = 0.5;
-export const AUDIO_PRICE_PER_M = 9;
+// Prices (USD) for the cost estimate, from Jan 1, 2027. Audio is about 25 tokens per second.
+export const INPUT_PRICE_PER_M = 1;
+export const AUDIO_PRICE_PER_M = 18;
 export const AUDIO_TOKENS_PER_SECOND = 25;
 
 // What to record for a word: speak_as when set, otherwise the English cleaned the same way the

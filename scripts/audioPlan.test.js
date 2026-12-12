@@ -153,10 +153,10 @@ describe('parseWav and encodeMp3', () => {
 });
 
 describe('cost estimate', () => {
-  it('uses $0.50 per 1M input tokens and $9.00 per 1M audio tokens, 25 audio tokens a second', () => {
+  it('uses $1.00 per 1M input tokens and $18.00 per 1M audio tokens, 25 audio tokens a second', () => {
     expect(audioTokensFor(2)).toBe(50);
-    expect(estimateCost({ inputTokens: 1_000_000, audioTokens: 0 })).toBeCloseTo(0.5);
-    expect(estimateCost({ inputTokens: 0, audioTokens: 1_000_000 })).toBeCloseTo(9);
+    expect(estimateCost({ inputTokens: 1_000_000, audioTokens: 0 })).toBeCloseTo(1);
+    expect(estimateCost({ inputTokens: 0, audioTokens: 1_000_000 })).toBeCloseTo(18);
     const guess = guessTokens('dog.');
     expect(guess.inputTokens).toBeGreaterThan(STYLE.length / 4);
     expect(estimateCost(guess)).toBeLessThan(0.001);
