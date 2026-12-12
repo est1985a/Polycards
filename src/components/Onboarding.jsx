@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { colors, fontDisplay, btnPrimary, btnGhost, btnLink } from '../styles/theme';
-import { placementStep, placementResult, placementToSave, PLACEMENT } from '../lib/placement';
+import { placementStep, placementResult, placementToSave, askedLevels, PLACEMENT } from '../lib/placement';
 import { levelKey } from '../lib/course';
 import { localName } from '../lib/library';
 import SheetFrame from './SheetFrame';
@@ -122,10 +122,20 @@ export default function LevelCheck({ levels, loadQuestions, onChoose, onLater, o
   const shownAt = useRef(0);
   useEffect(() => { shownAt.current = Date.now(); }, [question]);
 
+  // Questions are loaded ahead only for levels the check asks (never the last level: see askedLevels()).
+  const preload = (index) => { if (index < askedLevels(levels.length)) fetchLevel(index); };
+
   function start() {
+    const first = placementStep([], levels.length);
+    if (first.done) { // only one level: nothing to ask
+      setRecommended(first.recommended);
+      setFinished(true);
+      setStep("result");
+      return;
+    }
     setStep("quiz");
     fetchLevel(0);
-    fetchLevel(1); // ready in time if level 1 is passed
+    preload(1); // ready in time if level 1 is passed
   }
 
   function answer(choice) {
@@ -139,7 +149,7 @@ export default function LevelCheck({ levels, loadQuestions, onChoose, onLater, o
       setStep("result");
     } else if (after.level !== now.level) {
       fetchLevel(after.level);
-      fetchLevel(after.level + 1);
+      preload(after.level + 1);
     }
   }
 

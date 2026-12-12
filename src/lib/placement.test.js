@@ -1,6 +1,6 @@
 // Tests for the level check's adaptive rules.
 import { describe, it, expect } from 'vitest';
-import { placementStep, placementScores, placementResult, placementToSave, PLACEMENT } from './placement';
+import { placementStep, placementScores, placementResult, placementToSave, askedLevels, PLACEMENT } from './placement';
 
 const answers = (level, rights, total = 6) => Array.from({ length: total }, (_, i) => ({ level, correct: i < rights }));
 
@@ -9,8 +9,8 @@ describe('placementStep', () => {
     expect(placementStep([])).toEqual({ done: false, level: 0, question: 0 });
     expect(placementStep(answers(0, 2, 3))).toEqual({ done: false, level: 0, question: 3 });
   });
-  it('6 questions per level, pass with 5, at most 24', () => {
-    expect(PLACEMENT).toEqual({ perLevel: 6, passAt: 5, maxQuestions: 24 });
+  it('6 questions per level, pass with 5, at most 18', () => {
+    expect(PLACEMENT).toEqual({ perLevel: 6, passAt: 5, maxQuestions: 18 });
   });
   it('5 or 6 right → the next level; fewer → stop and recommend this level', () => {
     expect(placementStep(answers(0, 5, 5))).toEqual({ done: false, level: 0, question: 5 });
@@ -20,10 +20,30 @@ describe('placementStep', () => {
     expect(placementStep([...answers(0, 6), ...answers(1, 1)])).toEqual({ done: true, recommended: 1 });
     expect(placementStep([...answers(0, 6), ...answers(1, 5), ...answers(2, 4)])).toEqual({ done: true, recommended: 2 });
   });
-  it('every level passed → the last level (Expert), after at most 24 questions', () => {
-    const all = [...answers(0, 6), ...answers(1, 5), ...answers(2, 6), ...answers(3, 5)];
-    expect(all).toHaveLength(24);
+  it('the last level (Expert) is never asked: all others passed → Expert after 18 questions', () => {
+    const all = [...answers(0, 6), ...answers(1, 5), ...answers(2, 6)];
+    expect(all).toHaveLength(18);
     expect(placementStep(all)).toEqual({ done: true, recommended: 3 });
+    // Walk the whole check answering everything right: no step ever asks level 3.
+    const results = [];
+    for (let step = placementStep(results); !step.done; step = placementStep(results)) {
+      expect(step.level).toBeLessThan(3);
+      results.push({ level: step.level, correct: true });
+    }
+    expect(results).toHaveLength(18);
+    expect(results.some((r) => r.level === 3)).toBe(false);
+  });
+  it('with a 5th level, Expert is asked again and the new last level is skipped', () => {
+    const four = [...answers(0, 6), ...answers(1, 6), ...answers(2, 6)];
+    expect(placementStep(four, 5, { ...PLACEMENT, maxQuestions: 24 })).toEqual({ done: false, level: 3, question: 0 });
+    expect(placementStep([...four, ...answers(3, 6)], 5, { ...PLACEMENT, maxQuestions: 24 })).toEqual({ done: true, recommended: 4 });
+    expect(placementStep([...four, ...answers(3, 2)], 5, { ...PLACEMENT, maxQuestions: 24 })).toEqual({ done: true, recommended: 3 });
+  });
+  it('askedLevels: every level but the last', () => {
+    expect(askedLevels(5)).toBe(4);
+    expect(askedLevels(4)).toBe(3);
+    expect(askedLevels(1)).toBe(0);
+    expect(askedLevels(0)).toBe(0);
   });
   it('わからない counts as wrong (it is just a wrong answer)', () => {
     const results = [true, true, true, true, true, false].map((correct) => ({ level: 0, correct }));
@@ -32,7 +52,9 @@ describe('placementStep', () => {
     expect(placementStep(twoMissed)).toEqual({ done: true, recommended: 0 });
   });
   it('fewer levels', () => {
-    expect(placementStep(answers(0, 6), 1)).toEqual({ done: true, recommended: 0 });
+    expect(placementStep([], 1)).toEqual({ done: true, recommended: 0 }); // one level: nothing asked
+    expect(placementStep([], 2)).toEqual({ done: false, level: 0, question: 0 });
+    expect(placementStep(answers(0, 6), 2)).toEqual({ done: true, recommended: 1 });
     expect(placementStep([], 0)).toEqual({ done: true, recommended: null });
   });
 });
