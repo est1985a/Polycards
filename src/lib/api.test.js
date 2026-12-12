@@ -332,23 +332,21 @@ describe('the held answer (undo)', () => {
 });
 
 describe('putting a card back', () => {
-  it('updates only that card to level 1, due now, not Mastered', async () => {
-    const before = Date.now();
-    await restoreMasteredCard('u1', { wordId: 3, direction: 'jp2en' });
-    const [, fields] = calls.find((c) => c[0] === 'update');
-    expect(fields.level).toBe(1);
-    expect(fields.mastered_at).toBeNull();
-    const due = new Date(fields.next_review_at).getTime();
-    expect(due).toBeGreaterThanOrEqual(before);
-    expect(due).toBeLessThanOrEqual(Date.now());
-    expect(calls).toContainEqual(['eq', 'user_id', 'u1']);
-    expect(calls).toContainEqual(['eq', 'word_id', 3]);
-    expect(calls).toContainEqual(['eq', 'direction', 'jp2en']);
+  it('calls restore_mastered_card with the word and direction, and writes no table', async () => {
+    await restoreMasteredCard({ wordId: 'w3', direction: 'jp2en' });
+    expect(calls).toEqual([['rpc', 'restore_mastered_card', { p_word: 'w3', p_direction: 'jp2en' }]]);
   });
 
-  it('reports an error from Supabase', async () => {
+  it('turns card_not_found into the friendly message, with the code', async () => {
+    result = { data: null, error: { message: 'card_not_found' } };
+    await expect(restoreMasteredCard({ wordId: 'w3', direction: 'jp2en' })).rejects.toMatchObject({
+      message: 'このカードは見つかりませんでした', code: 'card_not_found',
+    });
+  });
+
+  it('keeps the English fallback for other errors', async () => {
     result = { data: null, error: { message: 'nope' } };
-    await expect(restoreMasteredCard('u1', { wordId: 3, direction: 'jp2en' })).rejects.toThrow('nope');
+    await expect(restoreMasteredCard({ wordId: 'w3', direction: 'jp2en' })).rejects.toThrow('Could not put the card back: nope');
   });
 });
 
@@ -525,16 +523,36 @@ describe('other meaning check (typing mode)', () => {
   });
 });
 
-describe('adding a deck (pack opening)', () => {
-  it('checks which words the student already has before adding them', async () => {
-    result = { data: [{ word_id: 'a' }, { word_id: 'b' }], error: null };
-    const res = await addDeckToMyCards('user-1', 5);
-    const checkAt = calls.findIndex((c) => c[0] === 'from' && c[1] === 'user_cards');
-    const upsertAt = calls.findIndex((c) => c[0] === 'upsert');
-    expect(checkAt).toBeGreaterThan(-1);
-    expect(checkAt).toBeLessThan(upsertAt);
-    expect(calls).toContainEqual(['in', 'word_id', ['a', 'b']]);
-    expect(res).toEqual({ wordIds: ['a', 'b'], ownedWordIds: ['a', 'b'] });
+describe('adding and removing a pack (add_pack / remove_pack)', () => {
+  it('adds through add_pack only and returns the words and the ones owned before', async () => {
+    result = { data: { word_ids: ['a', 'b', 'c'], owned_word_ids: ['b'] }, error: null };
+    const res = await addDeckToMyCards('d5');
+    expect(calls).toEqual([['rpc', 'add_pack', { p_deck: 'd5' }]]);
+    expect(res).toEqual({ wordIds: ['a', 'b', 'c'], ownedWordIds: ['b'] });
+  });
+
+  it('gives ownedWordIds null when the database sends none (pack opening shows a plain line)', async () => {
+    result = { data: { word_ids: ['a'] }, error: null };
+    expect((await addDeckToMyCards('d5')).ownedWordIds).toBeNull();
+  });
+
+  it('turns the add errors into friendly messages', async () => {
+    for (const [code, text] of [
+      ['not_signed_in', 'ログインしてください'],
+      ['deck_empty', 'このパックにはまだカードがありません。'],
+    ]) {
+      result = { data: null, error: { message: code } };
+      await expect(addDeckToMyCards('d5')).rejects.toMatchObject({ message: text, code });
+    }
+    result = { data: null, error: { message: 'deck_not_found' } };
+    await expect(addDeckToMyCards('d5')).rejects.toMatchObject({ code: 'deck_not_found' });
+    result = { data: null, error: { message: 'boom' } };
+    await expect(addDeckToMyCards('d5')).rejects.toThrow('Could not save deck: boom');
+  });
+
+  it('removes through remove_pack only', async () => {
+    await api.removeDeckFromMyCards('d5');
+    expect(calls).toEqual([['rpc', 'remove_pack', { p_deck: 'd5' }]]);
   });
 });
 
@@ -1146,16 +1164,6 @@ describe('single words (dictionary phase 2)', () => {
     result = { error: null, count: 0 };
     Object.defineProperty(result, 'data', { get: () => answers[last()] ?? [] });
   }
-  const deletesOn = (table) => {
-    const out = [];
-    let current = null;
-    for (const c of calls) {
-      if (c[0] === 'from') current = c[1];
-      if (c[0] === 'delete' && current === table) out.push(c);
-    }
-    return out.length;
-  };
-  const inLists = (column) => calls.filter((c) => c[0] === 'in' && c[1] === column).map((c) => c[2]);
 
   it('due rows say which words were added on their own', async () => {
     await fetchDueRows();
@@ -1170,42 +1178,20 @@ describe('single words (dictionary phase 2)', () => {
     expect(calls.some((c) => c[0] === 'eq' && c[1] === 'words.deck_words.deck_id')).toBe(false);
   });
 
-  it('adding a word makes its two Lv0 cards (keeping existing ones) and a user_words row', async () => {
-    await api.addWordToMyCards('u1', 'w1');
-    expect(calls).toContainEqual(['from', 'user_cards']);
-    const upserts = calls.filter((c) => c[0] === 'upsert');
-    expect(upserts[0][1]).toEqual([
-      { user_id: 'u1', word_id: 'w1', direction: 'en2jp' },
-      { user_id: 'u1', word_id: 'w1', direction: 'jp2en' },
-    ]);
-    expect(upserts[0][2]).toMatchObject({ ignoreDuplicates: true });
-    expect(upserts[1][1]).toEqual({ user_id: 'u1', word_id: 'w1' });
-    expect(calls.some((c) => c[0] === 'update')).toBe(false);
+  it('adds a single word through add_word only', async () => {
+    await api.addWordToMyCards('w1');
+    expect(calls).toEqual([['rpc', 'add_word', { p_word: 'w1' }]]);
   });
 
-  it('removing single words keeps the progress of words still in an added pack', async () => {
-    answerByTable({ user_words: [{ word_id: 'a' }, { word_id: 'b' }], user_decks: [{ deck_id: 'd1' }], deck_words: [{ word_id: 'a' }] });
-    await api.removeSingleWords('u1');
-    expect(deletesOn('user_cards')).toBe(1);
-    expect(inLists('word_id')).toContainEqual(['b']); // only b loses its progress
-    expect(deletesOn('user_words')).toBe(1);
-    expect(inLists('word_id').at(-1)).toEqual(['a', 'b']);
+  it('word_not_found shows the friendly message', async () => {
+    result = { data: null, error: { message: 'word_not_found' } };
+    await expect(api.addWordToMyCards('w1')).rejects.toMatchObject({ message: 'この単語は見つかりませんでした', code: 'word_not_found' });
   });
 
-  it('removing one single word filters to that word', async () => {
-    answerByTable({ user_words: [{ word_id: 'a' }], user_decks: [] });
-    await api.removeSingleWords('u1', 'a');
-    expect(calls).toContainEqual(['eq', 'word_id', 'a']);
-    expect(deletesOn('user_cards')).toBe(1);
-    expect(deletesOn('user_words')).toBe(1);
-  });
-
-  it('removing a pack keeps words also added on their own', async () => {
-    answerByTable({ deck_words: [{ word_id: 'a' }, { word_id: 'b' }], user_decks: [], user_words: [{ word_id: 'a' }] });
-    // The fake's user_decks delete returns no row, so the function ends with its "not removed" error.
-    await expect(api.removeDeckFromMyCards('u1', 'd1')).rejects.toThrow('Deck was not removed');
-    expect(calls).toContainEqual(['from', 'user_words']);
-    expect(inLists('word_id').at(-1)).toEqual(['b']); // the user_cards delete: only b
+  it('removes one single word, or all of them, through remove_words only', async () => {
+    await api.removeSingleWords('a');
+    await api.removeSingleWords();
+    expect(calls).toEqual([['rpc', 'remove_words', { p_word: 'a' }], ['rpc', 'remove_words', {}]]);
   });
 
   it('the pop-up knows whether a word was added on its own', async () => {

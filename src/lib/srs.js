@@ -98,7 +98,8 @@ export function nextReviewDate(level, now = Date.now()) {
   return new Date(now + LEVEL_HOURS[level] * 3600 * 1000);
 }
 
-// user_cards fields that put a Mastered card back into reviews: level 1, due now.
+// The fields that put a Mastered card back into reviews: level 1, due now. The database function
+// restore_mastered_card (supabase/polyvo-security-a.sql) does exactly this; keep them in step.
 export function restoreUpdate(now = Date.now()) {
   return { level: RESTORED_LEVEL, next_review_at: new Date(now).toISOString(), mastered_at: null };
 }

@@ -235,9 +235,9 @@ export default function WordSheet({ word, index, textbooks, collections, userId,
         onOpenPack={onOpenPack}
         onBack={history.length > 1 ? () => setHistory((h) => h.slice(0, -1)) : null}
         action={shownAction}
-        onAdd={userId ? () => run("add", () => api.addWordToMyCards(userId, current.id), "dictionary.addFailed") : null}
+        onAdd={userId ? () => run("add", () => api.addWordToMyCards(current.id), "dictionary.addFailed") : null}
         onAskRemove={() => setAction({ id: current.id, busy: null, error: null, confirming: true })}
-        onRemove={() => run("remove", () => api.removeSingleWords(userId, current.id), "dictionary.removeFailed")}
+        onRemove={() => run("remove", () => api.removeSingleWords(current.id), "dictionary.removeFailed")}
         onCancelRemove={() => setAction({ id: current.id, busy: null, error: null, confirming: false })}
       />
     </SheetFrame>
