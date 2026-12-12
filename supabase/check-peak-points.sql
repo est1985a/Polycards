@@ -132,6 +132,8 @@ begin
   end loop;
 
   -- These must still work (the app needs them); each is undone straight away.
+  -- After polyvo-security-b.sql the card writes go through database functions and a direct
+  -- write is refused with "permission denied": that also counts as PASS (it is safer).
   for v_check in
     select * from (values
       ('read my own peak',          'select 1 from public.user_stats'),
@@ -144,7 +146,9 @@ begin
       execute v_check.stmt;
       raise exception 'undo_ok';
     exception when others then
-      v_out := v_out || (case when sqlerrm = 'undo_ok' then 'PASS' else 'FAIL' end)
+      v_out := v_out || (case when sqlerrm = 'undo_ok'
+                                or (v_check.name <> 'read my own peak' and sqlerrm like '%permission denied%')
+                              then 'PASS' else 'FAIL' end)
                      || '  ' || v_check.name || (case when sqlerrm = 'undo_ok' then '' else ' (' || sqlerrm || ')' end) || E'\n';
     end;
   end loop;
