@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { colors, fontDisplay, btnPrimary, btnGhost, btnLink } from '../styles/theme';
-import { placementStep, placementResult, PLACEMENT } from '../lib/placement';
+import { placementStep, placementResult, placementToSave, askedLevels, PLACEMENT } from '../lib/placement';
 import { levelKey } from '../lib/course';
 import { localName } from '../lib/library';
 import SheetFrame from './SheetFrame';
@@ -86,11 +86,15 @@ export function PlacementQuestion({ question, levelName, number, total, onAnswer
 // → the level list). levels = courseLevels(); loadQuestions(levelId) → [{ word_id, english, audio_path,
 // pos, options, answer }]. onChoose(levelId, placement) starts the course (returns a promise; a
 // failure shows here). onLater(placement): no course for now. onClose: × / Escape.
+// placement is null when there is nothing to save (see placementToSave() in placement.js): only a
+// finished check is saved, and only once, because each save moves the student to the other form.
 export default function LevelCheck({ levels, loadQuestions, onChoose, onLater, onClose }) {
   const [step, setStep] = useState("intro"); // intro | quiz | result | pick
   const [results, setResults] = useState([]);
   const [questions, setQuestions] = useState({}); // level index → array | "loading" | "error"
   const [recommended, setRecommended] = useState(null);
+  const [finished, setFinished] = useState(false); // the result screen was reached
+  const savedRef = useRef(false); // the finished result was already handed to App
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const loading = useRef(new Set()); // levels being loaded or loaded (each is asked for once)
@@ -118,10 +122,20 @@ export default function LevelCheck({ levels, loadQuestions, onChoose, onLater, o
   const shownAt = useRef(0);
   useEffect(() => { shownAt.current = Date.now(); }, [question]);
 
+  // Questions are loaded ahead only for levels the check asks (never the last level: see askedLevels()).
+  const preload = (index) => { if (index < askedLevels(levels.length)) fetchLevel(index); };
+
   function start() {
+    const first = placementStep([], levels.length);
+    if (first.done) { // only one level: nothing to ask
+      setRecommended(first.recommended);
+      setFinished(true);
+      setStep("result");
+      return;
+    }
     setStep("quiz");
     fetchLevel(0);
-    fetchLevel(1); // ready in time if level 1 is passed
+    preload(1); // ready in time if level 1 is passed
   }
 
   function answer(choice) {
@@ -131,14 +145,20 @@ export default function LevelCheck({ levels, loadQuestions, onChoose, onLater, o
     const after = placementStep(next, levels.length);
     if (after.done) {
       setRecommended(after.recommended);
+      setFinished(true);
       setStep("result");
     } else if (after.level !== now.level) {
       fetchLevel(after.level);
-      fetchLevel(after.level + 1);
+      preload(after.level + 1);
     }
   }
 
-  const placement = (chosen, skipped = false) => placementResult({ results, levels, recommended, chosen, skipped });
+  const placement = (chosen, skipped = false) => {
+    const result = placementToSave({ finished, alreadySaved: savedRef.current },
+      () => placementResult({ results, levels, recommended, chosen, skipped }));
+    if (result) savedRef.current = true;
+    return result;
+  };
 
   async function choose(levelId) {
     setBusy(true); setError("");
