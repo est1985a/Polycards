@@ -63,19 +63,23 @@ begin
     select count(*) into v_n from public.user_words where user_id <> v_student;
     v_out := v_out || (case when v_n = 0 then 'PASS' else 'FAIL' end) || '  another student''s single words are invisible (' || v_n || ' seen)' || E'\n';
 
+    -- After polyvo-security-b.sql the student writes user_words only through add_word /
+    -- remove_words, so a direct write is refused ("permission denied"): also a PASS.
     begin
       insert into public.user_words (word_id) values (v_w2) on conflict do nothing;
       select count(*) into v_n from public.user_words where user_id = v_student and word_id = v_w2;
       v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  add my own single word (user_id filled in by default)' || E'\n';
     exception when others then
-      v_out := v_out || 'FAIL  add my own single word: ' || sqlerrm || E'\n';
+      v_out := v_out || (case when position('permission denied' in sqlerrm) > 0 then 'PASS' else 'FAIL' end)
+                     || '  add my own single word directly (refused after security part B: ' || sqlerrm || ')' || E'\n';
     end;
 
     begin
       insert into public.user_words (user_id, word_id) values (v_other, v_w2);
       v_out := v_out || 'FAIL  add a single word for another student: it was allowed' || E'\n';
     exception when others then
-      v_out := v_out || (case when position('row-level security' in sqlerrm) > 0 then 'PASS' else 'FAIL' end)
+      v_out := v_out || (case when position('row-level security' in sqlerrm) > 0
+                                or position('permission denied' in sqlerrm) > 0 then 'PASS' else 'FAIL' end)
                      || '  add a single word for another student (' || sqlerrm || ')' || E'\n';
     end;
 
@@ -87,16 +91,24 @@ begin
                      || '  change a single word row (' || sqlerrm || ')' || E'\n';
     end;
 
-    delete from public.user_words where user_id = v_other;
+    begin
+      delete from public.user_words where user_id = v_other;
+    exception when others then null;   -- refused after security part B: also fine
+    end;
     reset role;
     select count(*) into v_n from public.user_words where user_id = v_other and word_id = v_w1;
     v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  removing another student''s single word does nothing' || E'\n';
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_student, 'role', 'authenticated')::text, true);
     set local role authenticated;
-    delete from public.user_words where word_id = v_w2;
-    get diagnostics v_n = row_count;
-    v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  remove my own single word' || E'\n';
+    begin
+      delete from public.user_words where word_id = v_w2;
+      get diagnostics v_n = row_count;
+      v_out := v_out || (case when v_n = 1 then 'PASS' else 'FAIL' end) || '  remove my own single word' || E'\n';
+    exception when others then
+      v_out := v_out || (case when position('permission denied' in sqlerrm) > 0 then 'PASS' else 'FAIL' end)
+                     || '  remove my own single word directly (refused after security part B: ' || sqlerrm || ')' || E'\n';
+    end;
     reset role;
 
     -- A word deleted from the library takes its single-word rows with it.

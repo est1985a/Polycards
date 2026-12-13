@@ -1,7 +1,7 @@
 // Every Supabase query the app makes lives here.
 // Each function throws an Error if something goes wrong, so screens can show the message.
 import { supabase } from './supabaseClient';
-import { DEFAULT_SESSION_SIZE, MASTERED, SINGLE_WORDS_DECK, restoreUpdate } from './srs';
+import { DEFAULT_SESSION_SIZE, MASTERED, SINGLE_WORDS_DECK } from './srs';
 import { shapeLibrary, shapeCollections } from './library';
 import { jstDayBounds, jstHourStart, jstDateTime } from './schedule';
 import { posKey } from './partsOfSpeech';
@@ -72,16 +72,6 @@ export async function fetchDueRows() {
   );
 }
 
-// Word ids in one deck.
-async function fetchDeckWordIds(deckId) {
-  const { data, error } = await supabase
-    .from('deck_words')
-    .select('word_id')
-    .eq('deck_id', deckId);
-  if (error) throw new Error("Could not load this deck's words: " + error.message);
-  return (data || []).map((r) => r.word_id);
-}
-
 // Words (english/japanese pairs) in one deck.
 export async function fetchDeckWords(deckId) {
   const { data, error } = await supabase
@@ -112,88 +102,44 @@ export async function fetchOwnedWordIds(userId, wordIds) {
   }
 }
 
-// Returns { wordIds, ownedWordIds }: the deck's words, and the ones the student already
-// had before adding (for the pack opening's 所持済み cards). ownedWordIds is null when that
-// check fails; adding still goes ahead.
-export async function addDeckToMyCards(userId, deckId) {
-  const wordIds = await fetchDeckWordIds(deckId);
-  if (wordIds.length === 0) throw new Error("Could not load this deck's words: no words found");
+// Study-table writes (user_cards, user_decks, user_words) go only through database functions
+// (supabase/polyvo-security-a.sql); the browser never writes these tables itself.
+// Database error code → i18n key of the message; anything else keeps the English fallback.
+const STUDY_ERRORS = {
+  not_signed_in: "errors.notSignedIn",
+  deck_not_found: "errors.deckNotFound",
+  deck_empty: "cardSets.deckEmpty",
+  word_not_found: "errors.wordNotFound",
+  card_not_found: "errors.cardNotFound",
+};
 
-  // Must run before the upsert below, which would make every word look owned.
-  const ownedWordIds = await fetchOwnedWordIds(userId, wordIds);
-
-  // ignoreDuplicates skips words the student already has from another deck,
-  // so progress on shared words is kept.
-  const rows = wordIds.flatMap((wordId) => [
-    { user_id: userId, word_id: wordId, direction: 'en2jp' },
-    { user_id: userId, word_id: wordId, direction: 'jp2en' },
-  ]);
-  const { error: progressError } = await supabase
-    .from('user_cards')
-    .upsert(rows, { onConflict: 'user_id,word_id,direction', ignoreDuplicates: true });
-  if (progressError) throw new Error("Could not save card progress: " + progressError.message);
-
-  const { error: deckError } = await supabase
-    .from('user_decks')
-    .upsert({ user_id: userId, deck_id: deckId }, { onConflict: 'user_id,deck_id', ignoreDuplicates: true });
-  if (deckError) throw new Error("Could not save deck: " + deckError.message);
-  return { wordIds, ownedWordIds };
+// Calls one of the study-table functions. Throws an Error with the student-facing message
+// (or `fallback` + the database message) and the database code as .code.
+async function callStudy(name, args, fallback) {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) {
+    const text = error.message || "";
+    const code = Object.keys(STUDY_ERRORS).find((c) => text.includes(c)) || null;
+    const err = new Error(code ? t(STUDY_ERRORS[code]) : fallback + text);
+    err.code = code;
+    throw err;
+  }
+  return data;
 }
 
-// Removes a deck from My Cards. Progress is only deleted for words that are not
-// also in another deck the student still has, or added on their own (user_words).
-export async function removeDeckFromMyCards(userId, deckId) {
-  const wordIds = await fetchDeckWordIds(deckId);
+// Adds a pack to My Deck (add_pack: both cards of every word at Lv0, due now, and the user_decks
+// row, in one transaction; cards the student already has are kept). Returns { wordIds,
+// ownedWordIds }: the deck's words, and the ones the student already had before adding (for the
+// pack opening's 所持済み cards).
+export async function addDeckToMyCards(deckId) {
+  const data = await callStudy('add_pack', { p_deck: deckId }, "Could not save deck: ");
+  return { wordIds: data?.word_ids || [], ownedWordIds: data?.owned_word_ids ?? null };
+}
 
-  const { data: otherDecks, error: otherError } = await supabase
-    .from('user_decks')
-    .select('deck_id')
-    .eq('user_id', userId)
-    .neq('deck_id', deckId);
-  if (otherError) throw new Error("Could not load your other decks: " + otherError.message);
-
-  let keep = new Set();
-  if (wordIds.length > 0 && otherDecks.length > 0) {
-    const { data: shared, error: sharedError } = await supabase
-      .from('deck_words')
-      .select('word_id')
-      .in('deck_id', otherDecks.map((d) => d.deck_id))
-      .in('word_id', wordIds);
-    if (sharedError) throw new Error("Could not check shared words: " + sharedError.message);
-    keep = new Set(shared.map((r) => r.word_id));
-  }
-  // Words the student also added on their own (the dictionary) stay too.
-  if (wordIds.length > 0) {
-    const { data: single, error: singleError } = await supabase
-      .from('user_words')
-      .select('word_id')
-      .eq('user_id', userId)
-      .in('word_id', wordIds);
-    if (singleError) throw new Error("Could not check your added words: " + singleError.message);
-    for (const r of single || []) keep.add(r.word_id);
-  }
-
-  const toDelete = wordIds.filter((id) => !keep.has(id));
-  if (toDelete.length > 0) {
-    const { error: progressError } = await supabase
-      .from('user_cards')
-      .delete()
-      .eq('user_id', userId)
-      .in('word_id', toDelete);
-    if (progressError) throw new Error("Could not remove card progress: " + progressError.message);
-  }
-
-  // .select() returns the deleted rows, so an RLS policy that silently blocks the delete shows up as 0 rows
-  const { data: removed, error: deckError } = await supabase
-    .from('user_decks')
-    .delete()
-    .eq('user_id', userId)
-    .eq('deck_id', deckId)
-    .select();
-  if (deckError) throw new Error("Could not remove deck: " + deckError.message);
-  if (!removed || removed.length === 0) {
-    throw new Error("Deck was not removed. Check that a DELETE policy exists on user_decks.");
-  }
+// Removes a pack from My Deck (remove_pack). Progress is only deleted for words that are not
+// also in another pack the student still has, or added on their own (user_words).
+export async function removeDeckFromMyCards(deckId) {
+  await callStudy('remove_pack', { p_deck: deckId }, "Could not remove deck: ");
 }
 
 // Due cards for a review session (all decks, one deck, or SINGLE_WORDS_DECK = the words added on
@@ -418,15 +364,9 @@ export async function fetchMasteredCards() {
   }));
 }
 
-// Puts a Mastered card back into reviews (level 1, due now).
-export async function restoreMasteredCard(userId, card) {
-  const { error } = await supabase
-    .from('user_cards')
-    .update({ ...restoreUpdate(), updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
-    .eq('word_id', card.wordId)
-    .eq('direction', card.direction);
-  if (error) throw new Error("Could not put the card back: " + error.message);
+// Puts a Mastered card back into reviews (restore_mastered_card: level 1, due now).
+export async function restoreMasteredCard(card) {
+  await callStudy('restore_mastered_card', { p_word: card.wordId, p_direction: card.direction }, "Could not put the card back: ");
 }
 
 // Highest points the student has ever had (0 if they have no user_stats row yet). Calculated and
@@ -1425,60 +1365,16 @@ export async function fetchSingleWordCount() {
   return count ?? 0;
 }
 
-// Adds one word to My Deck: its two cards (Lv0, due now; a card the student already has is kept,
-// same as adding a pack) and the user_words row that says it was added on its own.
-export async function addWordToMyCards(userId, wordId) {
-  const { error: progressError } = await supabase
-    .from('user_cards')
-    .upsert([
-      { user_id: userId, word_id: wordId, direction: 'en2jp' },
-      { user_id: userId, word_id: wordId, direction: 'jp2en' },
-    ], { onConflict: 'user_id,word_id,direction', ignoreDuplicates: true });
-  if (progressError) throw new Error("Could not save card progress: " + progressError.message);
-  const { error } = await supabase
-    .from('user_words')
-    .upsert({ user_id: userId, word_id: wordId }, { onConflict: 'user_id,word_id', ignoreDuplicates: true });
-  if (error) throw new Error("Could not save the word: " + error.message);
+// Adds one word to My Deck (add_word): its two cards (Lv0, due now; a card the student already
+// has is kept, same as adding a pack) and the user_words row that says it was added on its own.
+export async function addWordToMyCards(wordId) {
+  await callStudy('add_word', { p_word: wordId }, "Could not save the word: ");
 }
 
-// Removes words added on their own: one word (wordId) or all of them (null). Progress is only
-// deleted for words that are not in a pack the student still has (same rule as removing a pack).
-export async function removeSingleWords(userId, wordId = null) {
-  let query = supabase.from('user_words').select('word_id').eq('user_id', userId);
-  if (wordId) query = query.eq('word_id', wordId);
-  const { data: rows, error } = await query;
-  if (error) throw new Error("Could not load your added words: " + error.message);
-  const wordIds = (rows || []).map((r) => r.word_id);
-  if (wordIds.length === 0) return;
-
-  const { data: decks, error: decksError } = await supabase.from('user_decks').select('deck_id').eq('user_id', userId);
-  if (decksError) throw new Error("Could not load your decks: " + decksError.message);
-  const keep = new Set();
-  const deckIds = (decks || []).map((d) => d.deck_id);
-  for (const ids of chunks(wordIds, 150)) {
-    if (deckIds.length === 0) break;
-    const { data: shared, error: sharedError } = await supabase
-      .from('deck_words').select('word_id').in('deck_id', deckIds).in('word_id', ids);
-    if (sharedError) throw new Error("Could not check shared words: " + sharedError.message);
-    for (const r of shared || []) keep.add(r.word_id);
-  }
-
-  const toDelete = wordIds.filter((id) => !keep.has(id));
-  for (const ids of chunks(toDelete, 150)) {
-    const { error: progressError } = await supabase.from('user_cards').delete().eq('user_id', userId).in('word_id', ids);
-    if (progressError) throw new Error("Could not remove card progress: " + progressError.message);
-  }
-  for (const ids of chunks(wordIds, 150)) {
-    const { error: wordsError } = await supabase.from('user_words').delete().eq('user_id', userId).in('word_id', ids);
-    if (wordsError) throw new Error("Could not remove the words: " + wordsError.message);
-  }
-}
-
-// Splits a list into pieces of at most `size` (long .in() lists make the address too long).
-function chunks(list, size) {
-  const out = [];
-  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
-  return out;
+// Removes words added on their own (remove_words): one word (wordId) or all of them (null).
+// Progress is only deleted for words that are not in a pack the student still has.
+export async function removeSingleWords(wordId = null) {
+  await callStudy('remove_words', wordId ? { p_word: wordId } : {}, "Could not remove the words: ");
 }
 
 // ---------------------------------------------------------------------------------------------

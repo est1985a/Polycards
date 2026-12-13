@@ -1048,6 +1048,7 @@ export default {
   "errors.reportFailed": "報告を送れませんでした。もう一度ためしてね",
   "errors.reportOpenFailed": "報告の画面を開けませんでした。もう一度ためしてね", // the sheet's code couldn't download
   "errors.cardNotFound": "このカードは見つかりませんでした",
+  "errors.wordNotFound": "この単語は見つかりませんでした",
   "errors.notSignedIn": "ログインしてください",
   "errors.noTickets": "ガチャ券がありません",
   "errors.collectionComplete": "全部そろいました！新しいポリアバターをお楽しみに", // the student has every avatar

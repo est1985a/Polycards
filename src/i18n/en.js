@@ -1053,6 +1053,7 @@ export default {
   "errors.reportFailed": "The report couldn't be sent. Please try again.", // DRAFT
   "errors.reportOpenFailed": "The report screen couldn't open. Please try again.", // DRAFT
   "errors.cardNotFound": "Couldn't find this card",
+  "errors.wordNotFound": "Couldn't find this word", // DRAFT
   "errors.notSignedIn": "Please sign in",
   "errors.noTickets": "You have no gacha tickets",
   "errors.collectionComplete": "You have them all! Watch for new Polyavatars.",

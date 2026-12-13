@@ -1469,7 +1469,7 @@ function App() {
     if (!session) return;
     setRestoringCardId(card.id);
     try {
-      await api.restoreMasteredCard(session.user.id, card);
+      await api.restoreMasteredCard(card);
       setMasteredCards((cards) => cards.filter((c) => c.id !== card.id));
     } catch (e) {
       alert(e.message);
@@ -1488,7 +1488,7 @@ function App() {
     setSavingDeck(true);
     let added = false;
     try {
-      const { wordIds, ownedWordIds } = await api.addDeckToMyCards(session.user.id, set.id);
+      const { wordIds, ownedWordIds } = await api.addDeckToMyCards(set.id);
       setPackResult(packSummary(packWords(set.cards), ownedWordIds));
       // Every word of the deck is owned now.
       setActiveSet((current) => (current && current.id === set.id ? { ...current, ownedWordIds: wordIds } : current));
@@ -1590,8 +1590,8 @@ function App() {
     if (!window.confirm(question)) return;
     setRemovingDeckId(deck.id);
     try {
-      if (single) await api.removeSingleWords(session.user.id);
-      else await api.removeDeckFromMyCards(session.user.id, deck.id);
+      if (single) await api.removeSingleWords();
+      else await api.removeDeckFromMyCards(deck.id);
     } catch (e) {
       alert(e.message);
     }
