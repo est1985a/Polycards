@@ -5,6 +5,7 @@ import {
   currentStreak, bestStreak, daysStudied, shade,
   monthOf, addMonths, compareMonths, firstStudyMonth, monthRange, monthDays, monthGrid, monthTotals,
   bestDay, bestWeek, bestMonth, currentPeriods, personalBests,
+  dashboardStreak, weekKey, previousBests, newRecords,
 } from './studyStats';
 import { jstDateKey } from './schedule';
 
@@ -215,5 +216,44 @@ describe('personal bests', () => {
     const list = personalBests(rows(['2026-12-01', 3]), '2026-12-22');
     expect(list.map((r) => r.isBest)).toEqual([false, false, true]);
     expect(list[0].current).toBe(0);
+  });
+});
+
+describe('dashboard streak strip and records', () => {
+  it('dashboardStreak: lit, waiting and none', () => {
+    expect(dashboardStreak(rows(['2026-12-21', 4], ['2026-12-22', 7]), '2026-12-22')).toEqual({ state: 'lit', count: 2, today: 7 });
+    expect(dashboardStreak(rows(['2026-12-20', 4], ['2026-12-21', 4]), '2026-12-22')).toEqual({ state: 'waiting', count: 2, today: 0 });
+    expect(dashboardStreak(rows(['2026-12-19', 4]), '2026-12-22')).toEqual({ state: 'none', count: 0, today: 0 });
+    expect(dashboardStreak(null, '2026-12-22')).toEqual({ state: 'none', count: 0, today: 0 });
+  });
+
+  it('dashboardStreak counts across a month end', () => {
+    expect(dashboardStreak(rows(['2026-11-30', 1], ['2026-12-01', 2]), '2026-12-01').count).toBe(2);
+  });
+
+  it('weekKey gives the Monday of the week', () => {
+    expect(weekKey('2026-12-27')).toBe('2026-12-21'); // Sunday
+    expect(weekKey('2026-12-21')).toBe('2026-12-21'); // Monday
+    expect(weekday(weekKey('2027-01-01'))).toBe(1);
+  });
+
+  it('previousBests leaves out today and this week', () => {
+    const days = rows(['2026-12-08', 30], ['2026-12-21', 10], ['2026-12-22', 50]);
+    expect(previousBests(days, '2026-12-22')).toEqual({ day: 30, week: 30 });
+    expect(previousBests(rows(['2026-12-22', 5]), '2026-12-22')).toEqual({ day: null, week: null });
+  });
+
+  it('newRecords: nothing on the first study day or week ever', () => {
+    expect(newRecords([], rows(['2026-12-22', 40]), '2026-12-22')).toEqual([]);
+  });
+
+  it('newRecords: day, week, both, equal and already above', () => {
+    const past = [['2026-12-08', 20], ['2026-12-09', 20]]; // best day 20, best week 40
+    const today = '2026-12-22';
+    expect(newRecords(rows(...past), rows(...past, ['2026-12-22', 25]), today)).toEqual(['day']);
+    expect(newRecords(rows(...past), rows(...past, ['2026-12-22', 20]), today)).toEqual([]);
+    expect(newRecords(rows(...past, ['2026-12-21', 25]), rows(...past, ['2026-12-21', 25], ['2026-12-22', 20]), today)).toEqual(['week']);
+    expect(newRecords(rows(...past, ['2026-12-21', 19]), rows(...past, ['2026-12-21', 19], ['2026-12-22', 30]), today)).toEqual(['day', 'week']);
+    expect(newRecords(rows(...past, ['2026-12-22', 25]), rows(...past, ['2026-12-22', 35]), today)).toEqual([]);
   });
 });

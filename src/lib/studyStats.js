@@ -184,3 +184,40 @@ export function personalBests(days, today) {
     isBest: current[period] > 0 && current[period] === bests[period].reviews,
   }));
 }
+
+// ── My Deck dashboard: the streak strip and the personal-best toast ────────────────────────
+
+// The strip in the player card: 'lit' (today has reviews), 'waiting' (streak alive from yesterday,
+// nothing yet today) or 'none' (no streak). count = the streak, today = today's reviews.
+export function dashboardStreak(days, today) {
+  const { count, todayDone } = currentStreak(days, today);
+  const state = todayDone ? "lit" : count > 0 ? "waiting" : "none";
+  return { state, count, today: currentPeriods(days, today).day };
+}
+
+// That week's Monday as 'YYYY-MM-DD' (the same Monday–Sunday week as the records).
+export function weekKey(today) {
+  return dayKey(weekStart(dayNumber(today)));
+}
+
+// The old records: the best day other than today and the best week other than this week
+// (reviews, or null when there is no such day / week yet).
+export function previousBests(days, today) {
+  const t = dayNumber(today);
+  const week = weekStart(t);
+  const others = (keep) => (days || []).filter((row) => keep(dayNumber(row.day)));
+  return {
+    day: bucketBest(others((d) => d !== t), (d) => d)?.reviews ?? null,
+    week: bucketBest(others((d) => weekStart(d) !== week), weekStart)?.reviews ?? null,
+  };
+}
+
+// Which records a review just broke: 'day' / 'week' when an old record exists and today's (this
+// week's) reviews went from at most the old record (before) to above it (after). No old record =
+// the first study day / week ever = nothing to beat.
+export function newRecords(before, after, today) {
+  const old = previousBests(after, today);
+  const was = currentPeriods(before, today);
+  const now = currentPeriods(after, today);
+  return ["day", "week"].filter((p) => old[p] != null && was[p] <= old[p] && now[p] > old[p]);
+}
