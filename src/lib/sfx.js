@@ -13,6 +13,7 @@
 //   { kind: "noise", start, dur, peak, attack?, filter: { type, q, freq, freqEnd? } }
 // start / dur in seconds; the note fades out exponentially to silence at start + dur.
 import { speechBusy, onSpeechStart } from './speech';
+import { saveSfx } from './settings';
 
 export const MASTER_GAIN = 0.4; // Andre's classroom level from /sfx-test (2026-12-22)
 export const ANSWER_MAX_S = 0.15; // answer sounds: never longer than this
@@ -137,6 +138,13 @@ function resume() {
 export function setSfxEnabled(on) {
   enabled = !!on;
   if (!enabled) stopSfx();
+}
+
+// The 効果音 switch (Settings, the review's top row, the games): saves it on the device and turns
+// the sounds on / off, so every switch stays in step.
+export function setSfxSetting(storage, on) {
+  saveSfx(storage, on);
+  setSfxEnabled(on);
 }
 
 export function sfxEnabled() {

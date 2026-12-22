@@ -18,8 +18,8 @@ import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transi
 import { testLoginEmail, LOGIN_FAILED, SESSION_EXPIRED, authErrorText, oauthNotice, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
 import { authScreen, AUTH_WAIT_MS, legalPageFor, wantsSettings } from './lib/landing';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
-import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride, loadSfx, saveSfx } from './lib/settings';
-import { setSfxEnabled, sfxNewBest } from './lib/sfx';
+import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride, loadSfx } from './lib/settings';
+import { setSfxSetting, sfxNewBest } from './lib/sfx';
 import {
   SETTING_DEFAULTS, mergeSettings, settingsPayload, sameSettings, loadDeviceSettings, saveDeviceSettings, clearDeviceSettings,
 } from './lib/accountSettings';
@@ -829,7 +829,7 @@ function App() {
   const changeSlowSpeech = (on) => changeSetting("slowSpeech", on);
   // 効果音: device only, not on the account and not reset at log-out (see settings.js).
   const [sfxOn, setSfxOn] = useState(() => loadSfx(window.localStorage));
-  const changeSfx = (on) => { setSfxOn(on); saveSfx(window.localStorage, on); setSfxEnabled(on); };
+  const changeSfx = (on) => { setSfxOn(on); setSfxSetting(window.localStorage, on); }; // Settings, reviews and games
   // 言語 / Language: switches every text at once (the state change re-renders the whole app).
   const changeLang = (next) => changeSetting("lang", next);
 
@@ -2206,6 +2206,8 @@ function App() {
                     bestFor={(id) => (gamePlay.deckId ? bestsByDeck(gameBests, id)[gamePlay.deckId] ?? null : null)}
                     speech={speech}
                     wide={wide}
+                    sfx={sfxOn}
+                    onSfxChange={changeSfx}
                     onBack={leaveGame}
                     onSaved={keepGameBest}
                   />
@@ -2228,6 +2230,8 @@ function App() {
                     sideChip={sideChip}
                     speech={speech}
                     onAutoPlayChange={changeAutoPlay}
+                    sfx={sfxOn}
+                    onSfxChange={changeSfx}
                     fit={studyFit}
                     short={short}
                     onTypingOpen={setStudyTyping}

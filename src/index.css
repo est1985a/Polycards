@@ -37,6 +37,8 @@ body {
 .back-button:hover { background: color-mix(in srgb, var(--surface2) 82%, var(--text)); }
 .back-button:active { background: color-mix(in srgb, var(--surface2) 85%, var(--bg)); border-color: var(--accent); }
 .back-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* The review's / games' sound switches (AutoPlayToggle, SfxToggle). */
+.sound-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* Review top row (StudySession.jsx): back, name and progress, the 自動再生 switch, the 答え方 toggle.
    The narrow layout follows the width of the review column (.review-top-box is the container), not

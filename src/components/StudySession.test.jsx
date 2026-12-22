@@ -298,6 +298,15 @@ describe('review top row', () => {
     expect(drill).toContain('aria-label="自動再生"');
   });
 
+  it('効果音 switch next to 自動再生, following the same sfx value as Settings', () => {
+    const speech = { autoPlay: true, slow: false };
+    const html = session({ speech, onAutoPlayChange: () => {}, sfx: false, onSfxChange: () => {} });
+    expect(html).toMatch(/aria-checked="true" aria-label="自動再生"/);
+    expect(html).toMatch(/aria-checked="false" aria-label="効果音"/);
+    expect(session({ sfx: true, onSfxChange: () => {} })).toMatch(/aria-checked="true" aria-label="効果音"/); // no speech: 効果音 alone
+    expect(session({})).not.toContain('効果音'); // no handler: no switch
+  });
+
   it('fit: a flex column; the card slot shrinks between its limits', () => {
     const html = session({ fit: true, wide: true });
     expect(html).toContain('flex-direction:column');

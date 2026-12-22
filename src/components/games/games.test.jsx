@@ -7,7 +7,7 @@ vi.mock('../../lib/api', () => ({
 }));
 
 const GameWordChooser = (await import('./GameWordChooser')).default;
-const { ReadyPanel, GameResult } = await import('./GameScreen');
+const { default: GameScreen, ReadyPanel, GameResult } = await import('./GameScreen');
 const { MatchBoard } = await import('./MatchRush');
 const { AnswerRow } = await import('./Scramble');
 const { OptionButton } = await import('./ListeningPick');
@@ -309,5 +309,16 @@ describe('game picker and My Deck rows', () => {
     expect(game).toBeLessThan(name);
     expect(name).toBeLessThan(remove);
     expect(renderToStaticMarkup(<MyCardsTab decks={[{ id: 'd1', name: 'Words 1' }]} dueRows={[]} stats={null} onReview={() => {}} />)).not.toContain('でゲーム');
+  });
+});
+
+describe('GameScreen top row: 効果音 switch only (the voice is part of the games)', () => {
+  const words = ['cat', 'dog', 'sun', 'pen', 'cup'].map((en, i) => ({ id: `w${i}`, en, jp: `j${i}`, pos: 'noun' }));
+  it('has the 効果音 switch with the shared value, and no 自動再生 switch', () => {
+    const html = renderToStaticMarkup(
+      <GameScreen game="match" title="Unit 1" baseWords={words} speech={{ autoPlay: true, slow: false }} sfx={false} onSfxChange={() => {}} onBack={() => {}} />
+    );
+    expect(html).toMatch(/aria-checked="false" aria-label="効果音"/);
+    expect(html).not.toContain('自動再生');
   });
 });

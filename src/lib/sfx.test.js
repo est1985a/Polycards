@@ -3,7 +3,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   SOUNDS, ANSWER_SOUNDS, ANSWER_MAX_S, SOUND_MAX_S, soundLength, revealSoundName, playSfx, setSfxEnabled,
   unlockSfx, sfxState, stopSfx, resetSfxForTests, isSfxTestPath, setSfxVolume, sfxVolume, MASTER_GAIN,
+  setSfxSetting, sfxEnabled,
 } from './sfx';
+import { loadSfx } from './settings';
 
 // A fake Web Audio context: counts the nodes made and the sounds started.
 function fakeAudio({ throwOn = null } = {}) {
@@ -112,6 +114,21 @@ describe('the engine', () => {
     unlockSfx();
     expect(playSfx('correct')).toBe(false);
     expect(log.contexts).toBe(0);
+  });
+
+  it('setSfxSetting (Settings, the review, the games) saves polycards.sfx and switches the sounds', () => {
+    const { win } = fakeAudio();
+    resetSfxForTests(win);
+    const data = new Map();
+    const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) };
+    setSfxSetting(storage, false);
+    expect(data.get('polycards.sfx')).toBe('false');
+    expect(loadSfx(storage)).toBe(false);
+    expect(sfxEnabled()).toBe(false);
+    expect(playSfx('correct')).toBe(false);
+    setSfxSetting(storage, true);
+    expect(loadSfx(storage)).toBe(true);
+    expect(sfxEnabled()).toBe(true);
   });
 
   it('never throws when Web Audio fails', () => {

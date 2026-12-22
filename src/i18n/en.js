@@ -185,6 +185,10 @@ export default {
   "review.previousCard": "Previous card",
   "review.undo": "Undo",
   "review.undoAria": "Undo your answer to the previous card",
+  "review.autoPlayOn": "Auto-play on", // DRAFT
+  "review.autoPlayOff": "Auto-play off", // DRAFT
+  "review.sfxOn": "Sound effects on", // DRAFT
+  "review.sfxOff": "Sound effects off", // DRAFT
   "review.allCleared": "All done!",
   "review.continue": "Keep reviewing ({n})", // DRAFT
   "review.moreDue": "Cards to review now: {n}", // DRAFT

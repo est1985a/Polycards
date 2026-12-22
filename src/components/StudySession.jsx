@@ -21,7 +21,7 @@ import { ownedCounts } from '../lib/library';
 import FlipCard from './FlipCard';
 import BackButton from './BackButton';
 import ReviewModeToggle from './ReviewModeToggle';
-import AutoPlayToggle from './AutoPlayToggle';
+import SoundToggles from './SoundToggles';
 import { useCardReport } from './useCardReport';
 import { reportedAnswer } from '../lib/cardReports';
 import HandwritingInput from '../handwriting/HandwritingInput.jsx';
@@ -301,7 +301,7 @@ export function ContinueReview({ moreDue, sessionSize, onContinue, busy = false,
 export default function StudySession({
   activeSet, isAdded, saving, onAddDeck, onBack, answerMode = "off", onAnswerModeChange = null,
   countMoreDue = null, onContinue = null, continuing = false, sessionSize = DEFAULT_SESSION_SIZE,
-  wide = false, sideChip = false, speech = null, onAutoPlayChange = null, fit = false, short = false, onTypingOpen = null,
+  wide = false, sideChip = false, speech = null, onAutoPlayChange = null, sfx = true, onSfxChange = null, fit = false, short = false, onTypingOpen = null,
   onQuestionShowing = null, launch = null, launchAvatar = null,
 }) {
   const isSrs = activeSet.mode === 'srs';
@@ -824,9 +824,9 @@ export default function StudySession({
 
   return (
     <div ref={rootRef} className={launchKind === "fade" ? "review-launch-fade" : undefined} style={fit ? { flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column", gap } : { display: "grid", gap }}>
-      {/* Top row (.review-top in src/index.css): back, the session name and progress, the 自動再生 */}
-      {/* switch (when the browser can speak) and (SRS) the 答え方 toggle. On phones the name and */}
-      {/* progress go onto a second line, with the 自動再生 switch at its right. */}
+      {/* Top row (.review-top in src/index.css): back, the session name and progress, the sound */}
+      {/* switches (自動再生 when the browser can speak, 効果音) and (SRS) the 答え方 toggle. On phones */}
+      {/* the name and progress go onto a second line, with the sound switches at its right. */}
       <div className="review-top-box">
         <div className="review-top">
           <div style={{ gridArea: "back", minWidth: 0, display: "flex" }}>
@@ -836,9 +836,9 @@ export default function StudySession({
             <span style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{activeSet.name}</span>
             <span style={{ color: colors.muted }}>{t("review.progress", { cleared: clearedCount, left: pile.length })}</span>
           </div>
-          {speech && onAutoPlayChange && (
+          {((speech && onAutoPlayChange) || onSfxChange) && (
             <div style={{ gridArea: "sound", justifySelf: "end" }}>
-              <AutoPlayToggle on={speech.autoPlay} onChange={onAutoPlayChange} />
+              <SoundToggles speech={speech} onAutoPlayChange={onAutoPlayChange} sfx={sfx} onSfxChange={onSfxChange} />
             </div>
           )}
           {isSrs && onAnswerModeChange && (

@@ -174,6 +174,10 @@ export default {
   "review.previousCard": "前のカード", // label of the chip showing the last card's answer
   "review.undo": "元に戻す", // button on that chip: takes back the last まだ / わかった
   "review.undoAria": "前のカードの答えを元に戻す", // aria-label of that button
+  "review.autoPlayOn": "自動再生オン", // hint under the review's sound switches (SoundToggles)
+  "review.autoPlayOff": "自動再生オフ",
+  "review.sfxOn": "効果音オン",
+  "review.sfxOff": "効果音オフ",
   "review.allCleared": "全部クリアしました！", // end of a review or drill
   "review.continue": "続けて復習する（{n}枚）", // 全部クリア panel: starts the next set of the same review
   "review.moreDue": "いま復習できるカード：全{n}枚",

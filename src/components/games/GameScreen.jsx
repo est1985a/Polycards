@@ -22,6 +22,7 @@ import { saveGapMode } from '../../lib/games/gap';
 import { HANDWRITING_ENABLED } from '../../handwriting/config';
 import { t } from '../../i18n';
 import { sfxFinish, sfxNewBest } from '../../lib/sfx';
+import SoundToggles from '../SoundToggles';
 
 
 // localStorage, or null when the browser blocks it.
@@ -83,7 +84,7 @@ export function GameResult({ game, bestGame = game, result, total, singlePack, b
 // baseWords: every word of the chosen source; deckId: the single pack (bests saved), else null.
 // bestFor(id): the saved best for this pack under that best id ({ score, ms } or null).
 // onSaved(row): a result was saved.
-export default function GameScreen({ game, title, baseWords, deckId = null, bestFor = () => null, speech = null, wide = false, onBack, onSaved = () => {} }) {
+export default function GameScreen({ game, title, baseWords, deckId = null, bestFor = () => null, speech = null, wide = false, sfx = true, onSfxChange = null, onBack, onSaved = () => {} }) {
   const singlePack = deckId != null;
   // Word Rain and 穴うめ: タップ / タイピング, chosen on the ready screen and remembered on this device
   // only, each under its own key (never the review answer mode). Each mode keeps its own best.
@@ -168,7 +169,7 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <BackButton label={phase === "play" ? t("games.quit") : t("games.back")} onClick={onBack} />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 18, color: colors.text }}>{t(`games.${game}.name`)}</div>
+          <div style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 18, color: colors.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t(`games.${game}.name`)}</div>
           <div style={{ fontSize: 13, color: colors.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {title}{phase === "play" && progress ? ` · ${progress}` : ""}
           </div>
@@ -178,6 +179,8 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
             {t("games.seconds", { n: seconds(time) })}
           </div>
         )}
+        {/* 効果音 only: in the games the voice is part of the game (Listening), not auto-play. */}
+        {onSfxChange && <SoundToggles sfx={sfx} onSfxChange={onSfxChange} />}
       </div>
       {phase === "ready" && (
         <ReadyPanel game={game} bestGame={bestGame} title={title} count={preview} best={best} singlePack={singlePack} onStart={start}

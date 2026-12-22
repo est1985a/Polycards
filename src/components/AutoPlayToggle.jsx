@@ -14,6 +14,7 @@ export default function AutoPlayToggle({ on = false, onChange }) {
       aria-checked={on}
       aria-label={t("settings.autoPlay")}
       title={t("settings.autoPlay")}
+      className="sound-toggle"
       onClick={() => {
         if (on) stopSpeaking();
         onChange(!on);
