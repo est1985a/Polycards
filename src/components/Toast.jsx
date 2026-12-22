@@ -11,7 +11,8 @@ export default function Toast({ text, border = colors.accent }) {
       data-report-ui="" role="status"
       style={{
         position: "fixed", left: "50%", transform: "translateX(-50%)", top: "calc(16px + env(safe-area-inset-top))", zIndex: 45,
-        maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", padding: "10px 18px", borderRadius: 999,
+        // max-content: at left 50% the box would otherwise only get half the screen and wrap early.
+        width: "max-content", maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", padding: "10px 18px", borderRadius: 999,
         background: colors.surface2, border: `2px solid ${border}`, color: colors.text,
         fontSize: 15, fontWeight: 700, textAlign: "center", pointerEvents: "none",
         boxShadow: `0 4px 18px color-mix(in srgb, ${colors.bg} 60%, transparent)`,
