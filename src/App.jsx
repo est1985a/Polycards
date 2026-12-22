@@ -18,7 +18,8 @@ import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transi
 import { testLoginEmail, LOGIN_FAILED, SESSION_EXPIRED, authErrorText, oauthNotice, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
 import { authScreen, AUTH_WAIT_MS, legalPageFor, wantsSettings } from './lib/landing';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
-import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride } from './lib/settings';
+import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride, loadSfx, saveSfx } from './lib/settings';
+import { setSfxEnabled } from './lib/sfx';
 import {
   SETTING_DEFAULTS, mergeSettings, settingsPayload, sameSettings, loadDeviceSettings, saveDeviceSettings, clearDeviceSettings,
 } from './lib/accountSettings';
@@ -825,6 +826,9 @@ function App() {
   const changeReduceMotion = (on) => changeSetting("reduceMotion", on);
   const changeAutoPlay = (on) => changeSetting("autoPlay", on);
   const changeSlowSpeech = (on) => changeSetting("slowSpeech", on);
+  // 効果音: device only, not on the account and not reset at log-out (see settings.js).
+  const [sfxOn, setSfxOn] = useState(() => loadSfx(window.localStorage));
+  const changeSfx = (on) => { setSfxOn(on); saveSfx(window.localStorage, on); setSfxEnabled(on); };
   // 言語 / Language: switches every text at once (the state change re-renders the whole app).
   const changeLang = (next) => changeSetting("lang", next);
 
@@ -2092,6 +2096,8 @@ function App() {
                     onAutoPlayChange={changeAutoPlay}
                     slowSpeech={slowSpeech}
                     onSlowSpeechChange={changeSlowSpeech}
+                    sfx={sfxOn}
+                    onSfxChange={changeSfx}
                     lang={lang}
                     onLangChange={changeLang}
                     classes={myClasses}

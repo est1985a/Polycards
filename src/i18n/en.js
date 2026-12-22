@@ -521,11 +521,13 @@ export default {
   "settings.classesFailed": "Couldn't load your classes",
   "settings.reduceMotion": "Less motion",
   "settings.reduceMotionNote": "Stops the card flip and the sparkles",
-  "settings.speech": "Pronunciation",
+  "settings.speech": "Sound", // DRAFT
   "settings.autoPlay": "Auto-play",
   "settings.autoPlayNote": "Reads the English word aloud when it appears",
   "settings.slowSpeech": "Slow speed",
   "settings.slowSpeechNote": "Reads more slowly",
+  "settings.sfx": "Sound effects", // DRAFT
+  "settings.sfxNote": "Plays small sounds for answers, packs and the gacha", // DRAFT
   "settings.language": "言語 / Language", // same text in every language, so a student can always find the way back
   "settings.languageJa": "日本語",
   "settings.languageEn": "English",

@@ -513,11 +513,13 @@ export default {
   "settings.classesFailed": "クラスを読み込めませんでした",
   "settings.reduceMotion": "カードの動きを減らす",
   "settings.reduceMotionNote": "カードをめくる動きやキラキラを止めます",
-  "settings.speech": "発音", // section with auto-play and slow speech
+  "settings.speech": "音", // section: auto-play, slow speech, sound effects
   "settings.autoPlay": "自動再生",
   "settings.autoPlayNote": "英語が出たときに自動で読み上げます",
   "settings.slowSpeech": "ゆっくり",
   "settings.slowSpeechNote": "ゆっくり読み上げます",
+  "settings.sfx": "効果音",
+  "settings.sfxNote": "正解やパック、ガチャのときに小さな音が鳴ります", // DRAFT
   "settings.language": "言語 / Language", // same text in every language, so a student can always find the way back
   "settings.languageJa": "日本語", // same text in every language
   "settings.languageEn": "English", // same text in every language

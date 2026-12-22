@@ -10,6 +10,7 @@ const SESSION_SIZE_KEY = "polycards.sessionSize";
 const REDUCE_MOTION_KEY = "polycards.reduceMotion";
 const AUTO_PLAY_KEY = "polycards.autoPlay";
 const SLOW_SPEECH_KEY = "polycards.slowSpeech";
+const SFX_KEY = "polycards.sfx";
 const THEME_KEY = "polycards.theme";
 const LANG_KEY = "polycards.lang";
 
@@ -65,6 +66,16 @@ export function loadSlowSpeech(storage) {
 
 export function saveSlowSpeech(storage, on) {
   write(storage, SLOW_SPEECH_KEY, on ? "true" : "false");
+}
+
+// 効果音 (sound effects): on unless "false" is saved. Device only, and kept through log-out
+// (like the iPad's own volume, it is a choice for this device / classroom).
+export function loadSfx(storage) {
+  return read(storage, SFX_KEY) !== "false";
+}
+
+export function saveSfx(storage, on) {
+  write(storage, SFX_KEY, on ? "true" : "false");
 }
 
 // Theme cache: the key of the last theme applied (null if none). An unknown key is still

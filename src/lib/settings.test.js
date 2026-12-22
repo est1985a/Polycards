@@ -5,7 +5,7 @@ import {
   loadSessionSize, saveSessionSize, loadReduceMotion, saveReduceMotion,
   loadThemeCache, saveThemeCache, clearThemeCache,
   applyReduceMotion, reduceMotionOn, devThemeOverride, loadLang, saveLang, applyLang,
-  loadAutoPlay, saveAutoPlay, loadSlowSpeech, saveSlowSpeech,
+  loadAutoPlay, saveAutoPlay, loadSlowSpeech, saveSlowSpeech, loadSfx, saveSfx,
 } from './settings';
 import { getLang, setLang } from '../i18n';
 
@@ -167,6 +167,28 @@ describe('ゆっくり (polycards.slowSpeech)', () => {
     }
     expect(loadSlowSpeech(blocked)).toBe(false);
     expect(() => saveSlowSpeech(blocked, true)).not.toThrow();
+  });
+});
+
+describe('効果音 (polycards.sfx)', () => {
+  it('is on by default and remembers the choice', () => {
+    const storage = memory();
+    expect(loadSfx(storage)).toBe(true);
+    saveSfx(storage, false);
+    expect(storage.getItem('polycards.sfx')).toBe('false');
+    expect(loadSfx(storage)).toBe(false);
+    saveSfx(storage, true);
+    expect(loadSfx(storage)).toBe(true);
+  });
+
+  it('stays on for broken values or blocked storage (only "false" turns it off)', () => {
+    const storage = memory();
+    for (const bad of ['0', 'no', 'FALSE', '']) {
+      storage.setItem('polycards.sfx', bad);
+      expect(loadSfx(storage), bad).toBe(true);
+    }
+    expect(loadSfx(blocked)).toBe(true);
+    expect(() => saveSfx(blocked, false)).not.toThrow();
   });
 });
 

@@ -299,7 +299,8 @@ export function AccountSection({ account }) {
 // loading: tiles show without locks or status lines and can't be tapped). onChooseTheme(key) applies and saves.
 // themeError: the save error to show. The 答え方 switch shares App's state with the one on My Cards.
 // lang / onLangChange: the 言語 / Language switch (saved on the device by App).
-// canSpeak: the browser can read words aloud; only then the 発音 section (自動再生, ゆっくり) shows.
+// 音 / Sound section: always shown with 効果音 (sfx / onSfxChange, device only); 自動再生 and ゆっくり
+// only when canSpeak (the browser can read words aloud).
 // classes / onJoinClass: the クラス section (see ClassesSection). account: the アカウント section.
 export default function SettingsScreen({
   themes, themesFailed = false, currentTheme, rank, onChooseTheme, themeError = null,
@@ -307,6 +308,7 @@ export default function SettingsScreen({
   answerMode, onAnswerModeChange, handwritingEnabled = false,
   reduceMotion, onReduceMotionChange,
   canSpeak = false, autoPlay = false, onAutoPlayChange = () => {}, slowSpeech = false, onSlowSpeechChange = () => {},
+  sfx = true, onSfxChange = () => {},
   lang = "ja", onLangChange = () => {},
   classes = null, onJoinClass = () => {},
   course = null,
@@ -357,12 +359,15 @@ export default function SettingsScreen({
 
       <CourseSection course={course} />
 
-      {canSpeak && (
-        <Section title={t("settings.speech")}>
-          <SwitchRow label={t("settings.autoPlay")} note={t("settings.autoPlayNote")} on={autoPlay} onChange={onAutoPlayChange} />
-          <SwitchRow label={t("settings.slowSpeech")} note={t("settings.slowSpeechNote")} on={slowSpeech} onChange={onSlowSpeechChange} />
-        </Section>
-      )}
+      <Section title={t("settings.speech")}>
+        {canSpeak && (
+          <>
+            <SwitchRow label={t("settings.autoPlay")} note={t("settings.autoPlayNote")} on={autoPlay} onChange={onAutoPlayChange} />
+            <SwitchRow label={t("settings.slowSpeech")} note={t("settings.slowSpeechNote")} on={slowSpeech} onChange={onSlowSpeechChange} />
+          </>
+        )}
+        <SwitchRow label={t("settings.sfx")} note={t("settings.sfxNote")} on={sfx} onChange={onSfxChange} />
+      </Section>
 
       <Section title={t("settings.display")}>
         <SwitchRow label={t("settings.reduceMotion")} note={t("settings.reduceMotionNote")} on={reduceMotion} onChange={onReduceMotionChange} />

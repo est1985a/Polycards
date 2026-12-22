@@ -210,14 +210,23 @@ describe('ThemeUnlockSheet', () => {
   });
 });
 
-describe('発音 settings (自動再生, ゆっくり)', () => {
-  it('shows both switches, off by default, only when the browser can speak', () => {
+describe('音 settings (自動再生, ゆっくり, 効果音)', () => {
+  it('shows both speech switches, off by default, only when the browser can speak', () => {
     const html = render({ canSpeak: true });
-    expect(html).toContain('発音');
+    expect(html).toContain('>音<');
     expect(html).toMatch(/aria-checked="false"[^>]*><span>自動再生<\/span>/);
     expect(html).toMatch(/aria-checked="false"[^>]*><span>ゆっくり<\/span>/);
     expect(render({ canSpeak: true, autoPlay: true, slowSpeech: true })).toMatch(/aria-checked="true"[^>]*><span>自動再生/);
     expect(render()).not.toContain('自動再生');
+  });
+
+  it('always shows 効果音, on by default', () => {
+    for (const canSpeak of [true, false]) {
+      const html = render({ canSpeak });
+      expect(html).toContain('>音<');
+      expect(html).toMatch(/aria-checked="true"[^>]*><span>効果音<\/span>/);
+    }
+    expect(render({ sfx: false })).toMatch(/aria-checked="false"[^>]*><span>効果音<\/span>/);
   });
 });
 
