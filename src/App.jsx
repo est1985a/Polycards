@@ -9,7 +9,9 @@ import { levelCounts, playerRank } from './lib/points';
 import { MASTERED, SINGLE_WORDS_DECK, dueByDeck, sessionCardKeys, moreDueCount, nextSetRows } from './lib/srs';
 import { HANDWRITING_ENABLED } from './handwriting/config';
 import { nextReviewSummary, jstDateKey } from './lib/schedule';
-import { dashboardStreak } from './lib/studyStats';
+import { dashboardStreak, newRecords } from './lib/studyStats';
+import { takeRecordToasts, recordToastKey } from './lib/recordToast';
+import Toast, { TOAST_MS } from './components/Toast';
 import { singleFlight } from './lib/gacha';
 import { openScreen, leaveScreen, reviewKept } from './lib/screens';
 import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transitions';
@@ -23,7 +25,7 @@ import {
 import { themeList, newThemes, featuredUnlock, markSeen } from './lib/themeUnlocks';
 import { rankUpView, themesSeenAt } from './lib/rankUp';
 import { themes, applyTheme, getTheme, DEFAULT_THEME } from './themes';
-import { wrap, gutter, headerBand, tabBarHeight, wideLayout } from './styles/theme';
+import { wrap, gutter, headerBand, tabBarHeight, wideLayout, colors } from './styles/theme';
 import { useWide, useSideChip, useShort } from './lib/useWide';
 import BackButton from './components/BackButton';
 import { showTrainingTab, TRAINING_START, letterPracticeId, doneLettersFromProgress, claimRewardSteps } from './lib/training';
@@ -297,6 +299,7 @@ function App() {
   const [studyDays, setStudyDays] = useState(null);
   const studyDaysRef = useRef(null);
   const reviewedRef = useRef(false); // an SRS review was started since the days were last loaded
+  const [recordToast, setRecordToast] = useState(null); // { key, id }: 自己ベスト更新！ after a review
   const [masteredCards, setMasteredCards] = useState([]);
   const [restoringCardId, setRestoringCardId] = useState(null);
 
@@ -602,9 +605,14 @@ function App() {
   useEffect(() => {
     if (session && view === "dashboard" && reviewedRef.current) {
       reviewedRef.current = false;
-      loadStudyDays();
+      loadStudyDays(true);
     }
   }, [session, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!recordToast) return undefined;
+    const timer = setTimeout(() => setRecordToast(null), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [recordToast]);
   useEffect(() => {
     if (!userId) return undefined;
     const onVisible = () => { if (document.visibilityState === "visible") loadStudyDays(); };
@@ -1007,15 +1015,24 @@ function App() {
 
   // The study days for the streak strip (after pending saves, so a review that just ended counts).
   // A failure only logs: the strip keeps what it had.
-  async function loadStudyDays() {
+  // afterReview: compare with the days loaded before the review and show 自己ベスト更新！ when
+  // today's / this week's reviews just passed the old record (once per Japan day / week, newRecords()
+  // + takeRecordToasts()). Nothing when the days weren't loaded before the review.
+  async function loadStudyDays(afterReview = false) {
     const uid = session?.user?.id;
     if (!uid) return;
     try {
       await api.waitForPendingSaves();
       const days = await api.fetchStudyDays();
+      const before = studyDaysRef.current?.userId === uid ? studyDaysRef.current.days : null;
       const next = { userId: uid, days };
       studyDaysRef.current = next;
       setStudyDays(next);
+      if (afterReview && before) {
+        const today = jstDateKey(Date.now());
+        const kinds = takeRecordToasts(window.localStorage, uid, newRecords(before, days, today), today);
+        if (kinds.length) setRecordToast({ key: recordToastKey(kinds), id: Date.now() });
+      }
     } catch (e) {
       console.error(e);
     }
@@ -2287,6 +2304,7 @@ function App() {
           onAccept={acceptInvite} onDecline={declineInvite} onDismiss={(invite) => dropInvite(invite.id)}
         />
       )}
+      {session && recordToast && <Toast key={recordToast.id} text={t(recordToast.key)} border={colors.gold} />}
       {showAwards && <AwardPopup awards={awardRows} onGacha={() => closeAwards(true)} onClose={() => closeAwards(false)} />}
       {session && dictWord && (
         <WordSheet
