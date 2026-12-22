@@ -53,6 +53,8 @@ export const SOUNDS = {
   correct: () => [tone(N.G6, 0, 0.07, 0.18, { attack: 0.003 })],
   spelling: () => [tone(N.G6, 0, 0.06, 0.18, { attack: 0.003 }), tone(N.C7, 0.05, 0.07, 0.18, { attack: 0.003 })],
   miss: () => [sine(220, 0, 0.12, 0.16, { freqEnd: 170, attack: 0.01 })],
+  // Games: a wrong answer, a short low "bu-bu" (never in reviews or the live quiz, which use miss).
+  wrong: () => [tone(180, 0, 0.06, 0.16, { attack: 0.003 }), tone(150, 0.07, 0.07, 0.16, { attack: 0.003 })],
   // Pack opening: a fast rising "zip" (Andre's demo page), then soft pops as cards fly in.
   tear: () => [{ kind: "noise", start: 0, dur: 0.18, peak: 0.3, attack: 0.02, filter: { type: "bandpass", q: 6, freq: 800, freqEnd: 9000 } }],
   cardsIn: () => [900, 1100, 1300, 1500].map((f, i) => sine(f, i * 0.08, 0.08, 0.1, { freqEnd: f * 0.6, attack: 0.003 })),
@@ -77,7 +79,7 @@ export const SOUNDS = {
   finish: () => [tone(N.G5, 0, 0.15, 0.14), tone(N.C6, 0.14, 0.35, 0.14)],
 };
 
-export const ANSWER_SOUNDS = ["correct", "spelling", "miss"];
+export const ANSWER_SOUNDS = ["correct", "spelling", "miss", "wrong"];
 
 // Where the last note has faded out (seconds after the start).
 export function soundLength(notes) {
@@ -278,6 +280,7 @@ export function playSfx(name) {
 export const sfxCorrect = () => playSfx("correct");
 export const sfxSpelling = () => playSfx("spelling");
 export const sfxMiss = () => playSfx("miss");
+export const sfxWrong = () => playSfx("wrong");
 export const sfxTear = () => playSfx("tear");
 export const sfxCardsIn = () => playSfx("cardsIn");
 export const sfxCapsule = () => playSfx("capsule");

@@ -3,6 +3,8 @@ import { colors, fontBody, fontDisplay, mix } from '../../styles/theme';
 import { memoryTap, memoryHide, memoryCardState } from '../../lib/games/memory';
 import { MEMORY_FLIP_BACK_MS } from '../../lib/games/config';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxMiss } from '../../lib/sfx';
+import { useCountSound } from './useCountSound';
 
 // The back of a card: a small low-poly pattern in theme colors (decorative).
 function CardBack() {
@@ -77,6 +79,9 @@ export default function Memory({ start, wide = false, onProgress, onDone }) {
     return () => clearTimeout(id);
   }, [state.busy]);
   useEffect(() => { if (state.done) onDone({ score: 0 }); }, [state.done, onDone]);
+  // 効果音: a pair found; two cards that don't match only get the soft tone (turning cards is the game).
+  useCountSound(state.matched.length, sfxCorrect);
+  useCountSound(state.busy ? 1 : 0, sfxMiss);
 
   const cols = wide ? 4 : 3;
   const rows = Math.ceil(state.cards.length / cols);

@@ -4,6 +4,8 @@ import { posSortTap } from '../../lib/games/possort';
 import { POSSORT_PENALTY_MS } from '../../lib/games/config';
 import PosSheet from '../PosSheet';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxWrong } from '../../lib/sfx';
+import { useCountSound } from './useCountSound';
 
 // One bin. state: 'idle' | 'wrong' (shakes) | 'hint' (the right bin after 2 wrong tries).
 export function PosBin({ pos, state, shakeKey, onTap }) {
@@ -50,6 +52,9 @@ export function PosSortWord({ word, onHelp }) {
 export default function PosSort({ start, wide = false, onPenalty, onProgress, onDone }) {
   const [state, setState] = useState(start);
   const [help, setHelp] = useState(false);
+  // 効果音: a word in the right bin, a wrong bin.
+  useCountSound(state.index, sfxCorrect);
+  useCountSound(state.mistakes, sfxWrong);
 
   useEffect(() => { onPenalty(state.penaltyMs); }, [state.penaltyMs, onPenalty]);
   useEffect(() => { onProgress(t("games.question", { n: Math.min(state.index + 1, state.words.length), total: state.words.length })); }, [state.index, state.words.length, onProgress]);

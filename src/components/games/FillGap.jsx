@@ -7,6 +7,8 @@ import { OptionButton } from './ListeningPick';
 import TypingBox from './TypingBox';
 import { shakeElement } from '../../lib/games/shake';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxWrong, sfxMiss } from '../../lib/sfx';
+import { useCountSound } from './useCountSound';
 
 const TAP_GUARD_MS = 250; // a double tap can't answer the next question by accident
 
@@ -53,6 +55,10 @@ export default function FillGap({ start, wide = false, inputRef, onProgress, onD
   const [state, setState] = useState(start);
   const [typed, setTyped] = useState("");
   const [lastRight, setLastRight] = useState(false);
+  // 効果音: right; おしい (soft, one more try); wrong / わからない (the answer shows).
+  useCountSound(state.correct, sfxCorrect);
+  useCountSound(state.close ? 1 : 0, sfxMiss);
+  useCountSound(state.reveal ? 1 : 0, sfxWrong);
   const shownAt = useRef(0);
   const boxRef = useRef(null);
   const typing = state.mode === "typing";

@@ -5,6 +5,7 @@ import { SPEED_WRONG_MS } from '../../lib/games/config';
 import PosChip from '../PosChip';
 import { OptionButton } from './ListeningPick';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxWrong } from '../../lib/sfx';
 
 const TAP_GUARD_MS = 250; // a double tap can't answer the next question by accident
 
@@ -51,10 +52,12 @@ export default function SpeedQuiz({ words, wide = false, onScore, onProgress }) 
   function pick(option) {
     if (chosen != null || performance.now() - shownAt.current < TAP_GUARD_MS) return;
     if (option.id === state.question.word.id) {
+      sfxCorrect();
       setScore((s) => s + 1);
       setState((s) => speedAdvance(s));
       return;
     }
+    sfxWrong();
     setChosen(option.id);
     timer.current = setTimeout(() => {
       setChosen(null);

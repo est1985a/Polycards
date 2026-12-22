@@ -3,6 +3,8 @@ import { colors, fontBody, fontDisplay, mix } from '../../styles/theme';
 import { matchTap } from '../../lib/games/match';
 import { MATCH_PENALTY_MS } from '../../lib/games/config';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxWrong } from '../../lib/sfx';
+import { useCountSound } from './useCountSound';
 
 // One tile. state: 'idle' | 'selected' | 'matched' | 'wrong'. wrongKey restarts the shake.
 export function MatchTile({ text, lang, state, wrongKey, onTap }) {
@@ -73,6 +75,10 @@ export default function MatchRush({ start, wide = false, onPenalty, onProgress, 
   useEffect(() => { onPenalty(state.penaltyMs); }, [state.penaltyMs, onPenalty]);
   useEffect(() => { onProgress(t("games.board", { n: state.board + 1, total: state.boards.length })); }, [state.board, state.boards.length, onProgress]);
   useEffect(() => { if (state.done) onDone({ score: 0 }); }, [state.done, onDone]);
+  // 効果音: every pair found (across boards) and every wrong pair.
+  const pairsFound = state.boards.slice(0, state.board).reduce((n, b) => n + b.words.length, 0) + state.matched.length;
+  useCountSound(pairsFound, sfxCorrect);
+  useCountSound(state.mistakes, sfxWrong);
 
   if (state.done) return null;
   return (

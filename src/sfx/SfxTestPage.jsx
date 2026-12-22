@@ -10,7 +10,7 @@ import { speakWord, onSpeechStart, unlockAudio } from "../lib/speech";
 import { supabase } from "../lib/supabaseClient";
 
 const SOUND_LABELS = {
-  correct: "Correct (わかった)", spelling: "Correct spelling (+1)", miss: "Miss (まだ / わからない)",
+  correct: "Correct (わかった)", spelling: "Correct spelling (+1)", miss: "Miss (まだ / わからない)", wrong: "Game wrong (bu-bu)",
   tear: "Pack tear", cardsIn: "Cards fly in", capsule: "Gacha capsule",
   revealNormal: "Reveal: normal", revealRare: "Reveal: rare", revealSuperRare: "Reveal: super rare (bell)", revealSecret: "Reveal: secret",
   rankUp: "Rank up", themeUnlock: "Theme unlock", newBest: "New best", finish: "Game finished",

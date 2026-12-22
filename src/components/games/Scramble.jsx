@@ -5,6 +5,8 @@ import { SCRAMBLE_HINT_MS } from '../../lib/games/config';
 import { speakWord, stopSpeaking } from '../../lib/speech';
 import PosChip from '../PosChip';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxWrong } from '../../lib/sfx';
+import { useCountSound } from './useCountSound';
 
 const NEXT_AFTER_MS = 1100; // a solved word stays this long (its audio plays), then the next one
 
@@ -94,6 +96,10 @@ export default function Scramble({ words, slow = false, wide = false, onPenalty,
     timer.current = setTimeout(goNext, NEXT_AFTER_MS);
     return () => clearTimeout(timer.current);
   }, [solved, index, goNext]);
+
+  // 効果音: solved (the word's audio follows and fades it), and a full row that is wrong.
+  useCountSound(solved ? index + 1 : index, sfxCorrect);
+  useCountSound(fullWrong ? 1 : 0, sfxWrong);
 
   function giveHint() {
     if (solved) return;

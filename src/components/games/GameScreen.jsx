@@ -21,6 +21,7 @@ import { saveRainMode } from '../../lib/games/rain';
 import { saveGapMode } from '../../lib/games/gap';
 import { HANDWRITING_ENABLED } from '../../handwriting/config';
 import { t } from '../../i18n';
+import { sfxFinish, sfxNewBest } from '../../lib/sfx';
 
 
 // localStorage, or null when the browser blocks it.
@@ -142,9 +143,11 @@ export default function GameScreen({ game, title, baseWords, deckId = null, best
     const res = { score, ms };
     setResult(res);
     setPhase("result");
+    sfxFinish();
     if (singlePack) {
       saveGameResult(deckId, bestGame, score, ms).then((row) => {
         if (!row) return;
+        if (row.is_new_best) sfxNewBest(); // the same jingle as 自己ベスト更新！ (it stops the finish sound)
         setSaved(row);
         onSaved({ deck_id: deckId, game: bestGame, best_ms: row.best_ms, best_score: row.best_score, plays: row.plays });
       });

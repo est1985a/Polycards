@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { colors, fontDisplay, panel, btnPrimary } from '../../styles/theme';
+import { sfxFinish, sfxNewBest } from '../../lib/sfx';
 import AvatarPicture from '../AvatarPicture';
 import { t, tx } from '../../i18n';
 
@@ -6,6 +8,14 @@ import { t, tx } from '../../i18n';
 // last with 0), my score, right answers and best combo, why it ended, and マイデッキへ.
 export default function LiveResult({ state, wide = false, onLeave }) {
   const me = state?.me ?? {};
+  // 効果音 once when the end screen appears: the winners get the ベスト更新！ jingle, everyone else the finish.
+  const played = useRef(false);
+  const winner = !!me.winner;
+  useEffect(() => {
+    if (played.current) return;
+    played.current = true;
+    if (winner) sfxNewBest(); else sfxFinish();
+  }, [winner]);
   const why = state?.end_reason === "timeout" ? t("live.endedTimeout") : state?.end_reason === "teacher" ? t("live.endedTeacher") : null;
   const stat = (label, value) => (
     <div style={{ display: "grid", gap: 2, justifyItems: "center", minWidth: 90 }}>

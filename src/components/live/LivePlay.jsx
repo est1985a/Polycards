@@ -8,6 +8,7 @@ import AvatarPicture from '../AvatarPicture';
 import BackButton from '../BackButton';
 import PosChip from '../PosChip';
 import { t, tx } from '../../i18n';
+import { sfxCorrect, sfxMiss } from '../../lib/sfx';
 
 // Waiting for the teacher's スタート: my Polyavatar and nickname, the goal, 先生がスタートするまで待ってね.
 export function LobbyWait({ state }) {
@@ -140,6 +141,9 @@ export default function LivePlay({ quizId, initial, wide = false, onLeave }) {
       } else if (reply.stale) {
         setState(reply);
       } else {
+        // 効果音: a wrong answer gets only the soft tone (as まだ), never a buzz: 30 iPads answer at
+        // about the same moment, and a buzz would tell the room who was wrong.
+        if (reply.right) sfxCorrect(); else sfxMiss();
         const ms = reply.right ? LIVE_RIGHT_PAUSE_MS : Math.max(LIVE_RIGHT_PAUSE_MS, reply.locked_ms || 0);
         setFeedback({ question, chosen: option, right: reply.right, correct: reply.correct_option, ms, key: Date.now() });
         setState(reply);

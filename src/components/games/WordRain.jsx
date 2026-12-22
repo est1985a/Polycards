@@ -9,6 +9,8 @@ import { OptionButton } from './ListeningPick';
 import TypingBox from './TypingBox';
 import { shakeElement } from '../../lib/games/shake';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxWrong, sfxMiss } from '../../lib/sfx';
+import { useCountSound } from './useCountSound';
 
 const STEPS = 5; // reduce motion: the word moves down in this many steps, fading in at each one
 
@@ -76,6 +78,9 @@ export default function WordRain({ start, wide = false, inputRef, onProgress, on
   const [typed, setTyped] = useState("");
   const [popped, setPopped] = useState(null); // { text, y, key } the word just caught
   const [fieldHeight, setFieldHeight] = useState(null); // typing mode: sized to the visible area
+  // 効果音: a word caught; a life lost (a wrong word, or one that reached the bottom).
+  useCountSound(state.caught, sfxCorrect);
+  useCountSound(RAIN_LIVES - state.lives, sfxWrong);
   const fieldRef = useRef(null);
   const wordRef = useRef(null);
   const belowRef = useRef(null);
@@ -186,6 +191,7 @@ export default function WordRain({ start, wide = false, inputRef, onProgress, on
     if (!typed.trim()) return;
     // Enter on anything but the exact answer: the box shakes and clears (no life is lost).
     shakeElement(belowRef.current);
+    sfxMiss(); // a typed word that doesn't catch: soft, it costs nothing
     setTyped("");
   }
 

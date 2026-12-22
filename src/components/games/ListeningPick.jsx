@@ -4,6 +4,7 @@ import { stopSpeaking } from '../../lib/speech';
 import { playRound } from '../../lib/games/play';
 import SpeakerButton from '../SpeakerButton';
 import { t } from '../../i18n';
+import { sfxCorrect, sfxWrong } from '../../lib/sfx';
 
 const NEXT_AFTER_MS = 1600; // the result stays this long, then the next question (or tap 次へ)
 
@@ -60,6 +61,7 @@ export default function ListeningPick({ rounds, slow = false, wide = false, onPr
     setChosen(option.id);
     const right = option.id === round.word.id;
     if (right) setScore((s) => s + 1);
+    if (right) sfxCorrect(); else sfxWrong(); // skipped while the word is still being read
     timer.current = setTimeout(() => { nextRef.current(); }, NEXT_AFTER_MS);
   }
   const nextRef = useRef(next);
