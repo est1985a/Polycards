@@ -9,6 +9,9 @@ import { levelCounts, playerRank } from './lib/points';
 import { MASTERED, SINGLE_WORDS_DECK, dueByDeck, sessionCardKeys, moreDueCount, nextSetRows } from './lib/srs';
 import { HANDWRITING_ENABLED } from './handwriting/config';
 import { nextReviewSummary, jstDateKey } from './lib/schedule';
+import { dashboardStreak, newRecords } from './lib/studyStats';
+import { takeRecordToasts, recordToastKey } from './lib/recordToast';
+import Toast, { TOAST_MS } from './components/Toast';
 import { singleFlight } from './lib/gacha';
 import { openScreen, leaveScreen, reviewKept } from './lib/screens';
 import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transitions';
@@ -22,7 +25,7 @@ import {
 import { themeList, newThemes, featuredUnlock, markSeen } from './lib/themeUnlocks';
 import { rankUpView, themesSeenAt } from './lib/rankUp';
 import { themes, applyTheme, getTheme, DEFAULT_THEME } from './themes';
-import { wrap, gutter, headerBand, tabBarHeight, wideLayout } from './styles/theme';
+import { wrap, gutter, headerBand, tabBarHeight, wideLayout, colors } from './styles/theme';
 import { useWide, useSideChip, useShort } from './lib/useWide';
 import BackButton from './components/BackButton';
 import { showTrainingTab, TRAINING_START, letterPracticeId, doneLettersFromProgress, claimRewardSteps } from './lib/training';
@@ -292,6 +295,11 @@ function App() {
   const [wordListFrom, setWordListFrom] = useState("cardSets");
   const [removingDeckId, setRemovingDeckId] = useState(null);
   const [stats, setStats] = useState(null); // points and rank
+  // My Deck's streak strip: { userId, days } (user_study_daily rows), null until loaded.
+  const [studyDays, setStudyDays] = useState(null);
+  const studyDaysRef = useRef(null);
+  const reviewedRef = useRef(false); // an SRS review was started since the days were last loaded
+  const [recordToast, setRecordToast] = useState(null); // { key, id }: 自己ベスト更新！ after a review
   const [masteredCards, setMasteredCards] = useState([]);
   const [restoringCardId, setRestoringCardId] = useState(null);
 
@@ -369,7 +377,7 @@ function App() {
       setAuthChecked(true);
       if (session) setOauthNoticeKind(null);
       if (!session) {
-        setMyDeckIds([]); setMyDecks([]); setStats(null);
+        setMyDeckIds([]); setMyDecks([]); setStats(null); setStudyDays(null); studyDaysRef.current = null;
         setGacha(null); setReveal(null); setCollection(null); pulseChecked.current = false;
         setThemeRows(null); setThemesFailed(false); setSeenSaved(null);
         setIsTeacher(false); setSchoolStatus(null); setSignupOpen(false); setDeleteOpen(false); setMyClasses(null); setJoinOpen(false); setAwardRows([]); setPendingAssignments(0);
@@ -586,6 +594,31 @@ function App() {
   useEffect(() => {
     if (session && view === "dashboard") loadStats();
   }, [session, view]);
+
+  // My Deck's streak strip: the study days (user_study_daily, one row per study day) once after
+  // sign-in, when the dashboard is shown again after an SRS review, and when the app comes back
+  // into view (a new Japan day, or reviews on another device). Games, the drill, the live quiz and
+  // Training write no reviews, so they never reload it.
+  useEffect(() => {
+    if (userId) loadStudyDays();
+  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (session && view === "dashboard" && reviewedRef.current) {
+      reviewedRef.current = false;
+      loadStudyDays(true);
+    }
+  }, [session, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!recordToast) return undefined;
+    const timer = setTimeout(() => setRecordToast(null), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [recordToast]);
+  useEffect(() => {
+    if (!userId) return undefined;
+    const onVisible = () => { if (document.visibilityState === "visible") loadStudyDays(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The course: whenever the dashboard or settings is shown, when the session size changes (the
   // backlog guard uses it) and when the app comes back into view.
@@ -980,6 +1013,31 @@ function App() {
     markThemesSeen();
   }
 
+  // The study days for the streak strip (after pending saves, so a review that just ended counts).
+  // A failure only logs: the strip keeps what it had.
+  // afterReview: compare with the days loaded before the review and show 自己ベスト更新！ when
+  // today's / this week's reviews just passed the old record (once per Japan day / week, newRecords()
+  // + takeRecordToasts()). Nothing when the days weren't loaded before the review.
+  async function loadStudyDays(afterReview = false) {
+    const uid = session?.user?.id;
+    if (!uid) return;
+    try {
+      await api.waitForPendingSaves();
+      const days = await api.fetchStudyDays();
+      const before = studyDaysRef.current?.userId === uid ? studyDaysRef.current.days : null;
+      const next = { userId: uid, days };
+      studyDaysRef.current = next;
+      setStudyDays(next);
+      if (afterReview && before) {
+        const today = jstDateKey(Date.now());
+        const kinds = takeRecordToasts(window.localStorage, uid, newRecords(before, days, today), today);
+        if (kinds.length) setRecordToast({ key: recordToastKey(kinds), id: Date.now() });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   // The peak is calculated and saved by the database (a trigger on user_cards, see
   // supabase/polycards-server-peak-points.sql); the app only reads it.
   async function loadStats() {
@@ -1323,6 +1381,7 @@ function App() {
   // launch: the review's deal-in ('full' when a review is first started, 'short' for 続けて復習する,
   // null for the drill). Set directly, never through navigate(): no screen transition on this path.
   function beginSession(set, launch = null) {
+    if (set?.mode === 'srs') reviewedRef.current = true;
     setActiveSet(set);
     setSessionLaunch(launch);
     setSessionKey((k) => k + 1);
@@ -1887,6 +1946,7 @@ function App() {
                     textbooks={libraryData}
                     packSort={packSort}
                     onPackSort={changePackSort}
+                    streak={studyDays?.userId === userId ? dashboardStreak(studyDays.days, jstDateKey(Date.now())) : null}
                     courseCard={(
                       <CourseCard
                         status={courseData}
@@ -2244,6 +2304,7 @@ function App() {
           onAccept={acceptInvite} onDecline={declineInvite} onDismiss={(invite) => dropInvite(invite.id)}
         />
       )}
+      {session && recordToast && <Toast key={recordToast.id} text={t(recordToast.key)} border={colors.gold} />}
       {showAwards && <AwardPopup awards={awardRows} onGacha={() => closeAwards(true)} onClose={() => closeAwards(false)} />}
       {session && dictWord && (
         <WordSheet

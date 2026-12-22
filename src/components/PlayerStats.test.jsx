@@ -61,4 +61,44 @@ describe('PlayerStats', () => {
     expect(html).not.toContain('role="button"');
     expect(html).not.toContain('記録を見る');
   });
+
+  describe('streak strip', () => {
+    const open = () => {};
+    it('lit: gold flame, N日連続 and today\'s reviews', () => {
+      const html = renderToStaticMarkup(<PlayerStats stats={stats} onOpenStats={open} streak={{ state: 'lit', count: 7, today: 24 }} />);
+      expect(html).toContain('data-flame="lit"');
+      expect(html).toContain('flame-flicker');
+      expect(html).toMatch(/>7<\/span>日連続/);
+      expect(html).toMatch(/今日 <span[^>]*>24<\/span> 復習/);
+      expect(html).toContain('aria-describedby="player-streak"');
+      expect(html).toContain('記録を見る');
+    });
+
+    it('waiting: gray flame and 今日まだ', () => {
+      const html = renderToStaticMarkup(<PlayerStats stats={stats} onOpenStats={open} streak={{ state: 'waiting', count: 3, today: 0 }} />);
+      expect(html).toContain('data-flame="off"');
+      expect(html).not.toContain('flame-flicker');
+      expect(html).toContain('今日まだ');
+      expect(html).not.toContain('復習');
+    });
+
+    it('none: the start line', () => {
+      const html = renderToStaticMarkup(<PlayerStats stats={stats} onOpenStats={open} streak={{ state: 'none', count: 0, today: 0 }} />);
+      expect(html).toContain('今日から連続記録をスタート！');
+      expect(html).not.toContain('日連続<');
+    });
+
+    it('loading keeps the row without a strip', () => {
+      const html = renderToStaticMarkup(<PlayerStats stats={stats} onOpenStats={open} streak={null} />);
+      expect(html).not.toContain('data-streak');
+      expect(html).not.toContain('aria-describedby');
+      expect(html).toContain('記録を見る');
+    });
+
+    it('no strip without the prop (a teacher\'s view of a student)', () => {
+      const html = renderToStaticMarkup(<PlayerStats stats={stats} />);
+      expect(html).not.toContain('data-streak');
+      expect(html).not.toContain('data-flame');
+    });
+  });
 });

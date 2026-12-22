@@ -86,6 +86,13 @@ export default {
   // Stats page
   "stats.open": "Open My Stats",
   "stats.openHint": "My Stats",
+  "dashStats.streak": "{n}-day streak", // DRAFT
+  "dashStats.today": plural("{n} review today", "{n} reviews today"), // DRAFT
+  "dashStats.notYetToday": "Not yet today", // DRAFT
+  "dashStats.start": "Start your streak today!", // DRAFT
+  "bestToast.day": "New personal best! (1 day)", // DRAFT
+  "bestToast.week": "New personal best! (1 week)", // DRAFT
+  "bestToast.both": "New personal best! (1 day, 1 week)", // DRAFT
   "stats.pageTitle": "My Stats",
   "stats.streakDays": "{n}-day streak",
   "stats.streakBest": plural("Best: {n} day", "Best: {n} days"),

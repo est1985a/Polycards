@@ -217,10 +217,11 @@ function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = n
   );
 }
 
+// streak: dashboardStreak() for the player card's streak strip (null while loading).
 // wide: two columns (player card, review button, chart, Mastered | course card, マイデッキ in a 2-column grid).
 // courseCard: the course card (App's CourseCard); under the review button on phones, at the top of
 // the right column on wide screens.
-export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0, onGames = null, collections = null, courseCard = null, textbooks = [], packSort = "library", onPackSort = () => {} }) {
+export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar = null, answerMode = "off", onAnswerModeChange = () => {}, handwritingEnabled = false, sessionSize = DEFAULT_SESSION_SIZE, onReview, onOpenPlan, onOpenAbout = () => {}, onOpenCardSets = () => {}, onRemove, onOpenMastered, onOpenCollection, onOpenStats, loading, removingDeckId, wide = false, singleWordCount = 0, onGames = null, collections = null, courseCard = null, textbooks = [], packSort = "library", onPackSort = () => {}, streak }) {
   // A word can be in several decks, so a due card counts toward each of them.
   const dueByDeck = countDueByDeck(dueRows);
   // Words added on their own from the dictionary: one more row after the packs, reviewed like a pack.
@@ -235,7 +236,7 @@ export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar =
 
   const overview = (
     <>
-      <PlayerStats stats={stats} avatar={avatar} wide={wide} onOpenCollection={onOpenCollection} onOpenStats={onOpenStats} />
+      <PlayerStats stats={stats} avatar={avatar} wide={wide} onOpenCollection={onOpenCollection} onOpenStats={onOpenStats} streak={streak} />
       <ReviewButton dueCount={dueRows.length} loading={loading} onReview={() => onReview()} nextReview={nextReview} onOpenPlan={onOpenPlan} sessionSize={sessionSize} wide={wide} />
       {!wide && courseCard}
       <AnswerModeSwitch mode={answerMode} onChange={onAnswerModeChange} handwritingEnabled={handwritingEnabled} wide={wide} />

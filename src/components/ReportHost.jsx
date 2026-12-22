@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { colors, fontDisplay, btnPrimary, btnGhost } from '../styles/theme';
 import { inputStyle, noAutoFix } from '../styles/forms';
 import SheetFrame from './SheetFrame';
+import Toast, { TOAST_MS } from './Toast';
 import { Field, ErrorText, SelectBox } from './ClassFields';
 import { REPORT_REASONS, NOTE_MAX, ANSWER_MAX, screenshotDefault, showsAnswerField } from '../lib/cardReports';
 import { compressImage, reportContext } from '../lib/reportCapture';
@@ -11,7 +12,6 @@ import { t } from '../i18n';
 
 // Loaded only after the first tap on a report flag (see ReportFlag.jsx).
 
-const TOAST_MS = 2500;
 
 // The report form, without state (so tests can render it as plain markup).
 // shot: an object URL of the screenshot to show (the auto-capture or a chosen photo), or null.
@@ -182,22 +182,9 @@ function ReportSheet({ target, capture, onDone, onClose }) {
   );
 }
 
-// A short thank-you at the top of the screen after the sheet closes.
+// A short thank-you at the top of the screen after the sheet closes (the shared Toast).
 export function ReportToast({ text }) {
-  return (
-    <div
-      data-report-ui="" role="status"
-      style={{
-        position: "fixed", left: "50%", transform: "translateX(-50%)", top: "calc(16px + env(safe-area-inset-top))", zIndex: 45,
-        maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", padding: "10px 18px", borderRadius: 999,
-        background: colors.surface2, border: `2px solid ${colors.accent}`, color: colors.text,
-        fontSize: 15, fontWeight: 700, textAlign: "center", pointerEvents: "none",
-        boxShadow: `0 4px 18px color-mix(in srgb, ${colors.bg} 60%, transparent)`,
-      }}
-    >
-      {text}
-    </div>
-  );
+  return <Toast text={text} />;
 }
 
 // report: { target, capture } while the sheet is open, else null. Stays mounted after the first

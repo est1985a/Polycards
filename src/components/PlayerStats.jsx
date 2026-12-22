@@ -1,6 +1,7 @@
 import { colors, fontDisplay, panel } from '../styles/theme';
 import { pointsForRank } from '../lib/points';
 import AvatarPicture from './AvatarPicture';
+import StreakStrip from './StreakStrip';
 import { t, tx } from '../i18n';
 
 const fmt = (n) => n.toLocaleString('en-US');
@@ -19,7 +20,9 @@ const avatarBox = (wide) => ({
 // as on a teacher's view of a student).
 // onOpenStats: tapping anywhere else on the card opens the stats page (学習の記録). The card is a
 // div with role="button" (not a <button>), so the avatar button isn't a button inside a button.
-export default function PlayerStats({ stats, avatar = null, wide = false, onOpenCollection, onOpenStats }) {
+// streak: dashboardStreak() for the streak strip on the card's last row (My Deck only; undefined =
+// no strip, as on a teacher's view of a student; null = still loading, the row keeps its place).
+export default function PlayerStats({ stats, avatar = null, wide = false, onOpenCollection, onOpenStats, streak }) {
   // Keep the space while points are loading, so the page doesn't jump.
   if (!stats) return <div style={{ ...panel, minHeight: 190 }} aria-busy="true" />;
 
@@ -39,7 +42,7 @@ export default function PlayerStats({ stats, avatar = null, wide = false, onOpen
     onOpenStats();
   };
   const cardProps = onOpenStats
-    ? { role: "button", tabIndex: 0, "aria-label": t("stats.open"), className: "stats-card-button", onClick: onOpenStats, onKeyDown }
+    ? { role: "button", tabIndex: 0, "aria-label": t("stats.open"), className: "stats-card-button", onClick: onOpenStats, onKeyDown, "aria-describedby": streak ? "player-streak" : undefined }
     : {};
 
   return (
@@ -83,7 +86,12 @@ export default function PlayerStats({ stats, avatar = null, wide = false, onOpen
         </div>
       </div>
 
-      {onOpenStats && (
+      {streak !== undefined ? (
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 12px", marginTop: -6, minHeight: 24 }}>
+          {streak ? <StreakStrip streak={streak} id="player-streak" /> : <span />}
+          {onOpenStats && <span aria-hidden="true" style={{ marginLeft: "auto", fontSize: 13, color: colors.muted }}>{t("stats.openHint")} ›</span>}
+        </div>
+      ) : onOpenStats && (
         <div aria-hidden="true" style={{ justifySelf: "end", marginTop: -6, fontSize: 13, color: colors.muted }}>
           {t("stats.openHint")} ›
         </div>
