@@ -54,6 +54,19 @@ function pickVoice(speech) {
   return voices.find((v) => v.name === PREFERRED_VOICE && /^en[-_]US$/i.test(v.lang)) || null;
 }
 
+// Word audio starting (sfx.js listens, so a sound effect never plays over a word). Fired when the
+// word actually makes sound: the audio element's "playing" event or the utterance's "start".
+const speechStartListeners = new Set();
+export function onSpeechStart(fn) {
+  speechStartListeners.add(fn);
+  return () => speechStartListeners.delete(fn);
+}
+function notifySpeechStart() {
+  for (const fn of speechStartListeners) {
+    try { fn(); } catch { /* a listener must never break a word */ }
+  }
+}
+
 function speakBuiltIn(text, slow, win) {
   const speech = synth(win);
   const words = speechText(text);
@@ -65,6 +78,7 @@ function speakBuiltIn(text, slow, win) {
     utterance.rate = slow ? SLOW_RATE : 1;
     const voice = pickVoice(speech);
     if (voice) utterance.voice = voice;
+    utterance.onstart = notifySpeechStart;
     speech.speak(utterance);
   } catch (error) {
     console.warn("Could not speak the word:", error);
@@ -77,7 +91,12 @@ const players = new WeakMap();
 function player(win) {
   try {
     if (!win?.Audio) return null;
-    if (!players.has(win)) players.set(win, new win.Audio());
+    if (!players.has(win)) {
+      const audio = new win.Audio();
+      // The silent unlock sound (unlockAudio) is not a word.
+      audio.addEventListener?.("playing", () => { if (audio.src !== silentWav) notifySpeechStart(); });
+      players.set(win, audio);
+    }
     return players.get(win);
   } catch {
     return null;
@@ -181,6 +200,22 @@ export function unlockAudio(win = typeof window !== "undefined" ? window : undef
     } catch {
       // ignore
     }
+  }
+}
+
+// True while a word is playing or about to play (play() was called and hasn't ended): sound
+// effects are skipped then (sfx.js). Never throws.
+export function speechBusy(win = typeof window !== "undefined" ? window : undefined) {
+  try {
+    const audio = players.get(win);
+    if (audio && !audio.paused && !audio.ended && audio.src && audio.src !== silentWav) return true;
+  } catch {
+    // ignore
+  }
+  try {
+    return !!synth(win)?.speaking;
+  } catch {
+    return false;
   }
 }
 

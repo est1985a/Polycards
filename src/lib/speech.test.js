@@ -228,3 +228,49 @@ describe('unlockAudio (during the start tap)', () => {
     expect(() => unlockAudio(undefined)).not.toThrow();
   });
 });
+
+describe('speechBusy / onSpeechStart', () => {
+  it('is busy while the built-in voice speaks', async () => {
+    const { speechBusy } = await import('./speech');
+    const { win } = fakeWindow();
+    expect(speechBusy(win)).toBe(false);
+    win.speechSynthesis.speaking = true;
+    expect(speechBusy(win)).toBe(true);
+    expect(speechBusy(undefined)).toBe(false);
+  });
+
+  it('tells listeners when the built-in voice starts', async () => {
+    const { onSpeechStart } = await import('./speech');
+    const { win, calls } = fakeWindow();
+    const started = vi.fn();
+    const off = onSpeechStart(started);
+    speakWord('apple', {}, win);
+    const utterance = calls.find((c) => typeof c === 'object');
+    utterance.onstart();
+    expect(started).toHaveBeenCalledTimes(1);
+    off();
+    utterance.onstart();
+    expect(started).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells listeners when a recorded word starts playing, but not for the unlock sound', async () => {
+    const { onSpeechStart } = await import('./speech');
+    const handlers = [];
+    const { win } = fakeWindow();
+    win.Audio = function () {
+      this.paused = true;
+      this.addEventListener = (type, fn) => { if (type === 'playing') handlers.push(() => fn()); };
+      this.play = () => Promise.resolve();
+      this.pause = () => {};
+    };
+    const started = vi.fn();
+    const off = onSpeechStart(started);
+    unlockAudio(win);
+    handlers.forEach((h) => h());
+    expect(started).not.toHaveBeenCalled();
+    speakWord('apple', { audioPath: 'a.mp3' }, win);
+    handlers.forEach((h) => h());
+    expect(started).toHaveBeenCalledTimes(1);
+    off();
+  });
+});

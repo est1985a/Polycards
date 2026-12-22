@@ -7,6 +7,8 @@ import { loadThemeCache, loadReduceMotion, applyReduceMotion, loadLang, applyLan
 import { isHwLettersPath, isHwTestPath } from './handwriting/config.js'
 import HwTestRoot from './handwriting/HwTestRoot.jsx'
 import { liveCodeFromPath, saveLiveCode } from './lib/liveQuiz.js'
+import { isSfxTestPath } from './lib/sfx.js'
+import SfxTestRoot from './sfx/SfxTestRoot.jsx'
 
 // Before the first screen draws: the theme saved on this device (a copy of the account's theme,
 // so it doesn't flash Midnight first; App applies the account's theme once gacha_status arrives)
@@ -34,9 +36,10 @@ document.addEventListener('touchstart', () => {}, { passive: true })
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {/* /hw-test: hidden handwriting test page; /hw-letters: every letter-practice guide */}
+    {/* /hw-test: hidden handwriting test page; /hw-letters: every letter-practice guide; /sfx-test: sound effects */}
     {isHwTestPath(location.pathname) ? <HwTestRoot />
       : isHwLettersPath(location.pathname) ? <HwTestRoot page="letters" />
+      : isSfxTestPath(location.pathname) ? <SfxTestRoot />
       : <App />}
   </StrictMode>,
 )
