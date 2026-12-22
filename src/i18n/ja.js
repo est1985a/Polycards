@@ -80,6 +80,18 @@ export default {
   "stats.streakBest": "ベスト {n}日",
   "stats.streakKeep": "今日も復習して記録をのばそう！", // streak alive, today not done yet
   "stats.streakStart": "今日から始めよう！", // no streak
+  "stats.bestsTitle": "自己ベスト", // stats page card: most reviews in a day / week / month
+  "stats.bestDay": "1日",
+  "stats.bestWeek": "1週間", // Monday–Sunday, the same week as the class ranking
+  "stats.bestMonth": "1か月",
+  "stats.bestReviews": "{n}回", // the record, in big numbers
+  "stats.shortDate": "{month}/{day}", // when a record was set (this year)
+  "stats.shortDateYear": "{year}/{month}/{day}", // when a record was set (another year)
+  "stats.bestWeekRange": "{start}–{end}", // {start} / {end} = stats.shortDate or stats.shortDateYear
+  "stats.currentDay": "今日 {n}回",
+  "stats.currentWeek": "今週 {n}回",
+  "stats.currentMonth": "今月 {n}回",
+  "stats.newBest": "自己ベスト！", // gold tag when the current day / week / month is the record
   "stats.calendarTitle": "勉強した日",
   "stats.monthTitle": "{year}年{month}月", // the month shown by the calendar and the chart; {month} is 1–12
   "stats.prevMonth": "前の月",

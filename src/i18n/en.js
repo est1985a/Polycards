@@ -91,6 +91,18 @@ export default {
   "stats.streakBest": plural("Best: {n} day", "Best: {n} days"),
   "stats.streakKeep": "Review today to keep your streak going!",
   "stats.streakStart": "Start a new streak today!",
+  "stats.bestsTitle": "Personal bests", // DRAFT
+  "stats.bestDay": "Day", // DRAFT
+  "stats.bestWeek": "Week", // DRAFT
+  "stats.bestMonth": "Month", // DRAFT
+  "stats.bestReviews": plural("{n} review", "{n} reviews"), // DRAFT
+  "stats.shortDate": ({ month, day } = {}) => `${MONTHS[Number(month) - 1] ?? month} ${day}`, // DRAFT
+  "stats.shortDateYear": ({ year, month, day } = {}) => `${MONTHS[Number(month) - 1] ?? month} ${day}, ${year}`, // DRAFT
+  "stats.bestWeekRange": "{start}–{end}", // DRAFT
+  "stats.currentDay": plural("Today: {n} review", "Today: {n} reviews"), // DRAFT
+  "stats.currentWeek": plural("This week: {n} review", "This week: {n} reviews"), // DRAFT
+  "stats.currentMonth": plural("This month: {n} review", "This month: {n} reviews"), // DRAFT
+  "stats.newBest": "Personal best!", // DRAFT
   "stats.calendarTitle": "Study days",
   "stats.monthTitle": ({ year, month } = {}) =>
     new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.UTC(Number(year), Number(month) - 1, 1)),

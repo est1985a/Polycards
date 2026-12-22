@@ -3,6 +3,7 @@ import { colors, fontDisplay, panel } from '../styles/theme';
 import { StickyBackButton } from './BackButton';
 import {
   currentStreak, bestStreak, daysStudied, shade, monthOf, addMonths, compareMonths, monthRange, monthDays, monthGrid, monthTotals,
+  personalBests,
 } from '../lib/studyStats';
 import { t, tx } from '../i18n';
 
@@ -52,6 +53,73 @@ function StreakCard({ days, today, showHint = true }) {
       </div>
       <div style={{ fontSize: 14, color: colors.muted }}>{t("stats.streakBest", { n: fmt(best), count: best })}</div>
       {hint && <div style={{ fontSize: 15, fontWeight: 700, color: colors.text }}>{hint}</div>}
+    </Card>
+  );
+}
+
+// When a record was set: M/D, or Y/M/D when showYear (another Japan year than today's).
+function shortDate(key, showYear) {
+  const [year, month, day] = key.split("-").map(Number);
+  return t(showYear ? "stats.shortDateYear" : "stats.shortDate", { year, month, day });
+}
+
+function bestWhen({ period, best }, todayYear) {
+  const otherYear = (key) => Number(key.slice(0, 4)) !== todayYear;
+  if (period === "day") return shortDate(best.day, otherYear(best.day));
+  if (period === "month") return monthName(best);
+  // A week shows the year on both ends when either end is in another year.
+  const showYear = otherYear(best.start) || otherYear(best.end);
+  return t("stats.bestWeekRange", { start: shortDate(best.start, showYear), end: shortDate(best.end, showYear) });
+}
+
+const BEST_LABEL = { day: "stats.bestDay", week: "stats.bestWeek", month: "stats.bestMonth" };
+const CURRENT_LABEL = { day: "stats.currentDay", week: "stats.currentWeek", month: "stats.currentMonth" };
+
+// 自己ベスト: most reviews in a day / Monday–Sunday week / month, when it was set, and the current
+// period's number; a gold tag when the current period is the record. Reviews only (effort).
+function BestsCard({ days, today }) {
+  const list = personalBests(days, today);
+  if (!list) return null;
+  const todayYear = Number(today.slice(0, 4));
+  return (
+    <Card title={t("stats.bestsTitle")}>
+      <div style={{ display: "grid", gap: 8 }}>
+        {list.map((row) => (
+          <div
+            key={row.period} data-best={row.period}
+            style={{
+              display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px 12px",
+              background: colors.surface2, borderRadius: 14, padding: "10px 14px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
+              <span style={{ flexShrink: 0, minWidth: 48, fontSize: 14, fontWeight: 700, color: colors.muted }}>{t(BEST_LABEL[row.period])}</span>
+              <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
+                <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 26, color: colors.gold, lineHeight: 1.1 }}>
+                  {t("stats.bestReviews", { n: fmt(row.best.reviews), count: row.best.reviews })}
+                </span>
+                <span data-best-when="" style={{ fontSize: 13, color: colors.muted }}>{bestWhen(row, todayYear)}</span>
+              </div>
+            </div>
+            <div style={{ display: "grid", justifyItems: "end", gap: 4, marginLeft: "auto" }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: colors.text, whiteSpace: "nowrap" }}>
+                {t(CURRENT_LABEL[row.period], { n: fmt(row.current), count: row.current })}
+              </span>
+              {row.isBest && (
+                <span
+                  data-new-best=""
+                  style={{
+                    padding: "2px 10px", borderRadius: 999, background: colors.gold, color: colors.bg,
+                    fontFamily: fontDisplay, fontWeight: 700, fontSize: 13, whiteSpace: "nowrap",
+                  }}
+                >
+                  {t("stats.newBest")}
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
     </Card>
   );
 }
@@ -269,7 +337,7 @@ function TroubleCard({ trouble }) {
   );
 }
 
-// The stats cards (streak, month calendar + chart, totals, trouble words), shared by the student's own
+// The stats cards (streak, personal bests, month calendar + chart, totals, trouble words), shared by the student's own
 // stats page and a teacher's view of one student (StudentPage.jsx). Effort only.
 // data: { days, totals, trouble }; viewer: "self" or "teacher" (no streak hint spoken to the student).
 // The month shown by the calendar and the chart (starts on this month) and the tapped day live here.
@@ -283,6 +351,7 @@ export function StatsBody({ data, today, masteredCount = 0, wide = false, viewer
   return (
     <>
       <StreakCard days={data.days} today={today} showHint={viewer !== "teacher"} />
+      <BestsCard days={data.days} today={today} />
       <MonthCalendar days={data.days} today={today} month={month} selectedDay={selectedDay} onMonth={changeMonth} onSelect={setSelectedDay} />
       <MonthChart days={data.days} today={today} month={month} selectedDay={selectedDay} onSelect={setSelectedDay} />
       <TotalsCard days={data.days} totals={data.totals} masteredCount={masteredCount} wide={wide} />
