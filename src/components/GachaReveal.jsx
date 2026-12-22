@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { colors, fontBody, btnGhost } from '../styles/theme';
 import { rarityInfo, rarityGlow } from '../lib/gacha';
 import AvatarShowcase from './AvatarShowcase';
 import { reduceMotionOn } from '../lib/settings';
+import { sfxCapsule, sfxReveal } from '../lib/sfx';
 import { t, tx } from '../i18n';
 
 const ANIMATION_MS = 2000;
@@ -36,6 +37,16 @@ export default function GachaReveal({ result, equipped, equipping, pulling, onEq
   const { avatar, tickets_left: ticketsLeft } = result;
   const info = rarityInfo(avatar.rarity);
   const [showCard, setShowCard] = useState(reducedMotion);
+
+  // 効果音: the capsule as it drops, then the reveal sound for the rarity (bigger for rarer) when the
+  // card shows, also after a tap-skip or with reduce motion (no capsule then). Once per pull: App
+  // gives each pull its own key.
+  const capsulePlayed = useRef(false);
+  const revealPlayed = useRef(false);
+  useEffect(() => {
+    if (!showCard && !capsulePlayed.current) { capsulePlayed.current = true; sfxCapsule(); }
+    if (showCard && !revealPlayed.current) { revealPlayed.current = true; sfxReveal(avatar.rarity); }
+  }, [showCard, avatar.rarity]);
 
   useEffect(() => {
     if (showCard) return;

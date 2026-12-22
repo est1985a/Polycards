@@ -6,6 +6,7 @@ import { srsAnswer, newSessionId, saveErrorReporter, answerTiming, DEFAULT_SESSI
 import { checkSpelling, ignoreNextKey, isAlternateAnswer, needsOtherMeaningCheck, cardAnswerMode } from '../lib/spelling';
 import { reduceMotionOn } from '../lib/settings';
 import { speakWord } from '../lib/speech';
+import { sfxCorrect, sfxMiss, sfxSpelling } from '../lib/sfx';
 import { launchMode } from '../lib/reviewLaunch';
 import ReviewLaunch from './ReviewLaunch';
 import {
@@ -547,6 +548,14 @@ export default function StudySession({
       .catch(reportSaveError);
   }
 
+  // 効果音 for an answer (played inside the tap, before the next card's word starts; sfx.js skips
+  // or fades it when a word plays). Undo plays nothing.
+  function answerSound(knew, answer = null) {
+    if (!knew) sfxMiss();
+    else if (answer?.spellingBonus) sfxSpelling();
+    else sfxCorrect();
+  }
+
   function showFloats(answer) {
     if (answer.label) setLevelUp({ id: turn, label: answer.label, mastered: answer.mastered });
     if (answer.spellingBonus) setSpellBonus({ id: turn });
@@ -566,6 +575,7 @@ export default function StudySession({
       holdForUndo(snapshot, knew, () => send(answer.result, null, null, extra));
     }
 
+    answerSound(knew);
     showFloats(answer);
     let nextPile = pile.slice(1);
     if (answer.again) {
@@ -609,6 +619,7 @@ export default function StudySession({
       const answer = srsAnswer(card.level, "got_it", wrongCounts[card.id] || 0, spelling);
       sendHeld();
       send(answer.result, typed, spelling);
+      answerSound(true, answer);
       showFloats(answer);
       setTypedResult({ spelling, next: true, again: false, alternate: isAlternateAnswer(typed, card.en, card.altAnswers) ? typed.trim() : null });
     } else {
@@ -631,6 +642,7 @@ export default function StudySession({
       const answer = srsAnswer(card.level, "got_it", wrongCounts[card.id] || 0, bonus ? "exact" : null);
       sendHeld();
       send(answer.result, bonus ? read.accepted ?? writtenAnswer(card.en) : null, bonus ? "exact" : null);
+      answerSound(true, answer);
       showFloats(answer);
       setTypedResult({ spelling: "exact", next: true, again: false, alternate: read.accepted ?? null, handwriting: read });
     } else {
@@ -646,6 +658,7 @@ export default function StudySession({
     const answer = srsAnswer(card.level, "dont_know", wrongCounts[card.id] || 0);
     sendHeld();
     send(answer.result);
+    answerSound(false);
     setWrongCounts({ ...wrongCounts, [card.id]: answer.wrongs });
     setRevealed(true);
     setTypedResult({ spelling: null, next: true, again: true });
@@ -662,6 +675,7 @@ export default function StudySession({
   // Drill: わかった clears the card; まだ puts it back into the pile for later.
   function handleDrillAnswer(knew) {
     holdForUndo(snapshotNow(), knew, () => {}); // the drill saves nothing, but can be undone
+    answerSound(knew);
     const nextPile = pile.slice(1);
     if (knew) finishAnswer(nextPile, 1);
     else finishAnswer(reinsert(nextPile, card.id), 0);

@@ -4,6 +4,7 @@ import { shouldCloseSheet } from '../lib/sheet';
 import ThemePreview from './ThemePreview';
 import AvatarPicture from './AvatarPicture';
 import LogoMark from './LogoMark';
+import { sfxRankUp } from '../lib/sfx';
 import { t, tx, getLang } from '../i18n';
 
 const heading = { margin: 0, fontFamily: fontDisplay, fontSize: 18, fontWeight: 700, color: colors.gold };
@@ -129,6 +130,13 @@ export default function RankUpSheet({ view, onUseTheme, onEquip, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const latestClose = useRef(onClose);
+  // 効果音 once when the pop-up appears.
+  const soundPlayed = useRef(false);
+  useEffect(() => {
+    if (soundPlayed.current) return;
+    soundPlayed.current = true;
+    sfxRankUp();
+  }, []);
   useEffect(() => { latestClose.current = onClose; });
 
   useEffect(() => {

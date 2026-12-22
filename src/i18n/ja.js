@@ -519,7 +519,7 @@ export default {
   "settings.slowSpeech": "ゆっくり",
   "settings.slowSpeechNote": "ゆっくり読み上げます",
   "settings.sfx": "効果音",
-  "settings.sfxNote": "正解やパック、ガチャのときに小さな音が鳴ります", // DRAFT
+  "settings.sfxNote": "答えたときやパック、ガチャで小さな音が鳴ります",
   "settings.language": "言語 / Language", // same text in every language, so a student can always find the way back
   "settings.languageJa": "日本語", // same text in every language
   "settings.languageEn": "English", // same text in every language

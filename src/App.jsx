@@ -19,7 +19,7 @@ import { testLoginEmail, LOGIN_FAILED, SESSION_EXPIRED, authErrorText, oauthNoti
 import { authScreen, AUTH_WAIT_MS, legalPageFor, wantsSettings } from './lib/landing';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
 import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride, loadSfx, saveSfx } from './lib/settings';
-import { setSfxEnabled } from './lib/sfx';
+import { setSfxEnabled, sfxNewBest } from './lib/sfx';
 import {
   SETTING_DEFAULTS, mergeSettings, settingsPayload, sameSettings, loadDeviceSettings, saveDeviceSettings, clearDeviceSettings,
 } from './lib/accountSettings';
@@ -611,6 +611,7 @@ function App() {
   }, [session, view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!recordToast) return undefined;
+    sfxNewBest(); // one jingle per toast (1日・1週間 together is one toast), same as the games' ベスト更新！
     const timer = setTimeout(() => setRecordToast(null), TOAST_MS);
     return () => clearTimeout(timer);
   }, [recordToast]);

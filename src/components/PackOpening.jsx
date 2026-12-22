@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { colors, mix, fontDisplay, fontBody, btnPrimary, btnGhost } from '../styles/theme';
 import { reduceMotionOn } from '../lib/settings';
+import { sfxTear, sfxCardsIn } from '../lib/sfx';
 import { PACK_STEPS, PACK_STEP_ORDER, reached, fanLayout, packFit, packShown, cardFontSize, closeTooSoon } from '../lib/packOpening';
 import { t } from '../i18n';
 import PackIcon from './PackIcon';
@@ -185,6 +186,17 @@ export default function PackOpening({ summary, onClose, onReview = null, onGoToM
       setTimeout(() => setPhase((p) => (reached(p, step) ? p : step)), PACK_STEPS[step]));
     return () => timers.forEach(clearTimeout);
   }, [skipAnimation]);
+
+  // 効果音: the tear at the tear step; the cards-in pops once when new cards fly into My Deck (also
+  // after a tap-skip or with reduce motion, which go straight to the summary).
+  const cardsInPlayed = useRef(false);
+  useEffect(() => {
+    if (phase === "tear") sfxTear();
+    if ((phase === "fly" || phase === "done") && summary.newCount > 0 && !cardsInPlayed.current) {
+      cardsInPlayed.current = true;
+      sfxCardsIn();
+    }
+  }, [phase, summary.newCount]);
 
   useEffect(() => {
     if (!done) return undefined;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { colors, fontDisplay, btnPrimary, btnGhost } from '../styles/theme';
 import { shouldCloseSheet } from '../lib/sheet';
 import ThemePreview from './ThemePreview';
+import { sfxThemeUnlock } from '../lib/sfx';
 import { t, tx } from '../i18n';
 
 // Pop-up on My Cards when a new theme has been unlocked (featuredUnlock in src/lib/themeUnlocks.js).
@@ -15,6 +16,13 @@ export default function ThemeUnlockSheet({ item, others = 0, rank = null, onUse,
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
+  // 効果音 once when the pop-up appears.
+  const soundPlayed = useRef(false);
+  useEffect(() => {
+    if (soundPlayed.current) return;
+    soundPlayed.current = true;
+    sfxThemeUnlock();
+  }, []);
   useEffect(() => {
     const opener = document.activeElement;
     firstRef.current?.focus();
