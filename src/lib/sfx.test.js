@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   SOUNDS, ANSWER_SOUNDS, ANSWER_MAX_S, SOUND_MAX_S, soundLength, revealSoundName, playSfx, setSfxEnabled,
-  unlockSfx, sfxState, stopSfx, resetSfxForTests, isSfxTestPath, setSfxVolume, sfxVolume, MASTER_GAIN,
+  unlockSfx, sfxState, stopSfx, resetSfxForTests, setSfxVolume, sfxVolume, MASTER_GAIN,
   setSfxSetting, sfxEnabled,
 } from './sfx';
 import { loadSfx } from './settings';
@@ -156,14 +156,5 @@ describe('the engine', () => {
     expect(sfxVolume()).toBe(1);
     setSfxVolume('x');
     expect(sfxVolume()).toBe(1);
-  });
-});
-
-describe('isSfxTestPath', () => {
-  it('matches only /sfx-test', () => {
-    expect(isSfxTestPath('/sfx-test')).toBe(true);
-    expect(isSfxTestPath('/sfx-test/')).toBe(true);
-    expect(isSfxTestPath('/')).toBe(false);
-    expect(isSfxTestPath('/sfx-test/x')).toBe(false);
   });
 });

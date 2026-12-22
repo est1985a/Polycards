@@ -15,7 +15,7 @@
 import { speechBusy, onSpeechStart } from './speech';
 import { saveSfx } from './settings';
 
-export const MASTER_GAIN = 0.4; // Andre's classroom level from /sfx-test (2026-12-22)
+export const MASTER_GAIN = 0.4; // Andre's classroom level from the test page (2026-12-22)
 export const ANSWER_MAX_S = 0.15; // answer sounds: never longer than this
 export const SOUND_MAX_S = 1.5;   // any sound
 const FADE_S = 0.015;
@@ -300,11 +300,6 @@ export const sfxFinish = () => playSfx("finish");
 
 // A word started making sound: fade out any sound effect still ringing.
 onSpeechStart(() => stopSfx());
-
-// The hidden test page (/sfx-test).
-export function isSfxTestPath(pathname) {
-  return /^\/sfx-test\/?$/.test(pathname || "");
-}
 
 // Tests only: start again with this fake window.
 export function resetSfxForTests(fakeWindow) {
