@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import {
   currentStreak, bestStreak, daysStudied, shade,
   monthOf, addMonths, compareMonths, firstStudyMonth, monthRange, monthDays, monthGrid, monthTotals,
+  bestDay, bestWeek, bestMonth, currentPeriods, personalBests,
 } from './studyStats';
 import { jstDateKey } from './schedule';
 
@@ -155,5 +156,64 @@ describe('jstDateKey', () => {
     expect(jstDateKey(Date.parse('2026-10-24T14:59:00Z'))).toBe('2026-10-24'); // 23:59 in Japan
     expect(jstDateKey(Date.parse('2026-10-24T15:00:00Z'))).toBe('2026-10-25'); // midnight in Japan
     expect(jstDateKey(Date.parse('2026-12-31T15:30:00Z'))).toBe('2027-01-01');
+  });
+});
+
+describe('personal bests', () => {
+  it('are null with no study days', () => {
+    expect(bestDay([])).toBeNull();
+    expect(bestWeek(null)).toBeNull();
+    expect(bestMonth(rows(['2026-10-01', 0]))).toBeNull();
+    expect(personalBests([], '2026-12-22')).toBeNull();
+  });
+
+  it('find the best day, keeping the most recent on a tie', () => {
+    expect(bestDay(rows(['2026-10-01', 5]))).toEqual({ reviews: 5, day: '2026-10-01' });
+    expect(bestDay(rows(['2026-10-01', 9], ['2026-10-05', 3], ['2026-10-07', 9]))).toEqual({ reviews: 9, day: '2026-10-07' });
+    // order of rows doesn't matter
+    expect(bestDay(rows(['2026-10-07', 9], ['2026-10-01', 9]))).toEqual({ reviews: 9, day: '2026-10-07' });
+  });
+
+  it('use Monday–Sunday weeks', () => {
+    // Sun 2026-12-20 is in the week of Mon 12-14; Mon 12-21 starts a new week.
+    const days = rows(['2026-12-14', 4], ['2026-12-20', 4], ['2026-12-21', 5]);
+    expect(bestWeek(days)).toEqual({ reviews: 8, start: '2026-12-14', end: '2026-12-20' });
+    expect(weekday('2026-12-14')).toBe(1);
+  });
+
+  it('sum a week across a month and a year', () => {
+    const days = rows(['2026-12-28', 10], ['2027-01-03', 10], ['2027-01-04', 15]);
+    expect(bestWeek(days)).toEqual({ reviews: 20, start: '2026-12-28', end: '2027-01-03' });
+    expect(bestMonth(days)).toEqual({ reviews: 25, year: 2027, month: 1 });
+  });
+
+  it('keep the most recent week and month on a tie', () => {
+    const days = rows(['2026-11-02', 7], ['2026-12-07', 7]);
+    expect(bestWeek(days).start).toBe('2026-12-07');
+    expect(bestMonth(days)).toEqual({ reviews: 7, year: 2026, month: 12 });
+  });
+
+  it('count today, this week and this month', () => {
+    const days = rows(['2026-11-30', 6], ['2026-12-21', 3], ['2026-12-22', 4]);
+    expect(currentPeriods(days, '2026-12-22')).toEqual({ day: 4, week: 7, month: 7 });
+    // today not studied yet
+    expect(currentPeriods(days, '2026-12-23')).toEqual({ day: 0, week: 7, month: 7 });
+    // a new week (Mon 12-28) with nothing yet
+    expect(currentPeriods(days, '2026-12-28')).toEqual({ day: 0, week: 0, month: 7 });
+  });
+
+  it('mark the current period when it is (or ties) the record', () => {
+    const days = rows(['2026-11-02', 20], ['2026-12-21', 5], ['2026-12-22', 5]);
+    const list = personalBests(days, '2026-12-22');
+    expect(list.map((r) => r.period)).toEqual(['day', 'week', 'month']);
+    expect(list[0]).toMatchObject({ current: 5, isBest: false, best: { reviews: 20, day: '2026-11-02' } });
+    expect(list[1]).toMatchObject({ current: 10, isBest: false });
+    expect(personalBests(rows(['2026-12-21', 5], ['2026-12-22', 5]), '2026-12-22').map((r) => r.isBest)).toEqual([true, true, true]);
+  });
+
+  it('never mark a period with 0 reviews', () => {
+    const list = personalBests(rows(['2026-12-01', 3]), '2026-12-22');
+    expect(list.map((r) => r.isBest)).toEqual([false, false, true]);
+    expect(list[0].current).toBe(0);
   });
 });
