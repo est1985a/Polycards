@@ -187,6 +187,20 @@ p {
 }
 :root[data-reduce-motion="true"] :is(.level-up-float, .level-up-tick) { animation-name: polycards-level-up-fade; }
 
+/* Streak flame on My Deck (FlameIcon.jsx): a gentle flicker, only when lit. */
+@keyframes polycards-flame-flicker {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.94, 1.06); }
+}
+.flame-flicker {
+  transform-origin: 50% 90%;
+  animation: polycards-flame-flicker 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame-flicker { animation: none; }
+}
+:root[data-reduce-motion="true"] .flame-flicker { animation: none; }
+
 /* Review plan pop-up (ReviewPlanSheet.jsx): a bottom sheet on phones, a centered box on wider
    screens. Colors are set inline from the theme. */
 .review-plan-backdrop {

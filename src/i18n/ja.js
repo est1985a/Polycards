@@ -75,6 +75,14 @@ export default {
   // Stats page (学習の記録). Effort only: never accuracy.
   "stats.open": "学習の記録を見る", // aria-label of the player card (tapping it opens the stats page)
   "stats.openHint": "記録を見る", // small hint at the bottom right of the player card, followed by ›
+  // My Deck: the streak strip in the player card (StreakStrip.jsx) and the personal-best toast.
+  "dashStats.streak": "{n}日連続",
+  "dashStats.today": "今日 {n} 復習",
+  "dashStats.notYetToday": "今日まだ",
+  "dashStats.start": "今日から連続記録をスタート！",
+  "bestToast.day": "自己ベスト更新！（1日）",
+  "bestToast.week": "自己ベスト更新！（1週間）",
+  "bestToast.both": "自己ベスト更新！（1日・1週間）",
   "stats.pageTitle": "学習の記録",
   "stats.streakDays": "{n}日連続", // {n} = the streak, in big numbers
   "stats.streakBest": "ベスト {n}日",
