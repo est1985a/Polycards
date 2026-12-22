@@ -117,3 +117,70 @@ export function shade(reviews) {
   if (reviews < 100) return 3;
   return 4;
 }
+
+// ── Personal bests (自己ベスト): reviews only ─────────────────────────────────────────────
+// A week is Monday–Sunday on Japan dates, the same week as the class leaderboard (date_trunc('week')
+// in the SQL). Ties keep the most recent period. Nothing here reads the clock: today comes in.
+
+// Day number of the Monday of the week a day number is in (day 0 = 1970-01-01, a Thursday).
+const weekStart = (n) => n - (((n + 3) % 7) + 7) % 7;
+const monthKey = (n) => dayKey(n).slice(0, 7);
+
+// Reviews summed per bucket (keyOf: day number → bucket key), and the best bucket. Walks the days
+// in order with >=, so on a tie the later bucket wins. null when there are no study days.
+function bucketBest(days, keyOf) {
+  const sums = new Map();
+  for (const [d, reviews] of [...studyMap(days)].sort((a, b) => a[0] - b[0])) {
+    const key = keyOf(d);
+    sums.set(key, (sums.get(key) ?? 0) + reviews);
+  }
+  let best = null;
+  for (const [key, reviews] of sums) if (!best || reviews >= best.reviews) best = { key, reviews };
+  return best;
+}
+
+// The day with the most reviews: { reviews, day } or null.
+export function bestDay(days) {
+  const best = bucketBest(days, (d) => d);
+  return best && { reviews: best.reviews, day: dayKey(best.key) };
+}
+
+// The Monday–Sunday week with the most reviews: { reviews, start, end } or null.
+export function bestWeek(days) {
+  const best = bucketBest(days, weekStart);
+  return best && { reviews: best.reviews, start: dayKey(best.key), end: dayKey(best.key + 6) };
+}
+
+// The calendar month with the most reviews: { reviews, year, month (1–12) } or null.
+export function bestMonth(days) {
+  const best = bucketBest(days, monthKey);
+  return best && { reviews: best.reviews, ...monthOf(`${best.key}-01`) };
+}
+
+// Reviews today, this Monday–Sunday week and this month (0 when none).
+export function currentPeriods(days, today) {
+  const t = dayNumber(today);
+  const week = weekStart(t);
+  const month = monthKey(t);
+  let day = 0, weekSum = 0, monthSum = 0;
+  for (const [d, reviews] of studyMap(days)) {
+    if (d === t) day += reviews;
+    if (d >= week && d <= week + 6) weekSum += reviews;
+    if (monthKey(d) === month) monthSum += reviews;
+  }
+  return { day, week: weekSum, month: monthSum };
+}
+
+// The three rows of the 自己ベスト card, or null with no study days. isBest: the current period is
+// the record (an equal current period counts, because ties keep the most recent).
+export function personalBests(days, today) {
+  const bests = { day: bestDay(days), week: bestWeek(days), month: bestMonth(days) };
+  if (!bests.day) return null;
+  const current = currentPeriods(days, today);
+  return ["day", "week", "month"].map((period) => ({
+    period,
+    best: bests[period],
+    current: current[period],
+    isBest: current[period] > 0 && current[period] === bests[period].reviews,
+  }));
+}

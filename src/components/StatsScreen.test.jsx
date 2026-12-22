@@ -230,3 +230,66 @@ describe('MonthChart', () => {
     expect(text(chart())).toContain('Reviews October 2026');
   });
 });
+
+describe('BestsCard (自己ベスト)', () => {
+  const html = () => render();
+  const row = (h, period) => text(h.match(new RegExp(`data-best="${period}"[\\s\\S]*?(?=data-best="|</section>)`))[0]);
+
+  it('comes right after the streak card', () => {
+    const h = html();
+    expect(h.indexOf('自己ベスト')).toBeGreaterThan(h.indexOf('data-streak'));
+    expect(h.indexOf('自己ベスト')).toBeLessThan(h.indexOf('data-grid'));
+  });
+
+  it('shows the best day, week and month with when they were set and the current period', () => {
+    const h = html();
+    // Best day Oct 1 (120); best week Mon Sep 28 – Sun Oct 4 (125); October (167). Today Wed Oct 21.
+    expect(row(h, 'day')).toContain('1日');
+    expect(row(h, 'day')).toContain('120回');
+    expect(row(h, 'day')).toContain('10/1');
+    expect(row(h, 'day')).toContain('今日 0回');
+    expect(row(h, 'week')).toContain('125回');
+    expect(row(h, 'week')).toContain('9/28–10/4');
+    expect(row(h, 'week')).toContain('今週 42回');
+    expect(row(h, 'month')).toContain('167回');
+    expect(row(h, 'month')).toContain('2026年10月');
+    expect(row(h, 'month')).toContain('今月 167回');
+  });
+
+  it('tags only the period that is the record', () => {
+    const h = html();
+    expect(count(h, /data-new-best=""/g)).toBe(1);
+    expect(row(h, 'month')).toContain('自己ベスト！');
+  });
+
+  it('shows the year on records from another year', () => {
+    const days = [day('2025-12-29', 50), day('2026-01-02', 10), day('2026-01-03', 1)];
+    const h = render({ data: { ...DATA, days }, today: '2026-01-03' });
+    expect(row(h, 'day')).toContain('2025/12/29');
+    expect(row(h, 'week')).toContain('2025/12/29–2026/1/4');
+    expect(row(h, 'month')).toContain('2025年12月');
+  });
+
+  it('is on the teacher view of a student too', async () => {
+    const { StatsBody } = await import('./StatsScreen');
+    const h = renderToStaticMarkup(<StatsBody data={DATA} today={TODAY} viewer="teacher" />);
+    expect(count(h, /data-best="/g)).toBe(3);
+  });
+
+  it('is not shown with no study days (the usual empty line instead)', () => {
+    const h = render({ data: { ...DATA, days: [] } });
+    expect(h).not.toContain('data-best=');
+    expect(text(h)).not.toContain('自己ベスト');
+  });
+
+  it('reads in English', () => {
+    setLang('en');
+    const h = html();
+    expect(text(h)).toContain('Personal bests');
+    expect(row(h, 'day')).toContain('120 reviews');
+    expect(row(h, 'day')).toContain('Oct 1');
+    expect(row(h, 'week')).toContain('Sep 28–Oct 4');
+    expect(row(h, 'month')).toContain('This month: 167 reviews');
+    expect(row(h, 'month')).toContain('Personal best!');
+  });
+});
