@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Polycards: check that a TEACHER only reaches students in their own classes (2026-10-30)
--- Run AFTER polycards-teacher-phase2.sql (and polycards-teacher-phase3.sql, polycards-class-tab.sql, polycards-teacher-phase4.sql, polycards-teacher-followups.sql, polycards-class-leave-and-join-limit.sql). Read-only: every check that could write
+-- Run AFTER polycards-teacher-phase2.sql (and polycards-teacher-phase3.sql, polycards-class-tab.sql, polycards-teacher-phase4.sql, polycards-teacher-followups.sql, polycards-class-leave-and-join-limit.sql, polyvo-schools-phase3.sql). Read-only: every check that could write
 -- something is undone straight away, so nothing in the database changes.
 --
 -- 1. Put a teacher's username (or full email) on the line marked  <-- TEACHER
@@ -26,6 +26,8 @@ declare
   v_co       uuid[];   -- follow-ups: the other teachers of v_class
   v_t        uuid;
   v_stranger uuid;   -- schools: an account in no class of the teacher's school and not a teacher there
+  v_school_classes uuid[];  -- Schools Phase 3: the current classes of the teacher's school
+  v_my_classes text;        -- Schools Phase 3: teacher_classes(false), in its order
   v_out      text := '';
   v_n        int;
   v_check    record;
@@ -44,7 +46,8 @@ begin
   v_stranger := coalesce(v_stranger, gen_random_uuid());
   select ct.class_id into v_class from public.class_teachers ct
   join public.classes c on c.id = ct.class_id
-  where ct.teacher_id = v_teacher and not c.archived limit 1;
+  where ct.teacher_id = v_teacher and not c.archived and c.school_id = public.user_school_id(v_teacher)
+  order by c.school_year desc, c.name, c.id limit 1;
   if v_class is null then raise exception '"%" teaches no class that is not archived. Create one first.', v_who; end if;
   select c.id into v_other from public.classes c
   where not exists (select 1 from public.class_teachers ct where ct.class_id = c.id and ct.teacher_id = v_teacher)
@@ -52,6 +55,7 @@ begin
   v_other := coalesce(v_other, gen_random_uuid());
   select u.id into v_outsider from auth.users u
   where u.id <> v_teacher
+    and not exists (select 1 from public.class_teachers ct where ct.class_id = v_class and ct.teacher_id = u.id)
     and not exists (select 1 from public.class_members m
                     join public.class_teachers ct on ct.class_id = m.class_id
                     where m.student_id = u.id and ct.teacher_id = v_teacher)
@@ -71,9 +75,15 @@ begin
   select coalesce(array_agg(ct.teacher_id), '{}') into v_co from public.class_teachers ct
   where ct.class_id = v_class and ct.teacher_id <> v_teacher;
 
+  -- Schools Phase 3: looked up before switching to the teacher
+  select coalesce(array_agg(c.id), '{}') into v_school_classes from public.classes c
+  where c.school_id = public.user_school_id(v_teacher) and not c.archived;
+
   -- From here on: signed in as the teacher
   perform set_config('request.jwt.claims', json_build_object('sub', v_teacher, 'role', 'authenticated')::text, true);
   set local role authenticated;
+  select string_agg(t.id::text, ',' order by t.o) into v_my_classes
+  from public.teacher_classes(false) with ordinality t(id, name, school_year, join_code, archived, student_count, created_at, o);
 
   for v_check in
     select * from (values
@@ -114,7 +124,19 @@ begin
       ('search_users: finds nobody outside my school', format('select 1 from public.search_users(''te'', false) where id = %L', v_stranger),      'no_error'),
       ('read schools table',                       'select count(*) from public.schools',                                                            'permission denied'),
       ('read school_teachers table',               'select count(*) from public.school_teachers',                                                    'permission denied'),
-      ('admin_schools (a teacher is not a platform admin)', 'select public.admin_schools()',                                                       'not_platform_admin')
+      ('admin_schools (a teacher is not a platform admin)', 'select public.admin_schools()',                                                       'not_platform_admin'),
+      -- Schools Phase 3 (check-schools-phase3.sql has the full checks)
+      ('teacher_home: my classes, in the order of teacher_classes(false)', format(
+        'select 1 where (select string_agg(c->>''class_id'', '','' order by o) from jsonb_array_elements(public.teacher_home()) with ordinality x(c, o)) is distinct from %L',
+        v_my_classes),                                                                                                                              'no_error'),
+      ('school_students: only current classes of my school', format(
+        'select 1 from jsonb_array_elements(public.school_students()->''classes'') c where (c->>''id'')::uuid <> all (%L::uuid[])', v_school_classes), 'no_error'),
+      ('school_students: a student''s classes are only those classes', format(
+        'select 1 from jsonb_array_elements(public.school_students()->''students'') s, jsonb_array_elements_text(s->''class_ids'') i where i::uuid <> all (%L::uuid[])', v_school_classes), 'no_error'),
+      ('school_students: nobody my school doesn''t know', format(
+        'select 1 from jsonb_array_elements(public.school_students()->''students'') s where s->>''student_id'' = %L', v_stranger),            'no_error'),
+      ('school_students: no @ (never an email)',  'select 1 where position(''@'' in public.school_students()::text) > 0',                              'no_error'),
+      ('teacher_home: no @',                       'select 1 where position(''@'' in public.teacher_home()::text) > 0',                                 'no_error')
     ) as c(label, stmt, expected)
   loop
     begin

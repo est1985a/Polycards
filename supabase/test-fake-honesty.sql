@@ -2,7 +2,8 @@
 -- Polycards: FAKE answers so the teacher's honesty flag can be seen (TEST ACCOUNTS ONLY, 2026-10-30)
 -- Run AFTER polycards-teacher-phase3.sql. Never run this for a real student.
 --
--- 1. Put a TEST account's username on the line marked  <-- TEST STUDENT  (e.g. amaya). Accounts with
+-- 1. Put a TEST account's username on the line marked  <-- TEST STUDENT  (e.g. test3, a student in
+--    テストクラス1 of the test school, polyvo-test-school.sql). Accounts with
 --    no username (every Google account, so every real student) and teachers are refused.
 --    The account needs at least one pack in My Deck.
 -- 2. Run PART 1. It adds 80 made-up first answers from the last 5 days on the student's own
@@ -11,7 +12,7 @@
 --      35 typing まだ with a wrong spelling, 5 correct  → タップ 100% ／ スペル正解 13%
 --    The まだ answers also show up in the class's よく間違えた単語.
 --    Cards, levels, points, rank, tickets, daily stats (レビュー / 学習日数) and the gacha are NOT touched.
--- 3. As the teacher (e.g. test1): class page → 一覧 shows the flag on this student; the student page
+-- 3. As the teacher of that student's class (test1 for テストクラス1): class page → 一覧 shows the flag on this student; the student page
 --    shows the numbers and 確認したほうがいいかも.
 -- 4. Undo: run PART 2. It deletes exactly these rows (they all share one made-up session id).
 -- =====================================================================
