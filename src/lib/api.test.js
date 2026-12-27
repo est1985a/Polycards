@@ -724,6 +724,29 @@ describe('teachers and classes', () => {
     await expect(api.removeRosterEntry('e1')).rejects.toMatchObject({ code: 'roster_entry_not_found' });
   });
 
+  it('Schools Phase 3: teacher_home (by class id, never throws) and school_students', async () => {
+    result = { data: [{ class_id: 'c1', students: 3, active: 1, honesty: [], assignments: [] }], error: null };
+    expect(await api.fetchTeacherHome()).toEqual({ c1: { class_id: 'c1', students: 3, active: 1, honesty: [], assignments: [] } });
+    result = { data: { classes: [{ id: 'c1' }], students: [{ student_id: 's1' }] }, error: null };
+    expect(await api.fetchSchoolStudents()).toEqual({ classes: [{ id: 'c1' }], students: [{ student_id: 's1' }] });
+    result = { data: null, error: null };
+    expect(await api.fetchSchoolStudents()).toEqual({ classes: [], students: [] });
+    expect(calls).toEqual([
+      ['rpc', 'teacher_home', { p_days: 7, p_due_days: 7, p_fast_ms: 1000, p_honesty_days: 30 }],
+      ['rpc', 'school_students', {}],
+      ['rpc', 'school_students', {}],
+    ]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      rpcImpl = async () => ({ data: null, error: { message: 'function public.teacher_home does not exist' } });
+      expect(await api.fetchTeacherHome()).toEqual({});
+    } finally {
+      warn.mockRestore();
+    }
+    rpcImpl = async () => ({ data: null, error: { message: 'not_teacher' } });
+    await expect(api.fetchSchoolStudents()).rejects.toMatchObject({ code: 'not_teacher' });
+  });
+
   it('invites: arguments, never-throw loads, error codes', async () => {
     result = { data: [], error: null };
     calls.length = 0;
