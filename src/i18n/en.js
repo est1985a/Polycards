@@ -626,13 +626,16 @@ export default {
   "teacherGuide.create.1": "Teacher tab → \"+ New class\" → enter the class name and school year → \"Create.\"",
   "teacherGuide.create.2": "Open the class to see its 6-character join code. Share it with \"Copy,\" or use \"Show big\" to put it on the projector.",
   "teacherGuide.create.3": "Students open the menu → \"Join a class\" → enter the code → real name and student number → a class nickname → \"Join.\" (They can also use \"+ Join a class\" in the Class tab.)",
+  "teacherGuide.home.heading": "Class list: all your classes at a glance", // DRAFT
+  "teacherGuide.home.p1": "Open the Teacher tab to see, for each class, how many students studied in the last 7 days, assignments due soon, and how many students' answers might be worth a check (gold flag).", // DRAFT
+  "teacherGuide.home.p2": "Assignments show from 7 days before the due date to 7 days after it, and disappear once everyone is done. Tap a class to see more.", // DRAFT
   "teacherGuide.search.heading": "Find and add students",
   "teacherGuide.search.1": "Open the class → \"Roster\" → \"+ Add student.\"",
   "teacherGuide.search.2": "Search by username, name or email (2 or more characters). Students who have never signed in, or who aren't in a class at your school yet, can't be found (they join with the join code or a pasted roster).",
   "teacherGuide.search.3": "\"Choose\" → enter their real name and student number → \"Add.\"",
   "teacherGuide.roster.heading": "Roster: real names and student numbers",
   "teacherGuide.roster.p1": "In \"Roster,\" tap \"Edit\" on a student to change their real name, student number or nickname. \"Remove\" takes them out of the class.",
-  "teacherGuide.roster.p2": "Only the class's teachers can see real names and student numbers. Classmates only see nicknames.",
+  "teacherGuide.roster.p2": "Only the class's teachers can see student numbers. Other teachers at your school can also see real names, under \"School\" → \"Students.\" Classmates only see nicknames.", // DRAFT
   "teacherGuide.roster.p3": "A gold \"!\" next to a number means two students have the same number.",
   "teacherGuide.paste.heading": "Paste a roster: students join when they sign in", // DRAFT (whole paste section)
   "teacherGuide.paste.1": "In \"Roster,\" tap \"+ Paste roster.\"",
@@ -676,11 +679,12 @@ export default {
   "teacherGuide.csv.assignment": "An assignment's page: each student's status, progress (%), cards at Lv1 or higher, all cards, added to My Deck",
   "teacherGuide.csv.awards": "Recent tickets: date and time, teacher, tickets, number of students, students, message",
   "teacherGuide.csv.p2": "The column headings are always in Japanese. The files open in Excel or Numbers.",
-  "teacherGuide.school.heading": "School page: new teachers and admins",
+  "teacherGuide.school.heading": "School page: teachers, students and admins", // DRAFT
   "teacherGuide.school.p1": "In the Teacher tab, tap \"School\" in the \"Classes | School\" switch at the top to see your school, its verified domain and its teachers.",
   "teacherGuide.school.p2": "New teachers choose \"Register as a teacher\" in the menu, find the school and send a join request. Admins see how many are waiting, like \"School (1).\" Under \"Join requests,\" tap \"Approve\" or \"Decline.\" Once approved, that teacher gets the Teacher tab.",
-  "teacherGuide.school.p3": "In the teacher list, admins can \"Make admin,\" \"Remove admin\" or \"Remove from school.\" A school always needs at least one admin. A removed teacher can no longer see the school's classes, and a class left with no teacher goes to the admin who removed them.",
+  "teacherGuide.school.p3": "In the teacher list, admins can \"Make admin,\" \"Remove admin\" or \"Remove from school.\" A school always needs at least one admin. A removed teacher can no longer see the school's classes or student list, and a class left with no teacher goes to the admin who removed them.", // DRAFT
   "teacherGuide.school.p4": "When \"Approve teachers on the school's domain automatically\" is on (only admins see it), a teacher with a Google account on the school's domain becomes a teacher right away. If students use the same domain, keep it off, or students could register as teachers.",
+  "teacherGuide.school.p5": "Switch to \"Students\" to see the name, class and last study day of every student in this school's classes (not archived ones). You can search by name or choose a class. Tap a student in one of your classes to open their page. Tap any other student to see who teaches them.", // DRAFT
   "teacherGuide.tips.heading": "Tips for teachers",
   "teacherGuide.tips.1": "Ask students to add the Textbook Pack for the current unit to My Deck. If you make it an assignment, you can see who added it.",
   "teacherGuide.tips.2": "Remind students that honest \"I knew it\" / \"Still learning\" answers make the reviews work. Tickets come from how much they review, not from right answers.",
@@ -787,7 +791,7 @@ export default {
   "joinClass.realName": "Your real name",
   "joinClass.realNamePlaceholder": "e.g. Taro Yamada",
   "joinClass.studentNumber": "Student number",
-  "joinClass.privacyNote": "Only the teachers of this class can see your real name and number. Your classmates can't (they see your nickname on the ranking).",
+  "joinClass.privacyNote": "Teachers at this school can see your real name, your class and the day you last studied. Only this class's teachers can see your student number and stats. Your classmates can't see any of this (they see your nickname on the ranking).", // DRAFT
   "joinClass.back": "Back",
   "joinClass.confirm": "Join \"{name}\"?",
   "joinClass.confirmName": "Name: {name}",
@@ -934,7 +938,7 @@ export default {
   // Joined through a pre-filled roster (student pop-up). DRAFT (Andre to check)
   "rosterJoin.label": "You joined a class",
   "rosterJoin.title": "You're in {name}!",
-  "rosterJoin.text": "Your teacher added you to the class. Only your teachers can see your real name and student number.",
+  "rosterJoin.text": "Your teacher added you to the class. Only teachers can see your real name and student number.", // DRAFT
   "rosterJoin.next": "Next",
   "rosterJoin.nicknameTitle": "Choose a nickname",
   "rosterJoin.nicknameText": "In the {name} ranking, classmates see your nickname, not your real name.",
@@ -943,7 +947,7 @@ export default {
   "classInvite.label": "Class invite",
   "classInvite.title": "Join {teacher}'s class \"{name}\"?",
   "classInvite.titleNoTeacher": "Join the class \"{name}\"?",
-  "classInvite.note": "If you join, this class's teachers can see your stats.",
+  "classInvite.note": "If you join, this class's teachers can see your stats. Other teachers at this school can see your name, your class and the day you last studied.", // DRAFT
   "classInvite.join": "Join",
   "classInvite.decline": "Don't join",
   "classInvite.declineConfirm": "If you don't join, this invite won't appear again unless your teacher invites you again.",
@@ -1447,7 +1451,7 @@ export default {
   "school.domains": "Verified domain: {domains}", // DRAFT
   "school.noDomains": "Verified domain: none (every pasted address becomes an invite)",
   "school.autoApprove": "Approve teachers on the school's domain automatically", // DRAFT
-  "school.autoApproveNote": "⚠ Don't turn this on if students have email addresses on the same domain. If you do, any student could become a teacher by tapping \"Register as a teacher.\"",
+  "school.autoApproveNote": "⚠ Don't turn this on if students have email addresses on the same domain. If you do, any student could become a teacher by tapping \"Register as a teacher\" and see the name of every student at the school.", // DRAFT
   "school.autoApproveConfirm": "Have you checked that no students have email addresses on this domain?",
   "school.autoApproveYes": "Turn on",
   "school.requests": "Join requests", // DRAFT
@@ -1463,7 +1467,7 @@ export default {
   "school.makeAdmin": "Make admin", // DRAFT
   "school.removeAdmin": "Remove admin", // DRAFT
   "school.remove": "Remove from school", // DRAFT
-  "school.removeConfirm": "Remove {name} from the school? They will no longer see their classes.", // DRAFT
+  "school.removeConfirm": "Remove {name} from the school? They will no longer see their classes or the school's student list.", // DRAFT
   "school.adminNote": "Admins approve join requests and manage teachers.", // DRAFT
   "school.requestsNote": "Once approved, a teacher can see the name, class and last study day of every student at this school.", // DRAFT
   // School student list (Schools Phase 3). DRAFT (Andre to check): school.view*, school.students.*

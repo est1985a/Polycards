@@ -96,12 +96,27 @@ describe('AboutSheet', () => {
     const html = render({ isTeacher: true });
     expect(html).toContain('id="teacher-guide"');
     expect(html).toContain('先生用ガイド');
-    expect(TEACHER_GUIDE.sections).toHaveLength(12);
+    expect(TEACHER_GUIDE.sections).toHaveLength(13);
     const guide = html.slice(html.indexOf('id="teacher-guide"'));
-    ['クラスを作って、生徒に参加してもらう', '生徒を検索して追加する', '名簿：本名と出席番号', '名簿を貼り付け：ログインで自動参加', '招待：学校のドメイン以外のメールアドレス', '生徒の記録と「答え方のようす」', '一覧と、よく間違えた単語', '課題（パックを出す）', 'ガチャ券を贈る', 'クラスのランキング', 'CSVで保存', '学校のページ：先生の参加と管理者'].forEach((heading, i) => {
+    ['クラスを作って、生徒に参加してもらう', 'クラス一覧：全クラスのようす', '生徒を検索して追加する', '名簿：本名と出席番号', '名簿を貼り付け：ログインで自動参加', '招待：学校のドメイン以外のメールアドレス', '生徒の記録と「答え方のようす」', '一覧と、よく間違えた単語', '課題（パックを出す）', 'ガチャ券を贈る', 'クラスのランキング', 'CSVで保存', '学校のページ：先生・生徒・管理者'].forEach((heading, i) => {
       expect(guide).toMatch(new RegExp(`<span[^>]*>${String.fromCharCode(0x2460 + i)} </span>${heading}</h3>`));
     });
     expect(guide).toContain('先生へのヒント');
+  });
+
+  it('explains the class-list summary and the school student list', () => {
+    const guide = text(render({ isTeacher: true }));
+    expect(guide).toContain('7日間に学習した生徒の人数');
+    expect(guide).toContain('期限の7日前から7日後まで');
+    const p1 = guide.indexOf('学校名、確認済みドメイン');
+    const p5 = guide.indexOf('「生徒」に切り替えると');
+    const p2 = guide.indexOf('新しい先生は、メニューの');
+    expect(p1).toBeGreaterThan(-1);
+    expect(p5).toBeGreaterThan(p1);
+    expect(p2).toBeGreaterThan(p5);
+    expect(guide).toContain('その学校のクラスと生徒の一覧を見られなくなり');
+    expect(guide).toContain('本名は、この学校のほかの先生も「学校」→「生徒」で見られます。');
+    expect(guide).not.toContain('本名と出席番号は、そのクラスの先生だけが見られます');
   });
 
   it('quotes the real button names in the teacher guide', () => {

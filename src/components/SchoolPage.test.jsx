@@ -84,7 +84,7 @@ describe('rows', () => {
     expect(me).toContain('あなた');
     expect(me).not.toContain('学校から外す');
     const ask = renderToStaticMarkup(<ul><SchoolTeacherRow teacher={teachers[1]} isAdmin onSetAdmin={noop} onRemove={noop} initialMode="remove" /></ul>);
-    expect(ask).toContain('山田先生を学校から外しますか？担当しているクラスは見られなくなります。');
+    expect(ask).toContain('山田先生を学校から外しますか？担当クラスと学校の生徒の一覧は見られなくなります。');
   });
 });
 

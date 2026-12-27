@@ -242,7 +242,8 @@ describe('joining a class (student)', () => {
   it('step 2: real name and number, with the privacy note', () => {
     const h = steps({ step: 'details', name: '山田 太郎', number: '7' });
     expect(h).toContain('クラス：1年A組');
-    expect(h).toContain('先生だけが見られます');
+    expect(h).toContain('この学校の先生は、あなたの本名・クラス・最後に学習した日を見られます。');
+    expect(h).toContain('出席番号と学習の記録を見られるのは、このクラスの先生だけです。');
     expect(steps({ step: 'details', name: '山田', number: '120' })).toContain('出席番号は1〜99');
   });
 
