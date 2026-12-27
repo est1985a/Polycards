@@ -105,7 +105,35 @@ export function SchoolTeacherRow({ teacher, isAdmin, onSetAdmin, onRemove, initi
 // data: fetchMySchool() (null while loading); error: a load error.
 // onDecide(userId, approve), onSetAdmin(userId, admin), onRemove(userId), onAutoApprove(on): promises;
 // the caller reloads the school afterwards.
-export default function SchoolPage({ data, error = null, wide = false, onDecide, onSetAdmin, onRemove, onAutoApprove }) {
+// view / onView: the 先生 | 生徒 switch (Schools Phase 3; without onView there is no switch).
+// students: what 生徒 shows (the SchoolStudents list, built by the caller).
+export default function SchoolPage({ data, error = null, wide = false, onDecide, onSetAdmin, onRemove, onAutoApprove, view = "teachers", onView = null, students = null }) {
+  const switcher = onView && (
+    <div style={{ maxWidth: 360 }}>
+      <SegmentedSwitch
+        label={t("school.viewLabel")}
+        value={view}
+        onChange={onView}
+        options={[
+          { value: "teachers", label: t("school.viewTeachers") },
+          { value: "students", label: t("school.viewStudents") },
+        ]}
+      />
+    </div>
+  );
+  if (onView && view === "students") {
+    return <div style={{ display: "grid", gap: 16, textAlign: "left" }}>{switcher}{students}</div>;
+  }
+  return (
+    <div style={{ display: "grid", gap: 16, textAlign: "left" }}>
+      {switcher}
+      <SchoolTeachersView data={data} error={error} wide={wide} onDecide={onDecide} onSetAdmin={onSetAdmin} onRemove={onRemove} onAutoApprove={onAutoApprove} />
+    </div>
+  );
+}
+
+// 先生 (the default view): the school, its join requests and its teachers.
+function SchoolTeachersView({ data, error, wide, onDecide, onSetAdmin, onRemove, onAutoApprove }) {
   const auto = useAction();
   if (!data) {
     return error ? <ErrorText>{error}</ErrorText> : <div style={{ fontSize: 15, color: colors.muted }}>{t("common.loading")}</div>;
@@ -134,9 +162,12 @@ export default function SchoolPage({ data, error = null, wide = false, onDecide,
       {requests.length === 0
         ? <div style={{ fontSize: 15, color: colors.muted }}>{t("school.noRequests")}</div>
         : (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
-            {requests.map((r) => <RequestRow key={r.user_id} request={r} onDecide={onDecide} />)}
-          </ul>
+          <>
+            <div data-requests-note="" style={{ fontSize: 13, color: colors.muted }}>{t("school.requestsNote")}</div>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+              {requests.map((r) => <RequestRow key={r.user_id} request={r} onDecide={onDecide} />)}
+            </ul>
+          </>
         )}
     </Panel>
   );

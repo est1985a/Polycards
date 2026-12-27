@@ -1465,6 +1465,22 @@ export default {
   "school.remove": "Remove from school", // DRAFT
   "school.removeConfirm": "Remove {name} from the school? They will no longer see their classes.", // DRAFT
   "school.adminNote": "Admins approve join requests and manage teachers.", // DRAFT
+  "school.requestsNote": "Once approved, a teacher can see the name, class and last study day of every student at this school.", // DRAFT
+  // School student list (Schools Phase 3). DRAFT (Andre to check): school.view*, school.students.*
+  "school.viewLabel": "School page", // DRAFT
+  "school.viewTeachers": "Teachers", // DRAFT
+  "school.viewStudents": "Students", // DRAFT
+  "school.students.title": "Students at this school ({n})", // DRAFT
+  "school.students.note": "Students in a current class. Only a class's own teachers can see detailed study records.", // DRAFT
+  "school.students.search": "Search by name", // DRAFT
+  "school.students.classFilter": "Class", // DRAFT
+  "school.students.allClasses": "All classes", // DRAFT
+  "school.students.mine": "Your class", // DRAFT
+  "school.students.empty": "No students in this school's classes yet.", // DRAFT
+  "school.students.back": "Students at this school", // DRAFT
+  "school.students.openInfo": "See {name}'s details", // DRAFT
+  "school.students.teachers": "Teachers", // DRAFT
+  "school.students.popupNote": "Only the teachers of this student's classes can see detailed study records.", // DRAFT
   "admin.title": "Polyvo admin", // DRAFT
   "admin.pending": "Schools waiting for approval", // DRAFT
   "admin.noPending": "No schools waiting.", // DRAFT

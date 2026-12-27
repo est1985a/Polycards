@@ -11,6 +11,8 @@ import AssignPackPage from './AssignPackPage';
 import AssignmentPage from './AssignmentPage';
 import RosterPasteSheet from './RosterPasteSheet';
 import SchoolPage, { TeacherAreaSwitch } from './SchoolPage';
+import SchoolStudents from './SchoolStudents';
+import { openStudentTarget, schoolListPath } from '../lib/schoolStudents';
 import LiveQuizSetup from './live/LiveQuizSetup';
 import LiveHost from './live/LiveHost';
 import { saveHostedQuiz, loadHostedQuiz } from '../lib/liveQuiz';
@@ -30,9 +32,10 @@ function sessionStore() {
 // action through the database functions in api.js (which check that the caller teaches the class).
 // path: { screen: 'classes' | 'school' | 'class' | 'student' | 'assignNew' | 'assignment', classId, studentId,
 // assignmentId, archived } (kept in App, so tapping the tab again can go back to the list).
-// onNavigate(path): move to another screen. library / collections / libraryLoading: the Word Packs
+// onNavigate(path): move to another screen (and to the top of the page). onPathChange(patch): change
+// part of the path without moving the page (the school list's search, filter and sort). library / collections / libraryLoading: the Word Packs
 // data App already loaded (for choosing a pack to assign).
-export default function TeacherArea({ path, onNavigate, wide = false, library = [], collections = null, libraryLoading = false, onOpenGuide }) {
+export default function TeacherArea({ path, onNavigate, onPathChange = () => {}, wide = false, library = [], collections = null, libraryLoading = false, onOpenGuide }) {
   // What was loaded, and for which list / class: a screen only shows data that matches it
   // (so another list or class never flashes up while the new one loads).
   const [list, setList] = useState(null); // { archived, rows, error }
@@ -55,6 +58,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   const [pasteOpen, setPasteOpen] = useState(false); // ＋ 名簿を貼り付け
   const [schoolDomains, setSchoolDomains] = useState([]); // my_school().domains (roster paste)
   const [school, setSchool] = useState(null); // { data, error }: my_school() (学校 page, request count)
+  const [schoolStudents, setSchoolStudents] = useState(null); // { data, error }: school_students() (学校 → 生徒)
   const [defaultYear] = useState(() => defaultSchoolYear(Date.now()));
   const [liveClasses, setLiveClasses] = useState(null); // { rows, error }: my classes for ライブクイズ
   const [hostedQuiz, setHostedQuiz] = useState(() => loadHostedQuiz(sessionStore())); // running in this tab
@@ -192,6 +196,18 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   }, [path.screen, loadSchool]);
   const after = (fn) => async (...args) => { try { await fn(...args); } finally { await loadSchool(); } };
 
+  // 学校 → 生徒: loaded only when that view opens (again each time; the last list stays meanwhile).
+  const schoolView = path.schoolView ?? TEACHER_START.schoolView;
+  const onSchoolStudents = path.screen === "school" && schoolView === "students";
+  useEffect(() => {
+    if (!onSchoolStudents) return undefined;
+    let current = true;
+    api.fetchSchoolStudents()
+      .then((data) => { if (current) setSchoolStudents({ data, error: null }); })
+      .catch((e) => { console.error(e); if (current) setSchoolStudents((old) => ({ data: old?.data ?? null, error: e.message })); });
+    return () => { current = false; };
+  }, [onSchoolStudents]);
+
   // ライブクイズ: my non-archived classes for the setup screen.
   useEffect(() => {
     if (path.screen !== "live") return undefined;
@@ -312,6 +328,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
 
   if (path.screen === "student") {
     const member = detail?.students?.find((s) => s.student_id === studentId);
+    const fromSchool = path.from === "school";
     return (
       <>
         <StudentPage
@@ -320,7 +337,9 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
           classTitle={detail?.class?.name ?? ""}
           today={jstDateKey(Date.now())}
           wide={wide}
-          onBack={() => onNavigate(path.assignmentId ? { ...path, screen: "assignment", studentId: null } : { ...path, screen: "class", studentId: null })}
+          backLabel={fromSchool ? t("school.students.back") : null}
+          onBack={() => onNavigate(fromSchool ? schoolListPath(path)
+            : path.assignmentId ? { ...path, screen: "assignment", studentId: null } : { ...path, screen: "class", studentId: null })}
           onGive={detail?.class && !detail.class.archived ? () => setGiveTo([member ?? { student_id: studentId, real_name: shown?.detail?.student?.real_name ?? "" }]) : null}
           honesty={shownHonesty?.counts ?? null}
           honestyError={shownHonesty?.error ?? null}
@@ -359,7 +378,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
         error={shownAssign?.error ?? missing}
         wide={wide}
         onBack={() => onNavigate(toAssignments)}
-        onOpenStudent={(id) => onNavigate({ ...path, screen: "student", studentId: id })}
+        onOpenStudent={(id) => onNavigate({ ...path, screen: "student", studentId: id, from: null })}
         onUpdate={async (dueDate, note) => { await api.updateAssignment(path.assignmentId, dueDate, note); await loadAssignments(classId); }}
         onDelete={async () => { await api.deleteAssignment(path.assignmentId); await loadAssignments(classId); onNavigate(toAssignments); }}
         onCsv={(shown) => downloadCsv(classCsvName(className, "assignment", Date.now(), assignment?.deck_name), assignmentCsv(shown))}
@@ -395,7 +414,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
           invites={classInvites}
           onCancelInvite={async (entryId) => { await api.cancelClassInvite(entryId); await reload(); }}
           onResendInvite={async (entryId) => { await api.resendClassInvite(entryId); await reload(); }}
-          onOpenStudent={(id) => onNavigate({ ...path, screen: "student", studentId: id, assignmentId: null })}
+          onOpenStudent={(id) => onNavigate({ ...path, screen: "student", studentId: id, assignmentId: null, from: null })}
           onGive={setGiveTo}
           view={path.classView ?? "overview"}
           onView={(classView) => onNavigate({ ...path, classView })}
@@ -540,6 +559,20 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
           onSetAdmin={after(api.setSchoolAdmin)}
           onRemove={after(api.removeSchoolTeacher)}
           onAutoApprove={after((on) => api.setSchoolAutoApprove(school.data.school.id, on))}
+          view={schoolView}
+          onView={(v) => onPathChange({ schoolView: v })}
+          students={onSchoolStudents && (
+            <SchoolStudents
+              data={schoolStudents?.data ?? null}
+              error={schoolStudents?.error ?? null}
+              wide={wide}
+              query={path.schoolQuery ?? ""}
+              classId={path.schoolClass ?? null}
+              sort={path.schoolSort ?? null}
+              onPathChange={onPathChange}
+              onOpenPage={(row, query) => { const { page } = openStudentTarget(path, row, query); if (page) onNavigate(page); }}
+            />
+          )}
         />
       </div>
     );

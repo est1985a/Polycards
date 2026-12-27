@@ -1464,6 +1464,22 @@ export default {
   "school.remove": "学校から外す",
   "school.removeConfirm": "{name}を学校から外しますか？担当しているクラスは見られなくなります。",
   "school.adminNote": "管理者は、参加リクエストの承認と先生の管理ができます。",
+  "school.requestsNote": "承認すると、その先生は、この学校の生徒全員の名前・クラス・最終学習を見られるようになります。",
+  // 学校 → 生徒: the all-school student list (Schools Phase 3, school_students())
+  "school.viewLabel": "学校の画面", // read aloud: the 先生 | 生徒 switch
+  "school.viewTeachers": "先生",
+  "school.viewStudents": "生徒",
+  "school.students.title": "学校の生徒（{n}）",
+  "school.students.note": "今のクラスに入っている生徒です。くわしい学習の記録は、担当クラスの先生だけが見られます。",
+  "school.students.search": "名前で検索",
+  "school.students.classFilter": "クラス",
+  "school.students.allClasses": "すべてのクラス",
+  "school.students.mine": "担当",
+  "school.students.empty": "この学校のクラスには、まだ生徒がいません。",
+  "school.students.back": "学校の生徒",
+  "school.students.openInfo": "{name}さんの情報を見る", // read aloud: the name on a row
+  "school.students.teachers": "担当の先生",
+  "school.students.popupNote": "くわしい学習の記録は、担当クラスの先生だけが見られます。",
   "admin.title": "Polyvo管理",
   "admin.pending": "承認待ちの学校",
   "admin.noPending": "承認待ちの学校はありません。",
