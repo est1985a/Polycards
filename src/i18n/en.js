@@ -861,6 +861,14 @@ export default {
   "teacher.pasteRoster": "+ Paste roster",
   "teacher.rosterTitlePending": "{title} ({n} + {p} not signed in)",
   "teacher.studentCountPending": plural("{n} student + {p} not signed in", "{n} students + {p} not signed in"),
+  // Class-card summary (Schools Phase 3). DRAFT (Andre to check): teacher.card.*
+  "teacher.card.active": "Studied in the last 7 days: {a} of {n}", // DRAFT
+  "teacher.card.due": "Assignment due {date}: {done} of {total} done", // DRAFT
+  "teacher.card.dueToday": "Assignment due today: {done} of {total} done", // DRAFT
+  "teacher.card.overdue": "Assignment past due ({date}): {done} of {total} done", // DRAFT
+  "teacher.card.more": "+{n} more", // DRAFT
+  "teacher.card.flags": "Might be worth a check: {n}", // DRAFT
+  "teacher.card.note": "\"Studied\" means at least one review in the last 7 days. The flag shows how many students' answers might be worth a check. Open the class to see who.", // DRAFT
   "teacher.pendingTag": "Not signed in",
   "teacher.pendingTagHint": "Hasn't signed in yet. They join this class automatically when they sign in with their school Google account.",
   "teacher.email": "Email",

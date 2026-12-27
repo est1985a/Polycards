@@ -51,6 +51,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
   const [pending, setPending] = useState(null); // { classId, rows }: class_roster_pending() (未ログイン rows)
   const [invites, setInvites] = useState(null); // { classId, rows }: class_invites() (招待, Schools Phase 2)
   const [pendingCounts, setPendingCounts] = useState({}); // { [classId]: n } for the class list
+  const [home, setHome] = useState(null); // teacher_home() by class id (class-card summaries); null = loading
   const [pasteOpen, setPasteOpen] = useState(false); // ＋ 名簿を貼り付け
   const [schoolDomains, setSchoolDomains] = useState([]); // my_school().domains (roster paste)
   const [school, setSchool] = useState(null); // { data, error }: my_school() (学校 page, request count)
@@ -167,6 +168,8 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
     loadClasses(path.archived);
     let current = true;
     api.fetchRosterPendingCounts().then((counts) => { if (current) setPendingCounts(counts); });
+    // The card summaries (current classes only; never throws). The last ones stay while reloading.
+    if (!path.archived) api.fetchTeacherHome().then((rows) => { if (current) setHome(rows); });
     return () => { current = false; };
   }, [path.screen, path.archived, loadClasses]);
 
@@ -553,6 +556,7 @@ export default function TeacherArea({ path, onNavigate, wide = false, library = 
         defaultYear={defaultYear}
         onOpenGuide={onOpenGuide}
         pendingCounts={pendingCounts}
+        summaries={path.archived ? {} : home}
         onToggleArchived={(archived) => onNavigate({ ...path, archived })}
         onOpen={(id) => onNavigate({ ...path, screen: "class", classId: id, classView: TEACHER_START.classView, sort: TEACHER_START.sort })}
         onCreate={async (name, year) => {

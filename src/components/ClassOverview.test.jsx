@@ -156,7 +156,7 @@ describe('gentle wording', () => {
   it('never uses blaming words in the teacher hint text', () => {
     for (const dict of [ja, en]) {
       for (const [key, value] of Object.entries(dict)) {
-        if (!/^(honesty|overview|classTrouble)\./.test(key)) continue;
+        if (!/^(honesty|overview|classTrouble|teacher\.card|school\.students|teacherGuide\.home)\./.test(key)) continue;
         const text = typeof value === 'function' ? value({ n: 2, count: 2 }) : value;
         expect(text).not.toMatch(/不正|ズル|ずる|うそ|嘘|cheat|lie|dishonest/i);
       }
