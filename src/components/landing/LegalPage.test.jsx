@@ -56,8 +56,8 @@ describe('the legal pages', () => {
   }
 
   it('the privacy policy shows its revised date; the terms still only December 7', () => {
-    expect(render('privacy', 'ja')).toContain('制定日：2026年12月7日　改定日：2027年1月12日');
-    expect(render('privacy', 'en')).toContain('Effective date: December 7, 2026 · Revised: January 12, 2027');
+    expect(render('privacy', 'ja')).toContain('制定日：2026年12月7日　改定日：2026年12月27日');
+    expect(render('privacy', 'en')).toContain('Effective date: December 7, 2026 · Revised: December 27, 2026');
     const termsJa = render('terms', 'ja');
     const termsEn = render('terms', 'en');
     expect(termsJa).toContain('制定日：2026年12月7日');

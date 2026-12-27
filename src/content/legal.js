@@ -18,13 +18,13 @@
 // latest change went live; none = never revised). The privacy policy's revised date also appears in
 // its section 12 change history (a test checks they match), so change both together.
 export const LEGAL_DATES = {
-  privacy: { effective: '2026-12-07', revised: '2027-01-12' },
+  privacy: { effective: '2026-12-07', revised: '2026-12-27' },
   terms: { effective: '2026-12-07' },
 };
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-// '2027-01-12' → 「2027年1月12日」 / "January 12, 2027".
+// '2026-12-27' → 「2026年12月27日」 / "December 27, 2026".
 export function legalDateText(lang, date) {
   const [y, m, d] = date.split('-').map(Number);
   return lang === 'en' ? `${MONTHS[m - 1]} ${d}, ${y}` : `${y}年${m}月${d}日`;
@@ -35,8 +35,8 @@ export function effectiveDateLine(lang, date) {
   return lang === 'en' ? `Effective date: ${legalDateText(lang, date)}` : `制定日：${legalDateText(lang, date)}`;
 }
 
-// The line under a document's title: 「制定日：2026年12月7日 改定日：2027年1月12日」 (a full-width space between) /
-// "Effective date: December 7, 2026 · Revised: January 12, 2027" (no revised part when never revised).
+// The line under a document's title: 「制定日：2026年12月7日 改定日：2026年12月27日」 (a full-width space between) /
+// "Effective date: December 7, 2026 · Revised: December 27, 2026" (no revised part when never revised).
 export function legalDateLine(doc, lang) {
   const { effective, revised } = LEGAL_DATES[doc];
   const line = effectiveDateLine(lang, effective);
@@ -168,7 +168,7 @@ const privacyJa = {
     { heading: '12. このポリシーの変更', blocks: [p(
       '法令の改正やサービスの変更に合わせて、このポリシーを変更することがあります。大切な変更は、本サービスの中またはウェブサイトでお知らせします。',
     ), p(
-      '改定の記録：2027年1月12日　同じ学校の先生が見られる情報を追加し、クラスの先生と学校の管理者が見られる情報の説明をくわしくしました（3、4）。',
+      '改定の記録：2026年12月27日　同じ学校の先生が見られる情報を追加し、クラスの先生と学校の管理者が見られる情報の説明をくわしくしました（3、4）。',
     )] },
     { heading: '13. お問い合わせ', blocks: [p(
       `このポリシーや個人情報の取り扱いについてのお問い合わせは、${MAIL} までご連絡ください。`,
@@ -260,7 +260,7 @@ const privacyEn = {
     { heading: '12. Changes to this policy', blocks: [p(
       'We may change this policy when laws or the Service change. We will announce important changes in the Service or on the website.',
     ), p(
-      'Change history: January 12, 2027: added what teachers at the same school can see, and described in more detail what class teachers and school admins can see (sections 3 and 4).',
+      'Change history: December 27, 2026: added what teachers at the same school can see, and described in more detail what class teachers and school admins can see (sections 3 and 4).',
     )] },
     { heading: '13. Contact', blocks: [p(
       `For questions about this policy or how we handle personal information, email ${MAIL}.`,

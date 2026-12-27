@@ -59,10 +59,10 @@ describe('legal texts', () => {
   });
 
   it('one set of dates per document: the privacy policy is revised, the terms are not', () => {
-    expect(LEGAL_DATES.privacy).toEqual({ effective: '2026-12-07', revised: '2027-01-12' });
+    expect(LEGAL_DATES.privacy).toEqual({ effective: '2026-12-07', revised: '2026-12-27' });
     expect(LEGAL_DATES.terms).toEqual({ effective: '2026-12-07' });
-    expect(legalDateLine('privacy', 'ja')).toBe('制定日：2026年12月7日　改定日：2027年1月12日');
-    expect(legalDateLine('privacy', 'en')).toBe('Effective date: December 7, 2026 · Revised: January 12, 2027');
+    expect(legalDateLine('privacy', 'ja')).toBe('制定日：2026年12月7日　改定日：2026年12月27日');
+    expect(legalDateLine('privacy', 'en')).toBe('Effective date: December 7, 2026 · Revised: December 27, 2026');
     expect(legalDateLine('terms', 'ja')).toBe('制定日：2026年12月7日');
     expect(legalDateLine('terms', 'en')).toBe('Effective date: December 7, 2026');
   });
