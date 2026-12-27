@@ -242,7 +242,8 @@ describe('joining a class (student)', () => {
   it('step 2: real name and number, with the privacy note', () => {
     const h = steps({ step: 'details', name: '山田 太郎', number: '7' });
     expect(h).toContain('クラス：1年A組');
-    expect(h).toContain('先生だけが見られます');
+    expect(h).toContain('この学校の先生は、あなたの本名・クラス・最後に学習した日を見られます。');
+    expect(h).toContain('出席番号と学習の記録を見られるのは、このクラスの先生だけです。');
     expect(steps({ step: 'details', name: '山田', number: '120' })).toContain('出席番号は1〜99');
   });
 
@@ -475,5 +476,63 @@ describe('pre-filled roster (名簿を貼り付け)', () => {
     const en = renderToStaticMarkup(<TeacherTab classes={CLASSES} pendingCounts={{ c2: 1 }} onToggleArchived={noop} onOpen={noop} onCreate={noop} defaultYear={2026} />);
     expect(en).toContain('1 student + 1 not signed in');
     expect(en).toContain('31 students');
+  });
+});
+
+describe('class-card summaries (Schools Phase 3)', () => {
+  const NOW = Date.parse('2027-01-12T03:00:00Z'); // 1月12日 in Japan
+  const list = (props) => renderToStaticMarkup(
+    <TeacherTab classes={CLASSES} onToggleArchived={noop} onOpen={noop} onCreate={noop} defaultYear={2026} now={NOW} {...props} />,
+  );
+  const done = { added: true, owned: 2, learned: 2, total: 2 };
+  const notAdded = { added: false, owned: 0, learned: 0, total: 2 };
+  const SUMMARIES = {
+    c1: {
+      class_id: 'c1', students: 31, active: 12, honesty: [{ timed_got_it: 30, fast_got_it: 20 }, {}],
+      assignments: [
+        { id: 'a1', due_date: '2027-01-13', students: [done, notAdded] },
+        { id: 'a2', due_date: '2027-01-15', students: [notAdded] },
+      ],
+    },
+    c2: { class_id: 'c2', students: 1, active: 0, honesty: [], assignments: [] },
+  };
+
+  it('no summary data: exactly the same cards as before', () => {
+    expect(list({ summaries: {} })).toBe(list({}));
+    expect(list({ summaries: {} })).not.toContain('data-nav-footer');
+  });
+
+  it('shows studied, the nearest assignment (gold when soon) + ほかN件, and the flags, inside one button', () => {
+    const h = list({ summaries: SUMMARIES });
+    expect(h).toContain('7日間に学習した生徒：12／31人');
+    expect(h).toMatch(/data-card-due="soon"[^>]*>課題：1月13日まで・完了 1／2人/);
+    expect(h).toContain('ほか1件');
+    expect(h).toContain('確認したほうがいいかも：1人');
+    expect(h).toContain('7日間に学習した生徒：0／1人');
+    expect(h).toContain('「学習した生徒」は、7日間に1回以上復習した生徒の人数です。');
+    // never a button (or link) inside the card's button
+    for (const card of h.split('<button').slice(1)) {
+      const body = card.slice(0, card.indexOf('</button>'));
+      expect(body).not.toMatch(/<button|<a /);
+    }
+  });
+
+  it('while loading: room for one line on classes with students, no note', () => {
+    const h = list({ summaries: null });
+    expect(h.match(/data-card-summary="loading"/g)).toHaveLength(2);
+    expect(h).not.toContain('7日間に学習した生徒');
+    expect(h).not.toContain('data-card-note');
+  });
+
+  it('the archived list stays exactly as it is', () => {
+    expect(list({ archived: true, summaries: SUMMARIES })).toBe(list({ archived: true }));
+  });
+
+  it('English', () => {
+    setLang('en');
+    const h = list({ summaries: SUMMARIES });
+    expect(h).toContain('Studied in the last 7 days: 12 of 31');
+    expect(h).toContain('+1 more');
+    expect(h).toContain('Might be worth a check: 1');
   });
 });

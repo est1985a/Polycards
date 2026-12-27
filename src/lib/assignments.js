@@ -53,6 +53,10 @@ export function dueInfo(dueDate, now) {
   return { key: days <= DUE_SOON_DAYS ? 'soon' : 'later', days };
 }
 
+// Gold (today or within DUE_SOON_DAYS) or muted (later, past due): the one rule for every due
+// label. Never the danger color.
+export const dueWarm = (key) => key === 'today' || key === 'soon';
+
 // The student's due chip: あと3日 / 今日まで / 期限すぎ ('' when there is no due date).
 export function dueText(dueDate, now) {
   const info = dueInfo(dueDate, now);

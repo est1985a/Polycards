@@ -14,6 +14,11 @@ export const TEACHER_GUIDE = {
       steps: ['teacherGuide.create.1', 'teacherGuide.create.2', 'teacherGuide.create.3'],
     },
     {
+      icon: '👀',
+      heading: 'teacherGuide.home.heading',
+      paragraphs: ['teacherGuide.home.p1', 'teacherGuide.home.p2'],
+    },
+    {
       icon: '🔍',
       heading: 'teacherGuide.search.heading',
       steps: ['teacherGuide.search.1', 'teacherGuide.search.2', 'teacherGuide.search.3'],
@@ -74,7 +79,10 @@ export const TEACHER_GUIDE = {
     {
       icon: '🏫',
       heading: 'teacherGuide.school.heading',
-      paragraphs: ['teacherGuide.school.p1', 'teacherGuide.school.p2', 'teacherGuide.school.p3', 'teacherGuide.school.p4'],
+      paragraphs: [
+        'teacherGuide.school.p1', 'teacherGuide.school.p5', 'teacherGuide.school.p2',
+        'teacherGuide.school.p3', 'teacherGuide.school.p4',
+      ],
     },
   ],
   tips: {

@@ -1,10 +1,11 @@
 -- =====================================================================
 -- Polycards: check that a STUDENT can't use the teacher functions (2026-10-30)
--- Run AFTER polycards-teachers.sql (and polycards-teacher-phase2.sql, polycards-teacher-phase3.sql, polycards-class-tab.sql, polycards-teacher-phase4.sql, polycards-teacher-followups.sql, polycards-class-leave-and-join-limit.sql, polycards-roster-prefill.sql, polycards-no-student-leave.sql). Read-only: every check that could write
+-- Run AFTER polycards-teachers.sql (and polycards-teacher-phase2.sql, polycards-teacher-phase3.sql, polycards-class-tab.sql, polycards-teacher-phase4.sql, polycards-teacher-followups.sql, polycards-class-leave-and-join-limit.sql, polycards-roster-prefill.sql, polycards-no-student-leave.sql, polyvo-schools-phase3.sql). Read-only: every check that could write
 -- something is undone straight away, so nothing in the database changes.
 --
 -- 1. Put a student's username (or full email) on the line marked  <-- STUDENT
---    (an account that is NOT in public.teachers, e.g. aiden).
+--    (an account that is NOT in public.teachers, e.g. test3: a student in テストクラス1 of the test
+--    school, polyvo-test-school.sql, so the class checks below have a current class to run against).
 -- 2. Run the whole file. The result is one row per check: PASS or FAIL.
 --    Every row should say PASS.
 --
@@ -15,7 +16,7 @@
 
 do $$
 declare
-  v_who     text := 'aiden';   -- <-- STUDENT
+  v_who     text := 'test3';   -- <-- STUDENT
   v_student uuid;
   v_class   uuid;
   v_out     text := '';
@@ -69,6 +70,8 @@ begin
       ('search_users',               format('select * from public.search_users(%L)', 'a'),                                              'not_teacher'),
       ('create_class',               format('select public.create_class(%L, 2026)', 'Hack'),                                             'not_teacher'),
       ('teacher_classes',            'select * from public.teacher_classes()',                                                          'not_teacher'),
+      ('teacher_home',               'select public.teacher_home()',                                                                    'not_teacher'),
+      ('school_students',            'select public.school_students()',                                                                 'not_teacher'),
       ('class_detail',               format('select public.class_detail(%L)', v_class),                                                 'not_teacher'),
       ('add_student_to_class',       format('select public.add_student_to_class(%L, %L, %L, 1)', v_class, v_student, 'X'),              'not_teacher'),
       ('update_class_member',        format('select public.update_class_member(%L, %L, %L, 1)', v_class, v_student, 'X'),               'not_teacher'),

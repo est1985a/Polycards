@@ -1,5 +1,5 @@
 import { colors, fontDisplay } from '../styles/theme';
-import { dueInfo, dueText, dueDateText } from '../lib/assignments';
+import { dueInfo, dueText, dueDateText, dueWarm } from '../lib/assignments';
 import { t } from '../i18n';
 
 // Small pieces shared by the teacher's 課題 screens and the student's 課題 section.
@@ -18,7 +18,7 @@ export function DuePill({ dueDate, now, relative = false }) {
   if (info.key === "none") {
     return relative ? null : <span data-due="none" style={{ ...pill, color: colors.muted, border: `1px solid ${colors.line}` }}>{t("assignment.noDue")}</span>;
   }
-  const warm = info.key === "today" || info.key === "soon";
+  const warm = dueWarm(info.key);
   const text = relative ? dueText(dueDate, now)
     : [dueDateText(dueDate), info.key === "today" ? t("assignment.dueToday") : info.key === "overdue" ? t("assignment.overdue") : null]
       .filter(Boolean).join(" · ");

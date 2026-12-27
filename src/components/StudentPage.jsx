@@ -79,9 +79,10 @@ function AwardsPanel({ awards }) {
 // detail: student_detail() (null while loading). classTitle: the back button's label (the class name).
 // today: today's Japan date for the stats cards. onGive(): open the award pop-up for this student
 // (null when the class is archived). honesty / honestyError: student_honesty() counts for 答え方のようす
-// (null while loading).
-export default function StudentPage({ detail, error = null, classTitle, today, onBack, onGive = null, wide = false, honesty = null, honestyError = null }) {
-  const back = <div><BackButton label={classTitle} onClick={onBack} /></div>;
+// (null while loading). backLabel: the back button's label when it isn't the class name (学校の生徒
+// when the page was opened from the school's student list).
+export default function StudentPage({ detail, error = null, classTitle, today, onBack, onGive = null, wide = false, honesty = null, honestyError = null, backLabel = null }) {
+  const back = <div><BackButton label={backLabel ?? classTitle} onClick={onBack} /></div>;
   if (!detail) {
     return (
       <div style={{ display: "grid", gap: 16, paddingTop: 8, textAlign: "left" }}>

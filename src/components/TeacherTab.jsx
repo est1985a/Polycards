@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { colors, fontDisplay, panel, btnPrimary } from '../styles/theme';
 import { classNameValid, parseSchoolYear } from '../lib/classes';
+import { classCardSummary } from '../lib/schoolHome';
+import { dueWarm } from '../lib/assignments';
 import NavRow from './NavRow';
+import { FlagIcon } from './ClassOverview';
 import ToggleSwitch from './ToggleSwitch';
 import { AboutButton } from './MyCardsTab';
 import { Field, ErrorText } from './ClassFields';
@@ -13,6 +16,44 @@ function CodePill({ code }) {
   return (
     <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 14, letterSpacing: "0.12em", padding: "4px 10px", borderRadius: 999, border: `2px solid ${colors.gold}`, color: colors.gold, whiteSpace: "nowrap" }}>
       {code}
+    </span>
+  );
+}
+
+const lineStyle = { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, fontSize: 13, lineHeight: 1.4, color: colors.muted };
+
+// 'YYYY-MM-DD' → 1月14日 (the date as written in the summary lines).
+function shortDate(dueDate) {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(dueDate || '');
+  return m ? t("stats.date", { month: Number(m[1]), day: Number(m[2]) }) : '';
+}
+
+// The lines under a class card (Schools Phase 3): who studied in the last 7 days, the nearest
+// assignment someone hasn't finished (gold when due today or soon, never the danger color) and how
+// many students have the honesty flag. Plain text only: the card stays one button.
+// summary: classCardSummary() (null = nothing to show); loading: keep the first line's room.
+export function ClassCardSummary({ summary, loading = false }) {
+  if (loading) return <span data-card-summary="loading" aria-hidden="true" style={{ ...lineStyle, minHeight: 18 }} />;
+  if (!summary) return null;
+  const a = summary.assignment;
+  const dueKey = a && (a.key === "today" ? "teacher.card.dueToday" : a.key === "overdue" ? "teacher.card.overdue" : "teacher.card.due");
+  return (
+    <span data-card-summary="" style={{ display: "grid", gap: 2 }}>
+      <span style={{ ...lineStyle, color: colors.text }}>{t("teacher.card.active", { a: summary.active, n: summary.total })}</span>
+      {a && (
+        <span style={lineStyle}>
+          <span data-card-due={a.key} style={{ color: dueWarm(a.key) ? colors.gold : colors.muted, fontWeight: dueWarm(a.key) ? 700 : 400 }}>
+            {t(dueKey, { date: shortDate(a.dueDate), done: a.done, total: a.total })}
+          </span>
+          {summary.more > 0 && <span>{t("teacher.card.more", { n: summary.more, count: summary.more })}</span>}
+        </span>
+      )}
+      {summary.flags > 0 && (
+        <span data-card-flags="" style={lineStyle}>
+          <FlagIcon size={14} />
+          <span>{t("teacher.card.flags", { n: summary.flags, count: summary.flags })}</span>
+        </span>
+      )}
     </span>
   );
 }
@@ -65,10 +106,21 @@ export function CreateClassForm({ defaultYear, onCreate, onCancel }) {
 // onOpen(id): a class was tapped. onCreate(name, year) → promise. defaultYear: for the form.
 // onOpenGuide: opens the help pop-up at the 先生用ガイド (the pill is hidden without it).
 // pendingCounts: { [classId]: n } 未ログイン rows of a pre-filled roster (the pill becomes 28人 + 未ログイン 4).
+// summaries: teacher_home() by class id (Schools Phase 3): null = still loading (the first line's
+// room is kept), {} = none (the cards look as before). The archived list gets none. now: tests only.
 export default function TeacherTab({
   classes, error = null, archived = false, onToggleArchived, onOpen, onCreate, defaultYear, wide = false, initialCreating = false, onOpenGuide, pendingCounts = {},
+  summaries = {}, now = null,
 }) {
   const [creating, setCreating] = useState(initialCreating);
+  const [openedAt] = useState(() => Date.now());
+  const cardFor = (c) => {
+    if (archived) return null;
+    if (summaries === null) return c.student_count > 0 ? <ClassCardSummary loading /> : null;
+    const summary = classCardSummary(summaries[c.id], now ?? openedAt);
+    return summary ? <ClassCardSummary summary={summary} /> : null;
+  };
+  const anySummary = !archived && !!summaries && (classes || []).some((c) => classCardSummary(summaries[c.id], now ?? openedAt));
 
   return (
     <div style={{ display: "grid", gap: 16, paddingTop: 8, textAlign: "left" }}>
@@ -123,11 +175,13 @@ export default function TeacherTab({
                   : t("teacher.studentCount", { n: c.student_count })}
                 badge={c.archived ? <span style={{ fontSize: 13, color: colors.muted }}>{t("teacher.archivedBadge")}</span> : <CodePill code={c.join_code} />}
                 onClick={() => onOpen(c.id)}
+                footer={cardFor(c)}
               />
             </li>
           ))}
         </ul>
       ) : null}
+      {anySummary && <div data-card-note="" style={{ fontSize: 12, color: colors.muted }}>{t("teacher.card.note")}</div>}
     </div>
   );
 }

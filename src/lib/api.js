@@ -5,6 +5,7 @@ import { DEFAULT_SESSION_SIZE, MASTERED, SINGLE_WORDS_DECK } from './srs';
 import { shapeLibrary, shapeCollections } from './library';
 import { jstDayBounds, jstHourStart, jstDateTime } from './schedule';
 import { posKey } from './partsOfSpeech';
+import { HONESTY } from './honesty';
 import { t } from '../i18n';
 
 // Global library: textbooks → units → decks (with each deck's word count), as a flat list
@@ -972,6 +973,28 @@ export async function fetchRosterPendingCounts() {
     return {};
   }
   return Object.fromEntries((data || []).map((r) => [r.class_id, r.pending]));
+}
+
+// Teacher (Schools Phase 3): the class-card summary for every current class I teach, by class id:
+// { [classId]: { class_id, students, active, honesty: [counts], assignments: [{ id, due_date, students }] } }.
+// Never throws: on an error the cards simply show no summary ({}).
+export async function fetchTeacherHome() {
+  const { data, error } = await supabase.rpc('teacher_home', {
+    p_days: 7, p_due_days: 7, p_fast_ms: HONESTY.fastMs, p_honesty_days: HONESTY.days,
+  });
+  if (error) {
+    console.warn("Could not load the class summaries: " + error.message);
+    return {};
+  }
+  return Object.fromEntries((Array.isArray(data) ? data : []).map((c) => [c.class_id, c]));
+}
+
+// Teacher (Schools Phase 3): every student in a current class of my school.
+// { classes: [{ id, name, school_year, is_mine, teachers: [name] }],
+//   students: [{ student_id, real_name, last_studied_on ('YYYY-MM-DD', Japan date, or null), class_ids }] }
+export async function fetchSchoolStudents() {
+  const data = await callClass('school_students', {});
+  return { classes: data?.classes ?? [], students: data?.students ?? [] };
 }
 
 // Teacher: change or remove a 未ログイン row (not one a student already claimed).

@@ -1682,6 +1682,9 @@ function App() {
     window.scrollTo(0, 0);
   }
 
+  // Part of the 先生 path that isn't a new screen (the school list's search, filter and sort): no scroll.
+  const updateTeacherPath = useCallback((patch) => setTeacherPath((p) => ({ ...p, ...patch })), []);
+
   // Each Training screen starts at the top of the page.
   function navigateTraining(path) {
     const move = trainingMove(trainingPath, path);
@@ -2023,7 +2026,7 @@ function App() {
                 )}
                 {activeTab === "teacher" && isTeacher && (
                   <TeacherArea
-                    path={teacherPath} onNavigate={navigateTeacher} wide={wide}
+                    path={teacherPath} onNavigate={navigateTeacher} onPathChange={updateTeacherPath} wide={wide}
                     library={libraryData} collections={collectionsData} libraryLoading={loadingLibrary}
                     onOpenGuide={() => setAboutOpen("teacher")}
                   />
