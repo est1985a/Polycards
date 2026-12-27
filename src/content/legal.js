@@ -2,8 +2,8 @@
 // src/components/landing/LegalPage.jsx.
 //
 // This is Andre's final legal text, word for word. Never reword, fix or translate anything here
-// on your own: a change must follow Andre's documents, and any change to the text needs a new
-// LEGAL_EFFECTIVE_DATE (the date it takes effect). Japanese is the main version; the English
+// on your own: a change must follow Andre's documents, and any change to a document's text needs
+// a new date in LEGAL_DATES (revised = the day the change goes live). Japanese is the main version; the English
 // intro says the Japanese wins if they differ. Japanese says ログイン, never サインイン.
 //
 // Shape: LEGAL[doc][lang] = { title, intro, sections: [{ heading, blocks }] }, where a block is
@@ -14,17 +14,36 @@
 // This file holds Japanese on purpose (legal text, like word content), so it is on the guard
 // test's allow list (src/i18n/guard.test.js).
 
-// The day both documents take effect (制定日 / Effective date). Change it whenever the text changes.
-export const LEGAL_EFFECTIVE_DATE = '2026-12-07';
+// Each document's dates: effective = 制定日 / Effective date, revised = 改定日 / Revised (the day the
+// latest change went live; none = never revised). The privacy policy's revised date also appears in
+// its section 12 change history (a test checks they match), so change both together.
+export const LEGAL_DATES = {
+  privacy: { effective: '2026-12-07', revised: '2027-01-12' },
+  terms: { effective: '2026-12-07' },
+};
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-// 「制定日：2026年12月7日」 / "Effective date: December 7, 2026".
-export function effectiveDateLine(lang, date = LEGAL_EFFECTIVE_DATE) {
+// '2027-01-12' → 「2027年1月12日」 / "January 12, 2027".
+export function legalDateText(lang, date) {
   const [y, m, d] = date.split('-').map(Number);
+  return lang === 'en' ? `${MONTHS[m - 1]} ${d}, ${y}` : `${y}年${m}月${d}日`;
+}
+
+// 「制定日：2026年12月7日」 / "Effective date: December 7, 2026".
+export function effectiveDateLine(lang, date) {
+  return lang === 'en' ? `Effective date: ${legalDateText(lang, date)}` : `制定日：${legalDateText(lang, date)}`;
+}
+
+// The line under a document's title: 「制定日：2026年12月7日 改定日：2027年1月12日」 (a full-width space between) /
+// "Effective date: December 7, 2026 · Revised: January 12, 2027" (no revised part when never revised).
+export function legalDateLine(doc, lang) {
+  const { effective, revised } = LEGAL_DATES[doc];
+  const line = effectiveDateLine(lang, effective);
+  if (!revised) return line;
   return lang === 'en'
-    ? `Effective date: ${MONTHS[m - 1]} ${d}, ${y}`
-    : `制定日：${y}年${m}月${d}日`;
+    ? `${line} · Revised: ${legalDateText(lang, revised)}`
+    : `${line}\u3000改定日：${legalDateText(lang, revised)}`;
 }
 
 // "a **b** [c](d)" → [{ text: 'a ' }, { text: 'b', bold: true }, { text: ' ' }, { text: 'c', href: 'd' }].
@@ -88,7 +107,7 @@ const privacyJa = {
     { heading: '3. 利用目的', blocks: [
       ol(
         '本サービスの提供（ログイン、学習の記録、復習のスケジュール、ポリアバターやガチャなどの機能）',
-        '先生が担当クラスの生徒の学習状況を確認し、指導に役立てるため',
+        '先生が担当クラスの生徒の学習状況を確認し、指導に役立てるため。また、同じ学校の先生が生徒の一覧（氏名、クラス、最後に学習した日）を確認し、協力して指導するため',
         'クラスのランキングやライブクイズの表示（ニックネームのみ）',
         'お問い合わせや報告への対応、不具合の修正',
         '不正な利用の防止と安全の確保',
@@ -100,8 +119,9 @@ const privacyJa = {
     { heading: '4. 情報を見ることができる人', blocks: [table(
       ['見る人', '見られる情報'],
       ['本人', '自分の学習の記録、ポリアバター、設定など'],
-      ['所属クラスの先生', '生徒の氏名、出席番号、ニックネーム、学習の記録、課題の進み具合'],
-      ['所属学校の管理者（先生）', '学校に所属する先生の一覧'],
+      ['所属クラスの先生', '生徒の氏名、メールアドレス、出席番号、ニックネーム、学習の記録、課題の進み具合'],
+      ['所属学校の先生', '学校の生徒の氏名（アカウントの名前を含む）、クラス、最後に学習した日。学校に所属する先生の一覧'],
+      ['所属学校の管理者（先生）', '「所属学校の先生」と同じ情報に加えて、参加をリクエストした先生の氏名とメールアドレス'],
       ['同じクラスの生徒', 'ニックネームとランキング（先生がランキングをオンにしている場合のみ）。氏名と出席番号は見えません'],
       ['ライブクイズの参加者', 'ニックネーム、ポリアバター、得点'],
       ['運営者', '運営、サポート、不具合の修正に必要な範囲'],
@@ -147,6 +167,8 @@ const privacyJa = {
     )] },
     { heading: '12. このポリシーの変更', blocks: [p(
       '法令の改正やサービスの変更に合わせて、このポリシーを変更することがあります。大切な変更は、本サービスの中またはウェブサイトでお知らせします。',
+    ), p(
+      '改定の記録：2027年1月12日　同じ学校の先生が見られる情報を追加し、クラスの先生と学校の管理者が見られる情報の説明をくわしくしました（3、4）。',
     )] },
     { heading: '13. お問い合わせ', blocks: [p(
       `このポリシーや個人情報の取り扱いについてのお問い合わせは、${MAIL} までご連絡ください。`,
@@ -177,7 +199,7 @@ const privacyEn = {
     { heading: '3. How we use it', blocks: [
       ol(
         'To provide the Service (sign-in, study records, review schedules, and features such as Polyavatars and the gacha)',
-        'So teachers can check their students\' study and use it in their teaching',
+        'So teachers can check their students\' study and use it in their teaching, and so teachers at the same school can see a list of students (name, class and the day they last studied) and support them together',
         'To show class rankings and Live Quiz results (nicknames only)',
         'To answer questions and reports and to fix problems',
         'To prevent misuse and keep the Service secure',
@@ -189,8 +211,9 @@ const privacyEn = {
     { heading: '4. Who can see your information', blocks: [table(
       ['Who', 'What they can see'],
       ['You', 'Your own study records, Polyavatars, settings and so on'],
-      ['Your class\'s teachers', 'Students\' names, student numbers, nicknames, study records and assignment progress'],
-      ['Your school\'s admins (teachers)', 'The list of the school\'s teachers'],
+      ['Your class\'s teachers', 'Students\' names, email addresses, student numbers, nicknames, study records and assignment progress'],
+      ['Teachers at your school', 'The names (including account names), classes and last study day of the school\'s students, and the list of the school\'s teachers'],
+      ['Your school\'s admins (teachers)', 'The same as teachers at the school, plus the names and email addresses of teachers who ask to join'],
       ['Classmates', 'Nicknames and the class ranking, only when the teacher has turned the ranking on. Names and student numbers are never shown'],
       ['Live Quiz players', 'Nickname, Polyavatar and score'],
       ['The operator', 'Only what is needed to run the Service, give support and fix problems'],
@@ -236,6 +259,8 @@ const privacyEn = {
     )] },
     { heading: '12. Changes to this policy', blocks: [p(
       'We may change this policy when laws or the Service change. We will announce important changes in the Service or on the website.',
+    ), p(
+      'Change history: January 12, 2027: added what teachers at the same school can see, and described in more detail what class teachers and school admins can see (sections 3 and 4).',
     )] },
     { heading: '13. Contact', blocks: [p(
       `For questions about this policy or how we handle personal information, email ${MAIL}.`,

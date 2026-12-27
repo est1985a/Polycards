@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LEGAL, LEGAL_EFFECTIVE_DATE, effectiveDateLine, inlineParts, allText, legalDoc } from './legal';
+import { LEGAL, LEGAL_DATES, effectiveDateLine, legalDateLine, legalDateText, inlineParts, allText, legalDoc } from './legal';
 
 const DOCS = ['privacy', 'terms'];
 const LANGS = ['ja', 'en'];
@@ -50,10 +50,41 @@ describe('legal texts', () => {
   });
 
   it('effective date line in both languages', () => {
-    expect(LEGAL_EFFECTIVE_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const d of Object.values(LEGAL_DATES)) {
+      expect(d.effective).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (d.revised) expect(d.revised).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
     expect(effectiveDateLine('ja', '2026-12-07')).toBe('制定日：2026年12月7日');
     expect(effectiveDateLine('en', '2026-12-07')).toBe('Effective date: December 7, 2026');
-    expect(effectiveDateLine('ja')).not.toMatch(/〇|__/);
+  });
+
+  it('one set of dates per document: the privacy policy is revised, the terms are not', () => {
+    expect(LEGAL_DATES.privacy).toEqual({ effective: '2026-12-07', revised: '2027-01-12' });
+    expect(LEGAL_DATES.terms).toEqual({ effective: '2026-12-07' });
+    expect(legalDateLine('privacy', 'ja')).toBe('制定日：2026年12月7日　改定日：2027年1月12日');
+    expect(legalDateLine('privacy', 'en')).toBe('Effective date: December 7, 2026 · Revised: January 12, 2027');
+    expect(legalDateLine('terms', 'ja')).toBe('制定日：2026年12月7日');
+    expect(legalDateLine('terms', 'en')).toBe('Effective date: December 7, 2026');
+  });
+
+  it('the change history in section 12 has the same date as LEGAL_DATES.privacy.revised', () => {
+    const last = (lang) => {
+      const s12 = LEGAL.privacy[lang].sections.find((s) => s.heading.startsWith('12.'));
+      return s12.blocks[s12.blocks.length - 1].text;
+    };
+    expect(last('ja')).toMatch(new RegExp(`^改定の記録：${legalDateText('ja', LEGAL_DATES.privacy.revised)}\u3000`));
+    expect(last('en')).toMatch(new RegExp(`^Change history: ${legalDateText('en', LEGAL_DATES.privacy.revised)}: `));
+  });
+
+  it('section 4: the same rows in both languages, with the school teachers row', () => {
+    const table = (lang) => LEGAL.privacy[lang].sections.find((s) => s.heading.startsWith('4.')).blocks.find((b) => b.type === 'table');
+    expect(table('ja').rows).toHaveLength(table('en').rows.length);
+    const ja = table('ja').rows.map((r) => r[0]);
+    expect(ja.indexOf('所属学校の先生')).toBe(ja.indexOf('所属クラスの先生') + 1);
+    expect(ja.indexOf('所属学校の管理者（先生）')).toBe(ja.indexOf('所属学校の先生') + 1);
+    const en = table('en').rows.map((r) => r[0]);
+    expect(en.indexOf('Teachers at your school')).toBe(en.indexOf('Your class\'s teachers') + 1);
+    expect(table('ja').rows.find((r) => r[0] === '所属学校の先生')[1]).toBe('学校の生徒の氏名（アカウントの名前を含む）、クラス、最後に学習した日。学校に所属する先生の一覧');
   });
 
   it('inlineParts: bold runs and links', () => {

@@ -6,7 +6,7 @@ import { setLang } from '../../i18n';
 import SignedOut from './SignedOut';
 import LegalPage from './LegalPage';
 import { legalPageFor } from '../../lib/landing';
-import { LEGAL, effectiveDateLine } from '../../content/legal';
+import { LEGAL, legalDateLine } from '../../content/legal';
 
 const noop = () => {};
 const render = (doc, lang) => {
@@ -45,7 +45,7 @@ describe('the legal pages', () => {
         const d = LEGAL[doc][lang];
         expect(html).toContain(`data-legal-page="${doc}"`);
         expect(html).toContain(esc(d.title));
-        expect(html).toContain(esc(effectiveDateLine(lang)));
+        expect(html).toContain(esc(legalDateLine(doc, lang)));
         for (const s of d.sections) expect(html).toContain(esc(s.heading));
         // one table-of-contents link per section
         expect(html.match(/class="legal-toc-link"/g)).toHaveLength(d.sections.length);
@@ -54,6 +54,17 @@ describe('the legal pages', () => {
       });
     }
   }
+
+  it('the privacy policy shows its revised date; the terms still only December 7', () => {
+    expect(render('privacy', 'ja')).toContain('制定日：2026年12月7日　改定日：2027年1月12日');
+    expect(render('privacy', 'en')).toContain('Effective date: December 7, 2026 · Revised: January 12, 2027');
+    const termsJa = render('terms', 'ja');
+    const termsEn = render('terms', 'en');
+    expect(termsJa).toContain('制定日：2026年12月7日');
+    expect(termsJa).not.toContain('改定日');
+    expect(termsEn).toContain('Effective date: December 7, 2026');
+    expect(termsEn).not.toContain('Revised');
+  });
 
   it('draws tables inside a sideways-scrolling box, and links as links', () => {
     const html = render('privacy', 'ja');
