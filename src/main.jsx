@@ -8,6 +8,7 @@ import { isHwLettersPath, isHwTestPath } from './handwriting/config.js'
 import HwTestRoot from './handwriting/HwTestRoot.jsx'
 import { liveCodeFromPath, saveLiveCode } from './lib/liveQuiz.js'
 import { setSfxEnabled, unlockSfx } from './lib/sfx.js'
+import { rememberAndroidApp, withoutAppParam } from './lib/platform.js'
 
 // Before the first screen draws: the theme saved on this device (a copy of the account's theme,
 // so it doesn't flash Midnight first; App applies the account's theme once gacha_status arrives)
@@ -25,6 +26,17 @@ setSfxEnabled(loadSfx(storage))
 // the switch is off).
 for (const type of ['pointerup', 'touchend', 'keydown']) {
   document.addEventListener(type, unlockSfx, { capture: true, passive: true })
+}
+
+// Opened from the Android app (start URL /?app=android, or Chrome's android-app:// referrer):
+// remember it for this tab (isAndroidApp() in lib/platform.js; nothing uses it yet) and take
+// ?app=android out of the address. Before the live-code check, which replaces the address too.
+{
+  let tabStorage = null
+  try { tabStorage = window.sessionStorage } catch { /* blocked site data */ }
+  rememberAndroidApp(tabStorage, { search: location.search, referrer: document.referrer })
+  const cleaned = withoutAppParam(location.href)
+  if (cleaned) history.replaceState(history.state, '', cleaned)
 }
 
 // /live/ABC234 (the QR code on the teacher's screen): keep the code for this tab and show the
