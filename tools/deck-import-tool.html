@@ -234,7 +234,7 @@ function readingFits(reading, japanese) {
 }
 
 // ---- Suggested word forms ---------------------------------------------------
-// KEEP IN SYNC with scripts/wordForms.js (a copy, because this page is opened as a plain file and
+// KEEP IN SYNC with src/lib/wordForms.js (a copy, because this page is opened as a plain file and
 // can't import it; scripts/deckImportDetails.test.js checks the two give the same answers).
 // formBase() is a copy of the one in scripts/wordDetailsPlan.js.
 const IRREGULAR_PLURALS = {
@@ -410,17 +410,18 @@ function parseDelimited(text) {
 function withinDist(a, b, max) {
   const la = a.length, lb = b.length;
   if (Math.abs(la - lb) > max) return false;
-  let prev = new Array(lb + 1);
+  let prev = new Array(lb + 1), pprev = null;   // two swapped letters (recieve / receive) = one change
   for (let j = 0; j <= lb; j++) prev[j] = j;
   for (let i = 1; i <= la; i++) {
     const cur = [i]; let rowMin = i;
     for (let j = 1; j <= lb; j++) {
       const cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
-      const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (pprev && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pprev[j - 2] + 1);
       cur[j] = v; if (v < rowMin) rowMin = v;
     }
     if (rowMin > max) return false;
-    prev = cur;
+    pprev = prev; prev = cur;
   }
   return prev[lb] <= max;
 }
@@ -508,8 +509,10 @@ function analyze(text, db, opts) {
   const useSuggestions = !!(opts && opts.useSuggestions);
   const res = { fatal: null, issues: [], decks: [], stats: {}, sql: '', checkSql: '', useSuggestions };
   const issues = res.issues;
-  const add = (sev, row, msg, rec) => issues.push({
-    sev, row, msg,
+  // code: a short name for the checks that the app's pack editor has too (src/lib/packCheck.js).
+  // scripts/packCheckTool.test.js runs one word list through both and compares the codes, so change both.
+  const add = (sev, row, msg, rec, code) => issues.push({
+    sev, row, msg, code: code || '',
     deck: (rec && rec.deck) || '', english: (rec && rec.english) || '', japanese: (rec && rec.japanese) || '',
   });
 
@@ -548,18 +551,18 @@ function analyze(text, db, opts) {
       plural: o.plural || '', past: o.verb_past || '', pp: o.verb_pp || '', ing: o.verb_ing || '', third: o.verb_third || '',
     };
     let bad = false;
-    const err = m => { add('error', rec.row, m, rec); bad = true; };
+    const err = (m, code) => { add('error', rec.row, m, rec, code); bad = true; };
 
-    if (!rec.english) err('The English word is blank.');
-    if (!rec.japanese) err('The Japanese meaning is blank.');
+    if (!rec.english) err('The English word is blank.', 'no_english');
+    if (!rec.japanese) err('The Japanese meaning is blank.', 'no_japanese');
     if (!rec.deck) err('The deck name is blank.');
-    if (!!rec.exEn !== !!rec.exJa) err('Give both example_en and example_ja, or leave both blank.');
-    if (rec.exEn.length > MAX_EXAMPLE || rec.exJa.length > MAX_EXAMPLE) err('An example sentence is longer than ' + MAX_EXAMPLE + ' characters.');
+    if (!!rec.exEn !== !!rec.exJa) err('Give both example_en and example_ja, or leave both blank.', 'example_pair');
+    if (rec.exEn.length > MAX_EXAMPLE || rec.exJa.length > MAX_EXAMPLE) err('An example sentence is longer than ' + MAX_EXAMPLE + ' characters.', 'example_long');
 
     // alternate answers
     const rawAlts = splitAlts(o.alt_answers || '');
-    if (rawAlts.some(a => a.length > MAX_ALT)) err('An alternate answer is longer than ' + MAX_ALT + ' characters. Separate alternates with ; (semicolon).');
-    if (rawAlts.some(a => /[぀-ヿ㐀-鿿]/.test(a))) err('An alternate answer contains Japanese. alt_answers is for other English answers only.');
+    if (rawAlts.some(a => a.length > MAX_ALT)) err('An alternate answer is longer than ' + MAX_ALT + ' characters. Separate alternates with ; (semicolon).', 'alt_long');
+    if (rawAlts.some(a => /[぀-ヿ㐀-鿿]/.test(a))) err('An alternate answer contains Japanese. alt_answers is for other English answers only.', 'alt_japanese');
     if (rec.english && rawAlts.some(a => a.toLowerCase() === rec.english.toLowerCase())) add('info', rec.row, 'An alternate is the same as the main English word, so it is skipped.', rec);
     if (rawAlts.some(a => a.indexOf('/') !== -1)) add('warn', rec.row, 'An alternate contains "/". If you meant two alternates, separate them with ; instead.', rec);
     rec.alts = mergeAlts([], rawAlts, rec.english);
@@ -571,13 +574,13 @@ function analyze(text, db, opts) {
     if (latin.length) err('The reading "' + rec.reading + '" contains English letters (' + latin.join(', ') + '). Write the reading in hiragana.');
     // an all-hiragana meaning (ほほえむ) is its own reading; not when the database has no reading column
     if (!rec.reading && autoReading && rec.japanese && !KANJI_OR_KATAKANA.test(rec.japanese)) { rec.reading = hiraganaReading(rec.japanese); rec.readingAuto = true; }
-    if (rec.pos === null) err('pos "' + rec.posRaw + '" is not a part of speech. Use one of: ' + POS_KEYS.join(', ') + ' (or the Japanese 名詞, 動詞 …), or leave it blank.');
+    if (rec.pos === null) err('pos "' + rec.posRaw + '" is not a part of speech. Use one of: ' + POS_KEYS.join(', ') + ' (or the Japanese 名詞, 動詞 …), or leave it blank.', 'no_pos');
     rec.countable = countableKey(rec.countableRaw);
     if (rec.countable === null) err('countable "' + rec.countableRaw + '" is not allowed. Use one of: ' + COUNTABLE_KEYS.join(', ') + ' (or 数えられる, 数えられない, 両方 / 数えられる・数えられない, 常に複数形), or leave it blank.');
     for (const f of FORM_KEYS) {
       const col = DETAILS.find(d => d.key === f).col;
-      if (/[぀-ヿ㐀-鿿]/.test(rec[f])) err(col + ' contains Japanese. It is an English word form, e.g. ' + (f === 'plural' ? 'dogs' : 'went') + '.');
-      if (rec[f].length > MAX_FORM) err(col + ' is longer than ' + MAX_FORM + ' characters.');
+      if (/[぀-ヿ㐀-鿿]/.test(rec[f])) err(col + ' contains Japanese. It is an English word form, e.g. ' + (f === 'plural' ? 'dogs' : 'went') + '.', 'form_japanese');
+      if (rec[f].length > MAX_FORM) err(col + ' is longer than ' + MAX_FORM + ' characters.', 'form_long');
     }
 
     rec.path = rec.collectionRaw ? rec.collectionRaw.split('>').map(clean) : [];
@@ -598,7 +601,7 @@ function analyze(text, db, opts) {
     if (!bad && rec.exEn) {
       // the example should actually use the word (blanks "...", "?" and (brackets) are ignored)
       const core = rec.english.toLowerCase().replace(/\([^)]*\)|\.{2,}|…|\?/g, ' ').replace(/\s+/g, ' ').trim();
-      if (core && rec.exEn.toLowerCase().indexOf(core) === -1) add('warn', rec.row, 'The example sentence does not seem to contain "' + core + '". Check it.', rec);
+      if (core && rec.exEn.toLowerCase().indexOf(core) === -1) add('warn', rec.row, 'The example sentence does not seem to contain "' + core + '". Check it.', rec, 'example_word');
     }
     if (!bad) recs.push(rec);
   }
@@ -711,7 +714,7 @@ function analyze(text, db, opts) {
     }
     if (r.path.length && !d.collections.some(p => p.join(SEP) === r.path.join(SEP))) d.collections.push(r.path);
     const wk = r.english.toLowerCase() + SEP + r.japanese;
-    if (d.wordKeys.has(wk)) { add('info', r.row, 'Repeated in the same deck, so it will only be added once.', r); continue; }
+    if (d.wordKeys.has(wk)) { add('info', r.row, 'Repeated in the same deck, so it will only be added once.', r, 'repeat'); continue; }
     d.wordKeys.add(wk);
     const ex = exByWord.get(wk);
     const ps = posByWord.get(wk);
@@ -971,7 +974,7 @@ function analyze(text, db, opts) {
       if (db && dbByEng.has(e)) for (const j of dbByEng.get(e)) if (j !== w.japanese) others.push(j + ' (already in the database)');
       if (others.length && !reported.has('S' + pk)) {
         reported.add('S' + pk);
-        add('warn', w.row, 'Same English word already has a different Japanese meaning: ' + others.slice(0, 3).join('; ') + (others.length > 3 ? '; ...' : '') + '. If they are the same word, use one meaning in both places.', rec);
+        add('warn', w.row, 'Same English word already has a different Japanese meaning: ' + others.slice(0, 3).join('; ') + (others.length > 3 ? '; ...' : '') + '. If they are the same word, use one meaning in both places.', rec, 'same_english');
       }
 
       // look-alike spellings
@@ -980,7 +983,7 @@ function analyze(text, db, opts) {
         reported.add(key);
         const hits = lookAlikes(dbIdx, e).map(o => o + ' (database)')
           .concat(lookAlikes(fileIdx, e).map(o => o + ' (your file)'));
-        if (hits.length) add('warn', w.row, 'Spelled almost like: ' + hits.slice(0, 4).join(', ') + (hits.length > 4 ? ', ...' : '') + '. Check for a typo or a variant spelling (colour/color, plural, etc.).', rec);
+        if (hits.length) add('warn', w.row, 'Spelled almost like: ' + hits.slice(0, 4).join(', ') + (hits.length > 4 ? ', ...' : '') + '. Check for a typo or a variant spelling (colour/color, plural, etc.).', rec, 'look_alike');
       }
       if (!seenFileSet.has(e)) { seenFileSet.add(e); addToIndex(fileIdx, e); }
     }

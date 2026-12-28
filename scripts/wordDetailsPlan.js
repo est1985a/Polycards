@@ -5,7 +5,7 @@
 // the drafted rows. A fix may have: w (english + japanese, only so a person can read the file),
 // skip: true (not a candidate after all), include: true (a candidate the rules missed),
 // countable / plural (nouns: null = write nothing, e.g. a proper noun), past / pp / ing / third (verbs).
-import { pluralOf, verbForms } from './wordForms.js';
+import { pluralOf, verbForms } from '../src/lib/wordForms.js';
 import { toCsv as csvText } from '../src/lib/csv.js';
 
 export const BATCH_SIZE = 350;

@@ -809,6 +809,8 @@ describe('teachers and classes', () => {
     result = { data: true, error: null };
     expect(await api.fetchIsTeacher()).toBe(true);
     result = { data: null, error: { message: 'x' } };
+    expect(await api.fetchIsTeacher()).toBe(null); // couldn't be checked: App keeps what it knew
+    result = { data: false, error: null };
     expect(await api.fetchIsTeacher()).toBe(false);
   });
 });
@@ -1477,5 +1479,45 @@ describe('account deletion', () => {
     }
     functionsImpl = async () => { throw new TypeError('fetch failed'); };
     expect(await codeOf(api.deleteMyAccount())).toBe('offline');
+  });
+});
+
+describe('school packs (polyvo-school-packs-2.sql)', () => {
+  it('sends the whole list, and null for a new pack', async () => {
+    await api.saveSchoolPack(null, 'Crown 2', [{ word_id: 'w1' }]);
+    await api.saveSchoolPack('d1', 'Crown 2', [], '2026-12-20 01:02:03.456789+00');
+    await api.updateSchoolWord('w1', { english: 'x' });
+    await api.deleteSchoolPack('d1');
+    await api.fetchSchoolPack('d1');
+    expect(calls).toEqual([
+      ['rpc', 'save_school_pack', { p_deck: null, p_name: 'Crown 2', p_rows: [{ word_id: 'w1' }], p_last_seen: null }],
+      ['rpc', 'save_school_pack', { p_deck: 'd1', p_name: 'Crown 2', p_rows: [], p_last_seen: '2026-12-20 01:02:03.456789+00' }],
+      ['rpc', 'update_school_word', { p_word: 'w1', p_data: { english: 'x' } }],
+      ['rpc', 'delete_school_pack', { p_deck: 'd1' }],
+      ['rpc', 'school_pack', { p_deck: 'd1' }],
+    ]);
+  });
+
+  it('the pack list never throws: an error (also before the SQL is run) means no パック choice', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    rpcImpl = async () => ({ data: null, error: { message: 'Could not find the function public.school_packs' } });
+    expect(await api.fetchSchoolPacks()).toMatchObject({ can_edit: false, packs: [] });
+    rpcImpl = async () => ({ data: { can_edit: true, school_id: 's', words_left: 97, packs: [{ deck_id: 'd1' }] }, error: null });
+    expect(await api.fetchSchoolPacks()).toMatchObject({ can_edit: true, words_left: 97, packs: [{ deck_id: 'd1' }] });
+    warn.mockRestore();
+  });
+
+  it('the words to choose from: the library and this school only, every page', async () => {
+    result = { data: [{ id: 'w' }], error: null, count: 2500 };
+    expect(await api.fetchPackWords('s1')).toHaveLength(3);
+    expect(calls.filter((c) => c[0] === 'or')).toEqual(Array(3).fill(['or', 'school_id.is.null,school_id.eq.s1']));
+    expect(calls.filter((c) => c[0] === 'range')).toEqual([['range', 0, 999], ['range', 1000, 1999], ['range', 2000, 2999]]);
+  });
+
+  it('a refused save keeps its code and details, with our text', async () => {
+    rpcImpl = async () => ({ data: null, error: { message: 'pack_changed', details: null } });
+    await expect(api.saveSchoolPack('d1', 'A', [])).rejects.toMatchObject({ code: 'pack_changed', message: 'ほかの先生がこのパックを変更しました。開き直してください。' });
+    rpcImpl = async () => ({ data: null, error: { message: 'pack_assigned', details: '["1年A組"]' } });
+    await expect(api.deleteSchoolPack('d1')).rejects.toMatchObject({ code: 'pack_assigned', details: '["1年A組"]' });
   });
 });

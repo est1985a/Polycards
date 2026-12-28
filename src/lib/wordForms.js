@@ -1,6 +1,7 @@
 // English word forms for the dictionary's word details (dictionary phase 3): plurals and verb forms.
-// Used by scripts/wordDetails.mjs to draft each batch; every row is then checked by hand and any
-// fix goes in scripts/word-details/fixes.json. Pure functions, tested in wordForms.test.js.
+// Used by the pack editor (packCheck.js) to suggest verb forms, and by scripts/wordDetails.mjs to
+// draft each batch (there every row is then checked by hand and any fix goes in
+// scripts/word-details/fixes.json). Pure functions, tested in wordForms.test.js.
 
 // Plurals that don't follow the rules.
 export const IRREGULAR_PLURALS = {

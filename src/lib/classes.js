@@ -140,10 +140,11 @@ export function classNameValid(text) {
 export const TEACHER_START = {
   screen: 'classes', classId: null, archived: false,
   classView: 'overview', days: 7, sort: { key: 'number', dir: 'asc' },
-  // 学校 page (Schools Phase 3): 先生 | 生徒, and the student list's search, class filter and sort.
+  // 学校 page (Schools Phase 3): 先生 | 生徒 | パック, and the student list's search, class filter and sort.
   schoolView: 'teachers', schoolQuery: '', schoolClass: null, schoolSort: null,
   // 'school' when the student page was opened from the school list (its 戻る goes back there).
   from: null,
+  packId: null, // the pack open in the pack editor (null = a new one)
 };
 
 // A saved time as "10月30日 18:05" (Japan time); '' if missing.

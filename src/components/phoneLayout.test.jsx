@@ -108,3 +108,14 @@ describe('games on a phone', () => {
     expect(code).not.toMatch(/games\.choose\.title[^\n]*nowrap|nowrap[^\n]*games\.choose\.title/);
   });
 });
+
+describe('the pack editor on a phone', () => {
+  // Measured with Playwright at 320 and 390 px in both languages; this keeps the rules that made it fit.
+  const files = ['./SchoolPacks.jsx', './PackEditor.jsx', './PackRows.jsx', './PackPasteSheet.jsx', './PackWordSheet.jsx'];
+  it('every one-column grid is limited to the screen', () => {
+    for (const file of files) expect(src(file), file).not.toMatch(/gridTemplateColumns: (wide \? [^:]+ : )?"1fr"/);
+  });
+  it('the 先生 | 生徒 | パック switch may use a second row', () => {
+    expect(src('./SchoolPage.jsx')).toContain('rows={showPacks && !wide}');
+  });
+});

@@ -106,23 +106,29 @@ export function SchoolTeacherRow({ teacher, isAdmin, onSetAdmin, onRemove, initi
 // onDecide(userId, approve), onSetAdmin(userId, admin), onRemove(userId), onAutoApprove(on): promises;
 // the caller reloads the school afterwards.
 // view / onView: the 先生 | 生徒 switch (Schools Phase 3; without onView there is no switch).
-// students: what 生徒 shows (the SchoolStudents list, built by the caller).
-export default function SchoolPage({ data, error = null, wide = false, onDecide, onSetAdmin, onRemove, onAutoApprove, view = "teachers", onView = null, students = null }) {
+// students: what 生徒 shows (the SchoolStudents list, built by the caller). showPacks: this school may
+// make packs, so there is a third choice, パック, which shows packs (the SchoolPacks list).
+export default function SchoolPage({ data, error = null, wide = false, onDecide, onSetAdmin, onRemove, onAutoApprove, view = "teachers", onView = null, students = null, showPacks = false, packs = null }) {
   const switcher = onView && (
-    <div style={{ maxWidth: 360 }}>
+    <div style={{ maxWidth: showPacks ? 460 : 360 }}>
       <SegmentedSwitch
+        rows={showPacks && !wide}
         label={t("school.viewLabel")}
         value={view}
         onChange={onView}
         options={[
           { value: "teachers", label: t("school.viewTeachers") },
           { value: "students", label: t("school.viewStudents") },
+          ...(showPacks ? [{ value: "packs", label: t("school.viewPacks") }] : []),
         ]}
       />
     </div>
   );
   if (onView && view === "students") {
     return <div style={{ display: "grid", gap: 16, textAlign: "left" }}>{switcher}{students}</div>;
+  }
+  if (onView && showPacks && view === "packs") {
+    return <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, textAlign: "left" }}>{switcher}{packs}</div>;
   }
   return (
     <div style={{ display: "grid", gap: 16, textAlign: "left" }}>

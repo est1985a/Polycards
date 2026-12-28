@@ -71,6 +71,7 @@ import JoinClassSheet from './components/JoinClassSheet';
 import LiveJoinSheet from './components/live/LiveJoinSheet';
 import LivePlay from './components/live/LivePlay';
 import { peekLiveCode, clearLiveCode } from './lib/liveQuiz';
+import { mayLeave } from './lib/leaveGuard';
 import { isTeacherAccount, finishDeletion, isDeleteAccountPath, saveDeleteIntent, takeDeleteIntent } from './lib/accountDeletion';
 import DeleteAccountSheet from './components/DeleteAccountSheet';
 import TeacherSignupSheet from './components/TeacherSignupSheet';
@@ -446,7 +447,8 @@ function App() {
   const forgetTeacherCheck = useCallback(() => { teacherCheck.current += 1; }, []);
   const refreshTeacherStatus = useCallback(() => {
     const ticket = ++teacherCheck.current;
-    api.fetchIsTeacher().then((yes) => { if (teacherCheck.current === ticket) setIsTeacher(yes); });
+    // null = couldn't be checked (no connection): the 先生 tab stays as it was, with what is open in it.
+    api.fetchIsTeacher().then((yes) => { if (teacherCheck.current === ticket && yes !== null) setIsTeacher(yes); });
     api.fetchMySchoolStatus().then((status) => { if (teacherCheck.current === ticket) setSchoolStatus(status); });
   }, []);
   useEffect(() => {
@@ -1450,6 +1452,7 @@ function App() {
   // Dictionary pop-up: a pack opens its word list; its back button returns to the screen the
   // search was used on (a word list goes back to the Word Packs tab, since its pack was replaced).
   function openPackFromDictionary(deck) {
+    if (!mayLeave()) return;
     setDictWord(null);
     setDictReturn(view === "wordList" ? { view: "dashboard", tab: "cardSets" } : { view, tab: activeTab });
     startDeck(deck, "dictionary");
@@ -1819,8 +1822,12 @@ function App() {
     });
   }
 
+  // The ways out of the page ask first while the pack editor has something that isn't saved.
+  const unlessUnsaved = (leave) => (...args) => (mayLeave() ? leave(...args) : undefined);
+
   // Tapping Card Sets (or Training, or 先生) while already on it goes back to its first screen.
   function changeTab(id) {
+    if (!mayLeave()) return;
     const update = () => {
       if (id === "cardSets" && activeTab === "cardSets") setCardSetsPath((p) => ({ screen: "hub", level: p.level }));
       if (id === "training" && activeTab === "training") setTrainingPath(TRAINING_START);
@@ -1903,11 +1910,11 @@ function App() {
       <div className="app-backdrop" aria-hidden="true" />
       <div className={fill} style={wide ? { ...wrap, maxWidth: wideLayout.maxWidth } : wrap} data-page-space="">
         <Header
-          variant={bandHeader ? "band" : "compact"} user={session?.user} onSignOut={handleLogout} onHome={leaveToHome} wide={wide}
-          gacha={gacha} pulseGacha={gachaPulse} onOpenGacha={openGacha}
-          rank={rank} newTheme={hasNewTheme} onOpenStats={openStats} onOpenSettings={openSettings} onOpenHelp={() => setAboutOpen(true)}
+          variant={bandHeader ? "band" : "compact"} user={session?.user} onSignOut={unlessUnsaved(handleLogout)} onHome={unlessUnsaved(leaveToHome)} wide={wide}
+          gacha={gacha} pulseGacha={gachaPulse} onOpenGacha={unlessUnsaved(openGacha)}
+          rank={rank} newTheme={hasNewTheme} onOpenStats={unlessUnsaved(openStats)} onOpenSettings={unlessUnsaved(openSettings)} onOpenHelp={() => setAboutOpen(true)}
           onOpenJoinClass={() => setJoinOpen(true)}
-          onOpenLiveJoin={session ? () => setLiveJoin({ code: "" }) : null}
+          onOpenLiveJoin={session ? unlessUnsaved(() => setLiveJoin({ code: "" })) : null}
           onReplayTour={session && !isTeacher ? replayTour : null}
           school={session ? {
             state: schoolMenuState(schoolStatus),
@@ -1915,7 +1922,7 @@ function App() {
             isPlatformAdmin: !!schoolStatus?.is_platform_admin,
             onRegister: () => setSignupOpen(true),
             onCancel: async () => { await api.cancelSchoolRequest(); refreshTeacherStatus(); },
-            onAdmin: () => { setView("admin"); window.scrollTo(0, 0); },
+            onAdmin: unlessUnsaved(() => { setView("admin"); window.scrollTo(0, 0); }),
           } : null}
           tight={studyFit && short}
           search={session && (

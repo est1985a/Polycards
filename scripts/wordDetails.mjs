@@ -1,6 +1,6 @@
 // Drafts the dictionary's word-detail batches (dictionary phase 3): countable / plural for nouns and
 // the four verb forms for verbs. Reads the live library with the public (read-only) key, applies the
-// rules in wordForms.js and the hand-checked fixes in scripts/word-details/fixes.json, and writes
+// rules in src/lib/wordForms.js and the hand-checked fixes in scripts/word-details/fixes.json, and writes
 //   supabase/word-details-<kind>-<n>.sql  (fills only empty columns, safe to run twice)
 //   supabase/word-details-<kind>-<n>.csv  (the same rows, easy to read before running the SQL)
 //

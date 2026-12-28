@@ -12,6 +12,11 @@ import AssignmentPage from './AssignmentPage';
 import RosterPasteSheet from './RosterPasteSheet';
 import SchoolPage, { TeacherAreaSwitch } from './SchoolPage';
 import SchoolStudents from './SchoolStudents';
+import SchoolPacks from './SchoolPacks';
+import PackEditor from './PackEditor';
+import { ErrorText } from './ClassFields';
+import BackButton from './BackButton';
+import { colors } from '../styles/theme';
 import { openStudentTarget, schoolListPath } from '../lib/schoolStudents';
 import LiveQuizSetup from './live/LiveQuizSetup';
 import LiveHost from './live/LiveHost';
@@ -30,8 +35,8 @@ function sessionStore() {
 
 // The 先生 tab (teacher accounts only): loads the class list or one class and runs every teacher
 // action through the database functions in api.js (which check that the caller teaches the class).
-// path: { screen: 'classes' | 'school' | 'class' | 'student' | 'assignNew' | 'assignment', classId, studentId,
-// assignmentId, archived } (kept in App, so tapping the tab again can go back to the list).
+// path: { screen: 'classes' | 'school' | 'class' | 'student' | 'assignNew' | 'assignment' | 'packEdit', classId, studentId,
+// assignmentId, packId (null = a new pack), archived } (kept in App, so tapping the tab again can go back to the list).
 // onNavigate(path): move to another screen (and to the top of the page). onPathChange(patch): change
 // part of the path without moving the page (the school list's search, filter and sort). library / collections / libraryLoading: the Word Packs
 // data App already loaded (for choosing a pack to assign).
@@ -58,6 +63,9 @@ export default function TeacherArea({ path, onNavigate, onPathChange = () => {},
   const [pasteOpen, setPasteOpen] = useState(false); // ＋ 名簿を貼り付け
   const [schoolDomains, setSchoolDomains] = useState([]); // my_school().domains (roster paste)
   const [school, setSchool] = useState(null); // { data, error }: my_school() (学校 page, request count)
+  const [packs, setPacks] = useState(null); // school_packs() (学校 → パック); null = loading
+  const [packNote, setPackNote] = useState(null); // 「…」を保存しました。 over the pack list
+  const [packEdit, setPackEdit] = useState(null); // { key, data: { pack, words, wordsLeft }, error }: the open editor
   const [schoolStudents, setSchoolStudents] = useState(null); // { data, error }: school_students() (学校 → 生徒)
   const [defaultYear] = useState(() => defaultSchoolYear(Date.now()));
   const [liveClasses, setLiveClasses] = useState(null); // { rows, error }: my classes for ライブクイズ
@@ -207,6 +215,38 @@ export default function TeacherArea({ path, onNavigate, onPathChange = () => {},
       .catch((e) => { console.error(e); if (current) setSchoolStudents((old) => ({ data: old?.data ?? null, error: e.message })); });
     return () => { current = false; };
   }, [onSchoolStudents]);
+
+  // 学校 → パック: the school's packs. can_edit is false (no パック choice, nothing new to see) for every
+  // school that isn't switched on yet. Loaded with the 学校 page and again after a change.
+  useEffect(() => {
+    if (path.screen !== "school") return undefined;
+    let current = true;
+    api.fetchSchoolPacks().then((data) => { if (current) setPacks(data); });
+    return () => { current = false; };
+  }, [path.screen]);
+  // Coming back from the editor the list may still be loading: the choice stays meanwhile.
+  const showPacks = packs ? packs.can_edit : schoolView === "packs";
+
+  // The pack editor: the pack (nothing for a new one), the words it may use and today's places left.
+  const packKey = path.screen === "packEdit" ? path.packId ?? "new" : null;
+  useEffect(() => {
+    if (!packKey) return undefined;
+    let current = true;
+    const load = async () => {
+      const [list, pack] = await Promise.all([api.fetchSchoolPacks(), packKey === "new" ? null : api.fetchSchoolPack(packKey)]);
+      if (!list.can_edit) throw new Error(t("errors.schoolPacksOff"));
+      return { pack, words: await api.fetchPackWords(list.school_id), wordsLeft: list.words_left };
+    };
+    load()
+      .then((data) => { if (current) setPackEdit({ key: packKey, data, error: null }); })
+      .catch((e) => { console.error(e); if (current) setPackEdit({ key: packKey, data: null, error: e.message }); });
+    return () => { current = false; setPackEdit(null); };
+  }, [packKey]);
+  const leavePack = (note = null) => {
+    setPackNote(note);
+    onNavigate({ ...path, screen: "school", schoolView: "packs", packId: null });
+  };
+  const openPack = (packId) => { setPackNote(null); onNavigate({ ...path, screen: "packEdit", schoolView: "packs", packId }); };
 
   // ライブクイズ: my non-archived classes for the setup screen.
   useEffect(() => {
@@ -490,7 +530,7 @@ export default function TeacherArea({ path, onNavigate, onPathChange = () => {},
     <TeacherAreaSwitch
       value={path.screen === "school" || path.screen === "live" ? path.screen : "classes"}
       requests={requestCount}
-      onChange={(v) => onNavigate({ ...path, screen: v === "school" || v === "live" ? v : "classes", classId: null })}
+      onChange={(v) => { setPackNote(null); onNavigate({ ...path, screen: v === "school" || v === "live" ? v : "classes", classId: null }); }}
     />
   );
 
@@ -547,6 +587,38 @@ export default function TeacherArea({ path, onNavigate, onPathChange = () => {},
     );
   }
 
+  if (path.screen === "packEdit") {
+    const loadedPack = packEdit?.key === packKey ? packEdit : null;
+    if (!loadedPack?.data) {
+      return (
+        <div style={{ display: "grid", gap: 16, paddingTop: 8, textAlign: "left" }}>
+          <BackButton label={t("schoolPacks.back")} onClick={() => leavePack()} />
+          {loadedPack?.error ? <ErrorText>{loadedPack.error}</ErrorText> : <div style={{ fontSize: 15, color: colors.muted }}>{t("common.loading")}</div>}
+        </div>
+      );
+    }
+    const { pack, words, wordsLeft } = loadedPack.data;
+    return (
+      <PackEditor
+        key={packKey}
+        pack={pack}
+        words={words}
+        wordsLeft={wordsLeft}
+        wide={wide}
+        onSave={async (name, rows, lastSeen) => {
+          await api.saveSchoolPack(pack?.deck_id ?? null, name, rows, lastSeen);
+          leavePack(t("schoolPacks.saved", { name: name.trim() }));
+        }}
+        onDelete={async () => {
+          await api.deleteSchoolPack(pack.deck_id);
+          leavePack(t("schoolPacks.deleted", { name: pack.name }));
+        }}
+        onUpdateWord={api.updateSchoolWord}
+        onBack={() => leavePack()}
+      />
+    );
+  }
+
   if (path.screen === "school") {
     return (
       <div style={{ display: "grid", gap: 16, paddingTop: 8 }}>
@@ -560,7 +632,9 @@ export default function TeacherArea({ path, onNavigate, onPathChange = () => {},
           onRemove={after(api.removeSchoolTeacher)}
           onAutoApprove={after((on) => api.setSchoolAutoApprove(school.data.school.id, on))}
           view={schoolView}
-          onView={(v) => onPathChange({ schoolView: v })}
+          onView={(v) => { setPackNote(null); onPathChange({ schoolView: v }); }}
+          showPacks={showPacks}
+          packs={<SchoolPacks data={packs} note={packNote} wide={wide} onOpen={openPack} onMake={() => openPack(null)} />}
           students={onSchoolStudents && (
             <SchoolStudents
               data={schoolStudents?.data ?? null}

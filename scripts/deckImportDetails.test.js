@@ -2,7 +2,7 @@
 // supabase/polycards-word-details.sql). Run with: npm test
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { pluralOf, verbForms, IRREGULAR_PLURALS, IRREGULAR_VERBS } from './wordForms.js';
+import { pluralOf, verbForms, IRREGULAR_PLURALS, IRREGULAR_VERBS } from '../src/lib/wordForms.js';
 
 // The import tool is one standalone HTML page; load its script's functions without a browser.
 const html = readFileSync(new URL('../tools/deck-import-tool.html', import.meta.url), 'utf8');
@@ -155,7 +155,7 @@ describe('import tool: word details', () => {
   });
 });
 
-describe('import tool: its copy of scripts/wordForms.js', () => {
+describe('import tool: its copy of src/lib/wordForms.js', () => {
   it('has the same irregular lists', () => {
     expect(tool.IRREGULAR_PLURALS).toEqual(IRREGULAR_PLURALS);
     expect(tool.IRREGULAR_VERBS).toEqual(IRREGULAR_VERBS);

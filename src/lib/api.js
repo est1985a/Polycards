@@ -712,6 +712,17 @@ const CLASS_ERRORS = {
   course_backlog: "errors.courseBacklog",
   bad_mark: "errors.courseFailed",
   bad_placement: "errors.courseFailed",
+  // School packs (supabase/polyvo-school-packs-2.sql)
+  school_packs_off: "errors.schoolPacksOff",
+  word_not_found: "errors.wordNotFound",
+  bad_pack_name: "schoolPacks.block.nameLong",
+  pack_empty: "schoolPacks.block.empty",
+  too_many_words: "schoolPacks.block.tooMany",
+  word_limit: "schoolPacks.block.limit",
+  pack_changed: "errors.packChanged",
+  pack_assigned: "errors.packAssigned",
+  bad_pack_word: "errors.badPackWord",
+  word_exists: "errors.wordExists",
 };
 
 // The known code in a database error (e.g. "bad_code"), or null. The LONGEST code found in the
@@ -743,12 +754,12 @@ async function callClass(name, args) {
   return data;
 }
 
-// Am I a teacher? (shows the 先生 tab). Never throws: an error counts as "no".
+// Am I a teacher? (shows the 先生 tab). true / false, or null when it couldn't be checked. Never throws.
 export async function fetchIsTeacher() {
   const { data, error } = await supabase.rpc('is_teacher');
   if (error) {
     console.warn("Could not check teacher status: " + error.message);
-    return false;
+    return null;
   }
   return data === true;
 }
@@ -1000,6 +1011,66 @@ export async function fetchTeacherHome() {
 export async function fetchSchoolStudents() {
   const data = await callClass('school_students', {});
   return { classes: data?.classes ?? [], students: data?.students ?? [] };
+}
+
+// --- School packs, the teacher's side (supabase/polyvo-school-packs-2.sql) ---
+
+// The packs of my school: { can_edit, school_id, words_left, schools, packs: [{ deck_id, name,
+// word_count, made_by, made_at, edited_by, edited_at, … }] }. can_edit is true only for a teacher at a
+// school where packs are switched on. Never throws: an error (e.g. before the SQL is run) counts as
+// "not here", so the パック choice just doesn't show.
+export async function fetchSchoolPacks() {
+  const { data, error } = await supabase.rpc('school_packs');
+  if (error) {
+    console.warn("Could not load the school packs: " + error.message);
+    return { can_edit: false, school_id: null, words_left: 0, schools: [], packs: [] };
+  }
+  return { ...data, can_edit: data?.can_edit === true, packs: data?.packs ?? [] };
+}
+
+// One pack for the editor: { deck_id, name, last_seen, words_left, students, classes, words, … }.
+export function fetchSchoolPack(deckId) {
+  return callClass('school_pack', { p_deck: deckId });
+}
+
+// The words the pack editor checks against and suggests: library words and the words of this school
+// only. (Reading "every word I may see" is too wide: a teacher who changed schools still sees the old
+// school's words they have cards for, and the database refuses those in a pack.)
+const PACK_WORD_FIELDS = 'id, english, japanese, pos, example_en, example_ja, alt_answers, verb_past, verb_pp, verb_ing, verb_third, school_id';
+export async function fetchPackWords(schoolId) {
+  const PAGE = 1000;
+  const page = async (from, withCount) => {
+    const { data, error, count } = await supabase
+      .from('words')
+      .select(PACK_WORD_FIELDS, withCount ? { count: 'exact' } : undefined)
+      .or(`school_id.is.null,school_id.eq.${schoolId}`)
+      .order('id', { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error("Could not load the words: " + error.message);
+    return { rows: data || [], count };
+  };
+  const first = await page(0, true);
+  const starts = [];
+  for (let from = PAGE; from < (first.count ?? 0); from += PAGE) starts.push(from);
+  const rest = await Promise.all(starts.map((from) => page(from, false)));
+  return [first, ...rest].flatMap((p) => p.rows);
+}
+
+// Make a pack (deckId null) or save the whole list of an existing one. rows: packPayload() in
+// packCheck.js. lastSeen: last_seen from fetchSchoolPack(), passed back exactly as it came (if a
+// colleague saved in between: pack_changed). { deck_id, last_seen, word_count, new_words, words_left }.
+export function saveSchoolPack(deckId, name, rows, lastSeen = null) {
+  return callClass('save_school_pack', { p_deck: deckId, p_name: name, p_rows: rows, p_last_seen: lastSeen });
+}
+
+// Fix one of the school's own words (saved at once, in every pack that has it). Returns the word.
+export function updateSchoolWord(wordId, data) {
+  return callClass('update_school_word', { p_word: wordId, p_data: data });
+}
+
+// { retired }: true = someone has it in My Deck, so it only left the school's list.
+export function deleteSchoolPack(deckId) {
+  return callClass('delete_school_pack', { p_deck: deckId });
 }
 
 // Teacher: change or remove a 未ログイン row (not one a student already claimed).
