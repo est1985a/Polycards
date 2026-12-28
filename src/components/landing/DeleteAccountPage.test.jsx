@@ -63,6 +63,7 @@ describe('DeleteAccountPage', () => {
     expect(html).toContain('学校の情報として残り、先生が削除できます');
     expect(html).toContain('href="mailto:polyvocards@gmail.com"');
     expect(html).toContain('30日以内に削除します');
+    expect(html).toContain('<li>削除した情報は、暗号化したバックアップに通常30日ほど残り、その後削除されます。</li>');
   });
   it('the sign-in box only appears after the button', () => {
     expect(page()).not.toContain('id="login"');
@@ -82,6 +83,7 @@ describe('DeleteAccountPage', () => {
     const html = page({ lang: 'en' });
     expect(html).toContain('Delete your Polyvo account');
     expect(html).toContain('Sign in to delete');
+    expect(html).toContain('<li>Deleted information usually stays in our encrypted backups for about 30 days and is then deleted.</li>');
     expect(html).toContain('href="mailto:polyvocards@gmail.com"');
   });
   it('SignedOut shows it for mode deleteAccount', () => {

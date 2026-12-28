@@ -1740,6 +1740,7 @@ export default {
   "deletePage.whatTitle": "What gets deleted and what stays",
   "deletePage.what1": "Your account and all its data (study records, My Deck cards, Polyavatars, gacha tickets, settings and more) are deleted right away. This can't be undone.",
   "deletePage.what2": "Class roster details entered by your teacher (name, student number and email address) are school records and stay until your teacher removes them.",
+  "deletePage.what3": "Deleted information usually stays in our encrypted backups for about 30 days and is then deleted.",
   "deletePage.contactTitle": "Can't sign in, or have a teacher account?",
   "deletePage.contact": "Email {email} and include the email address you use with Polyvo. Once we've confirmed it's you, we'll delete the account within 30 days.",
   "landing.loadFailed": "Something went wrong while loading the page.",

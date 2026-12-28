@@ -70,6 +70,7 @@ export default function DeleteAccountPage({ lang, onLangChange, login, signedIn 
               <ul style={{ ...bodyText, paddingLeft: 22, display: "grid", gap: 6 }}>
                 <li>{t("deletePage.what1")}</li>
                 <li>{t("deletePage.what2")}</li>
+                <li>{t("deletePage.what3")}</li>
               </ul>
             </Block>
 
