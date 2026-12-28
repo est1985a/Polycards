@@ -36,3 +36,15 @@ polycards-audio*.json
 
 # Private local notes (test accounts etc.). Never commit.
 private/
+
+# Android app (android/, Bubblewrap): signing keys live in ~/polyvo-keys, never here.
+*.keystore
+*.jks
+# Build outputs
+*.apk
+*.aab
+*.idsig
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

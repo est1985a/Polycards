@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.polyvocards.app",
+      "sha256_cert_fingerprints": [
+        "2C:92:82:ED:9C:01:E0:2C:14:C8:64:68:BA:9D:6B:3F:14:10:29:CB:98:AD:D4:0C:28:EE:56:A8:9E:24:8D:5C"
+      ]
+    }
+  }
+]

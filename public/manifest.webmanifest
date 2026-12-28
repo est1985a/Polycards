@@ -1,6 +1,8 @@
 {
   "name": "Polyvo",
   "short_name": "Polyvo",
+  "id": "/",
+  "description": "Polyvo（ポリボ）は、カードで英単語を覚えるアプリです。毎日の復習でランクアップ、ゲームやポリアバター集めも。",
   "lang": "ja",
   "start_url": "/",
   "scope": "/",
