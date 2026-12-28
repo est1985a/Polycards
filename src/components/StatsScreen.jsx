@@ -25,7 +25,7 @@ const weekdayColor = (i) => (i === 0 ? colors.danger : i === 6 ? colors.accentTe
 const CHART_LABELS = [1, 5, 10, 15, 20, 25];
 
 const monthName = ({ year, month }) => t("stats.monthTitle", { year, month });
-// "10月22日：12レビュー" for a day ({ day, date, reviews } from monthDays).
+// "10月22日：12回" for a day ({ day, date, reviews } from monthDays).
 const dayDetail = (cell) => t("stats.dayDetail", {
   date: t("stats.date", { month: Number(cell.day.slice(5, 7)), day: cell.date }), n: fmt(cell.reviews), count: cell.reviews,
 });

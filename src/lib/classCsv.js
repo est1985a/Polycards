@@ -10,7 +10,7 @@ import { tJa } from '../i18n';
 const yesNo = (on) => tJa(on ? 'csv.yes' : 'csv.no');
 
 // 一覧: one row per student, roster order. rows: class_overview() rows with `nickname` added.
-// days: the period the レビュー / 学習日数 columns cover (7 or 30).
+// days: the period the 復習回数 / 学習日数 columns cover (7 or 30).
 export function overviewCsv(rows, days) {
   const header = ['number', 'name', 'nickname', 'lastStudied', 'reviews', 'studyDays', 'streak', 'rank', 'cards', 'tickets', 'flag']
     .map((k) => tJa(`csv.overview.${k}`, { n: days }));

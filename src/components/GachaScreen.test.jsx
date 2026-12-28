@@ -1,7 +1,7 @@
 // Tests for the gacha screen. Run with: npm test
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import GachaScreen, { GachaOdds, PullButton } from './GachaScreen';
+import GachaScreen, { GachaOdds, PullButton, KeepBracket } from './GachaScreen';
 import GachaMachine from './GachaMachine';
 import { PumpkinIcon, ChristmasTreeIcon, EventIcon } from './GachaIcons';
 import { pumpkinColor, treeColor } from '../lib/gacha';
@@ -68,8 +68,8 @@ describe('GachaScreen', () => {
       expect(html).toContain('ポリアバター図鑑</span>');
       expect(html).toContain('>4/50</span>');
       expect(html).toContain('× 2');
-      expect(html).toMatch(/次のガチャ券まで あと .*30.* レビュー/);
-      expect(html).toContain('100 レビューごとに 1枚（1日1枚まで）');
+      expect(html).toMatch(/次のガチャ券まで あと .*30.*回/);
+      expect(html).toContain('カードを100回復習するごとに 1枚<span style="white-space:nowrap">（1日1枚まで）</span>');
       expect(html).toContain('aria-valuenow="70"');
       expect(html).not.toContain('今日のガチャ券はゲット！');
     }
@@ -83,7 +83,7 @@ describe('GachaScreen', () => {
       expect(html).not.toContain('次のガチャ券まで');
       expect(html).toContain('aria-valuenow="100"');
       expect(html).toContain('width:100%');
-      expect(html).toContain('100 レビューごとに 1枚（1日1枚まで）');
+      expect(html).toContain('カードを100回復習するごとに 1枚<span style="white-space:nowrap">（1日1枚まで）</span>');
     }
   });
 
@@ -222,5 +222,13 @@ describe('GachaMachine', () => {
     const html = renderToStaticMarkup(<GachaMachine />);
     expect(html).toMatch(new RegExp(`<svg[^>]*style="[^"]*--accent:${themes.midnight.colors.accent};`));
     expect(html).toContain(`--gold:${themes.midnight.colors.gold}`);
+  });
+});
+
+describe('KeepBracket', () => {
+  it('keeps the final bracket on one line in both languages', () => {
+    expect(renderToStaticMarkup(<KeepBracket text="1 ticket every 100 reviews (1 a day max)" />))
+      .toBe('1 ticket every 100 reviews <span style="white-space:nowrap">(1 a day max)</span>');
+    expect(renderToStaticMarkup(<KeepBracket text="ガチャ券をもらう" />)).toBe('ガチャ券をもらう');
   });
 });

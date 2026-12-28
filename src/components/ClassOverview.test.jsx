@@ -27,7 +27,7 @@ describe('ClassOverview', () => {
   it('lists students in 出席番号 order with every column on a wide screen', () => {
     const h = overview({ wide: true });
     expect(h.indexOf('佐藤 一郎')).toBeLessThan(h.indexOf('高橋 次郎'));
-    for (const col of ['番号', '名前', '最終学習', 'レビュー', '学習日数', '連続', 'ランク', 'カード', 'ガチャ券']) expect(h).toContain(col);
+    for (const col of ['番号', '名前', '最終学習', '復習回数', '学習日数', '連続', 'ランク', 'カード', 'ガチャ券']) expect(h).toContain(col);
     expect(h).toContain('昨日');
     expect(h.match(/data-overview-row/g)).toHaveLength(2);
   });
@@ -52,7 +52,7 @@ describe('ClassOverview', () => {
   it('drops the less important columns on a phone', () => {
     const h = overview({ wide: false });
     for (const col of ['最終学習', '連続', 'ランク', 'カード', 'ガチャ券']) expect(h).not.toContain(`>${col}<`);
-    expect(h).toContain('レビュー');
+    expect(h).toContain('復習回数');
   });
 
   it('header and rows share one fixed set of columns, centered except the name', () => {

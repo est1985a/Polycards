@@ -114,12 +114,12 @@ export default {
   "stats.monthStudied": "この月は{n}日勉強しました",
   "stats.date": "{month}月{day}日", // {date} in stats.dayDetail
   "stats.dayDetail": "{date}：{n}回", // shown when a day is tapped
-  "stats.chartMonthTitle": "レビュー数", // followed by the month name
-  "stats.monthReviews": "この月のレビュー：{n}",
+  "stats.chartMonthTitle": "復習回数", // followed by the month name
+  "stats.monthReviews": "この月の復習回数：{n}回",
   "stats.less": "少ない", // calendar legend
   "stats.more": "多い",
   "stats.totalsTitle": "これまでの合計",
-  "stats.totalReviews": "レビュー",
+  "stats.totalReviews": "復習回数",
   "stats.totalDays": "勉強した日",
   "stats.totalSpelled": "スペル正解",
   "stats.totalMastered": "マスターしたカード",
@@ -438,8 +438,8 @@ export default {
   "gacha.pulling": "回しています…",
   "gacha.noTicketsNote": "ガチャ券がありません。復習してガチャ券をもらおう！",
   "gacha.ticketTomorrow": "今日のガチャ券はゲット！ 次の券は明日もらえます", // today's review ticket is already earned
-  "gacha.toNextTicket": "次のガチャ券まで あと {n} レビュー",
-  "gacha.perTicket": "{n} レビューごとに 1枚（1日1枚まで）", // one ticket per {n} reviews, at most one a day
+  "gacha.toNextTicket": "次のガチャ券まで あと {n}回",
+  "gacha.perTicket": "カードを{n}回復習するごとに 1枚（1日1枚まで）", // one ticket per {n} reviews, at most one a day
   "gacha.spellToNext": "スペルのガチャ券まで あと {n} EXP",
   "gacha.spellPerTicket": "スペルボーナス {n} EXPごとに 1枚", // spelling tickets have no daily cap
   "gacha.odds": "出る確率", // heading of the chance boxes
@@ -585,11 +585,11 @@ export default {
   "about.exp.heading": "EXPとランク",
   "about.exp.p1": "復習してカードのレベルが上がると、EXPがたまってランクが上がります。ランクは下がりません。",
   "about.exp.p2": "ランクが上がると、新しいテーマが使えるようになります（設定 → テーマで変更）。",
-  // The numbers in about.tickets.p1 (100レビュー, 1日1枚, 150 EXP, ランク10ごと) are typed by hand.
+  // The numbers in about.tickets.p1 (カードを100回復習, 1日1枚, 150 EXP, ランク10ごと) are typed by hand.
   // Update them here and in en.js if gacha_setting('reviews_per_ticket') (or the daily cap),
   // gacha_setting('spelling_points_per_ticket') or the rank tickets change in Supabase.
   "about.tickets.heading": "ガチャ券とポリアバター",
-  "about.tickets.p1": "ガチャ券は、100レビューごと（1日1枚まで）、スペルボーナス150 EXPごと、ランクが10上がるごとにもらえます。先生からもらえることもあります。ガチャを回して、ポリアバターを集めよう！",
+  "about.tickets.p1": "ガチャ券は、カードを100回復習するごと（1日1枚まで）、スペルボーナス150 EXPごと、ランクが10上がるごとにもらえます。先生からもらえることもあります。ガチャを回して、ポリアバターを集めよう！",
   "about.tickets.p2": "スペシャルポリアバターは、ランク80から10ランクごとにゲットできます。",
   "about.training.heading": "練習＆ゲーム", // was トレーニング (tab renamed 2026-11-30)
   "about.training.p1": "「練習＆ゲーム」タブで、アルファベットの書き方を練習できます。",
@@ -653,7 +653,7 @@ export default {
   "teacherGuide.honesty.data": "それぞれ30回分の答えがたまるまでは「データ不足」です。",
   "teacherGuide.honesty.note": "これはヒントで、証拠ではありません。スペルは「わかる」より難しいので、少しの差はふつうです。気になるときは本人と話してみてください。",
   "teacherGuide.overview.heading": "一覧と、よく間違えた単語",
-  "teacherGuide.overview.p1": "クラスを開いて「一覧」：生徒ごとの最終学習、レビュー数、学習日数、連続日数、ランクなどが見られます。7日間・30日間を切り替えられ、見出しをタップすると並べ替えられます。",
+  "teacherGuide.overview.p1": "クラスを開いて「一覧」：生徒ごとの最終学習、復習回数、学習日数、連続日数、ランクなどが見られます。7日間・30日間を切り替えられ、見出しをタップすると並べ替えられます。",
   "teacherGuide.overview.p2": "その期間に復習していない生徒には「未学習」、答え方を確認したほうがいい生徒には金色の旗が付きます。",
   "teacherGuide.overview.p3": "「よく間違えた単語」は、生徒が初めて答えたときに「まだ」「わからない」だった単語です。単語をタップすると間違えた生徒が見られ、「コピー」で単語リストをコピーできます（小テストの準備に）。",
   "teacherGuide.assign.heading": "課題（パックを出す）",
@@ -670,7 +670,7 @@ export default {
   "teacherGuide.ranking.p2": "今週（月曜〜日曜）、「タイピング」と「手書き」で正しいスペルで答えた数の順位をつけます。タップで答えた数は入らないので、速くタップするだけでは上がれません。復習回数は横に小さく表示します。同じ数のときは、先にその数に届いた生徒が上です。表示はニックネームだけです。ニックネームがない生徒と、0語の生徒は出ません。",
   "teacherGuide.csv.heading": "CSVで保存",
   "teacherGuide.csv.p1": "「CSVで保存」は3か所にあります。",
-  "teacherGuide.csv.overview": "一覧：番号、名前、ニックネーム、最終学習、レビュー数、学習日数、連続、ランク、カード、ガチャ券、要確認",
+  "teacherGuide.csv.overview": "一覧：番号、名前、ニックネーム、最終学習、復習回数、学習日数、連続、ランク、カード、ガチャ券、要確認",
   "teacherGuide.csv.assignment": "課題のページ：生徒ごとの状態、進み具合（%）、Lv1以上のカード、全カード、マイデッキに追加したか",
   "teacherGuide.csv.awards": "最近のガチャ券：日時、先生、枚数、人数、生徒、メッセージ",
   "teacherGuide.csv.p2": "ExcelやNumbersで開けます。",
@@ -1015,7 +1015,7 @@ export default {
   "overview.col.number": "番号",
   "overview.col.name": "名前",
   "overview.col.lastStudied": "最終学習",
-  "overview.col.reviews": "レビュー",
+  "overview.col.reviews": "復習回数",
   "overview.col.studyDays": "学習日数",
   "overview.col.streak": "連続",
   "overview.col.rank": "ランク",
@@ -1028,7 +1028,7 @@ export default {
   "overview.never": "—",
   "overview.unstudied": "未学習",
   "overview.flag": "確認したほうがいいかも",
-  "overview.note": "レビューと学習日数は{n}日間の数、ほかは今の数です。旗マークは答え方を確認したほうがいいかもしれない生徒です（名前をタップすると詳しく見られます）。",
+  "overview.note": "復習回数と学習日数は{n}日間の数、ほかは今の数です。旗マークは答え方を確認したほうがいいかもしれない生徒です（名前をタップすると詳しく見られます）。",
   "classTrouble.title": "よく間違えた単語（{n}日間）",
   "classTrouble.empty": "この期間によく間違えた単語はありません",
   "classTrouble.note": "初めての答えが「まだ」「わからない」だった単語です。マイデッキにあって、まだマスターしていない単語だけ数えます。",
@@ -1272,7 +1272,7 @@ export default {
   "csv.overview.name": "名前",
   "csv.overview.nickname": "ニックネーム",
   "csv.overview.lastStudied": "最終学習",
-  "csv.overview.reviews": "レビュー（{n}日）",
+  "csv.overview.reviews": "復習回数（{n}日）",
   "csv.overview.studyDays": "学習日数（{n}日）",
   "csv.overview.streak": "連続",
   "csv.overview.rank": "ランク",
