@@ -47,21 +47,31 @@ if (!options.dryRun && !options.heteronyms && (!GOOGLE_APPLICATION_CREDENTIALS |
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
 
-// Every word, 1,000 rows at a time (Supabase's limit per query).
+// Every library word, 1,000 rows at a time (Supabase's limit per query). Words teachers added for
+// their school (words.school_id, polyvo-school-packs-1.sql) are left out: this script signs in with
+// the service key, so it would see them, and recording them costs money. Before that SQL is run the
+// column doesn't exist and every word is a library word.
 async function fetchAllWords() {
   const words = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
+  let libraryOnly = true;
+  for (let from = 0; ;) {
+    const query = supabase
       .from('words')
-      .select('id, english, japanese, speak_as, audio_path, audio_text, audio_voice')
+      .select('id, english, japanese, speak_as, audio_path, audio_text, audio_voice');
+    const { data, error } = await (libraryOnly ? query.is('school_id', null) : query)
       .order('id')
       .range(from, from + 999);
+    if (error && libraryOnly && /school_id/.test(error.message)) {
+      libraryOnly = false;
+      continue;
+    }
     if (error) {
       if (/speak_as|audio_path|audio_text|audio_voice/.test(error.message)) fail("The audio columns are missing: run supabase/polycards-word-audio.sql in the Supabase SQL editor first.");
       fail(`Could not read the words: ${error.message}`);
     }
     words.push(...data);
     if (data.length < 1000) return words;
+    from += 1000;
   }
 }
 

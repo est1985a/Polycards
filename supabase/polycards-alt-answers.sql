@@ -304,4 +304,4 @@ notify pgrst, 'reload schema';
 
 
 -- Test (remove the -- to run): accept "cute" on the かわいい card.
--- update public.words set alt_answers = '{cute}' where english = 'pretty' and japanese = 'かわいい、きれい';
+-- update public.words set alt_answers = '{cute}' where english = 'pretty' and japanese = 'かわいい、きれい' and school_id is null;

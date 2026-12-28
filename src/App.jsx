@@ -346,12 +346,13 @@ function App() {
   const sideChip = useSideChip(); // room for the review's "previous card" chip beside the card
   const short = useShort(); // short screen (landscape iPad with browser bars): the review tightens up
   const [studyTyping, setStudyTyping] = useState(false); // the review's typing box is open
-  // Dictionary (search box in the header): the search index (null until first used), whether it
+  // Dictionary (search box in the header): the search index ({ userId, index }, null until first used;
+  // it holds the student's school's words, so it only counts for that account), whether it
   // failed to load, the word in the pop-up, the review's question showing (search off then), and
   // where a pack opened from the pop-up goes back to ({ view, tab }).
-  const [dictIndex, setDictIndex] = useState(null);
+  const [dictData, setDictData] = useState(null);
   const [dictFailed, setDictFailed] = useState(false);
-  const dictLoading = useRef(false);
+  const dictLoading = useRef(null); // the user id it is loading for
   const [dictWord, setDictWord] = useState(null);
   const [questionShowing, setQuestionShowing] = useState(false);
   const [dictReturn, setDictReturn] = useState(null);
@@ -390,6 +391,7 @@ function App() {
         setOnboarding(null); setOnboardingClosed(false); setTourRun(false); setGachaHintDone(false);
         offerMarkedFor.current = null; autoAdvanceFor.current = null;
         setLivePlay(null);
+        setDictData(null); setDictFailed(false); setDictWord(null); setDictReturn(null); dictLoading.current = null;
         setGameChoice({ ticked: [] }); setGameBests(null); setGamePlay(null); setGamePicker(null); gameCache.clear();
       }
       // Log-out: forget this account's theme and settings on the device and go back to Midnight
@@ -424,6 +426,7 @@ function App() {
   // The rank each theme needs, read once after sign-in. If it can't be read, only Midnight is offered.
   const userId = session?.user?.id ?? null;
   const courseData = course?.userId === userId ? course.data : null;
+  const dictIndex = userId && dictData?.userId === userId ? dictData.index : null;
   useEffect(() => {
     if (!userId) return;
     api.fetchThemeUnlocks()
@@ -1420,23 +1423,28 @@ function App() {
     setLoadingDeck(false);
   }
 
-  // Dictionary: load the word list the first time the search box is used (or take this tab's copy).
+  // Dictionary: load the word list the first time the search box is used (or take this tab's copy of
+  // the library). The school's own words are read each time and never stored. An answer that arrives
+  // after a log-out or for another account is thrown away.
   async function loadDictionary() {
-    if (dictIndex || dictLoading.current) return;
-    dictLoading.current = true;
+    const who = userId;
+    if (!who || dictIndex || dictLoading.current === who) return;
+    dictLoading.current = who;
     setDictFailed(false);
     try {
+      const schoolWords = api.fetchSchoolDictionaryWords();
       let words = loadCachedIndex(window.sessionStorage);
       if (!words) {
         words = await api.fetchDictionaryIndex();
         saveCachedIndex(window.sessionStorage, words);
       }
-      setDictIndex(buildDictionaryIndex(words));
+      const index = buildDictionaryIndex([...words, ...(await schoolWords)]);
+      if (dictLoading.current === who) setDictData({ userId: who, index });
     } catch (e) {
       console.error(e);
-      setDictFailed(true);
+      if (dictLoading.current === who) setDictFailed(true);
     }
-    dictLoading.current = false;
+    if (dictLoading.current === who) dictLoading.current = null;
   }
 
   // Dictionary pop-up: a pack opens its word list; its back button returns to the screen the

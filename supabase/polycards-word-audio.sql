@@ -14,7 +14,7 @@
 --
 -- After adding new words, run on the Mac:  npm run audio
 -- To change what is recorded for a word:
---   update public.words set speak_as = 'have a good time' where english = 'have a ... time';
+--   update public.words set speak_as = 'have a good time' where english = 'have a ... time' and school_id is null;
 -- =====================================================================
 
 alter table public.words

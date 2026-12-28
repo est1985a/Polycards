@@ -270,10 +270,12 @@ export function wordPackPaths(deckIds, textbooks, collections) {
   return out;
 }
 
-// sessionStorage copy of the index, so a reload in the same tab doesn't load it again.
+// sessionStorage copy of the index, so a reload in the same tab doesn't load it again. Library words
+// only, never a school's own words: the copy outlives a log-out, so the next student on a shared iPad
+// gets it (version 2 = copies saved before school packs, which held every word, are not used).
 // Wrapped in try/catch: a private window or a full storage just means no copy.
 export const DICTIONARY_CACHE_KEY = 'polycards.dictionaryIndex';
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 const CACHE_MAX_AGE_MS = 6 * 3600 * 1000;
 
 export function loadCachedIndex(storage, now = Date.now()) {
