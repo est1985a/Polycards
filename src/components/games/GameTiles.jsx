@@ -109,7 +109,7 @@ export function GameTile({ game, onPick, compact = false, stacked = false }) {
   // Stacked tiles are a quarter of the row: a long name (Part-of-Speech Sort) may wrap between words,
   // never inside one.
   const name = (
-    <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: compact ? 18 : 20, ...(stacked ? { textWrap: "balance", overflowWrap: "normal", wordBreak: "keep-all" } : { whiteSpace: "nowrap" }) }}>
+    <span style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: compact ? 18 : 20, ...(stacked ? { textWrap: "balance", overflowWrap: "normal", wordBreak: "keep-all" } : { overflowWrap: "break-word" }) }}>
       {t(`games.${game}.name`)}
     </span>
   );
@@ -148,7 +148,7 @@ export function GameTile({ game, onPick, compact = false, stacked = false }) {
 export function GameTileList({ onPick, wide = false, compact = false }) {
   const row = wide && !compact;
   return (
-    <div style={{ display: "grid", gap: 12, gridTemplateColumns: row ? "repeat(4, minmax(0, 1fr))" : "1fr" }}>
+    <div style={{ display: "grid", gap: 12, gridTemplateColumns: row ? "repeat(4, minmax(0, 1fr))" : "minmax(0, 1fr)" }}>
       {GAME_IDS.map((g) => <GameTile key={g} game={g} onPick={onPick} compact={compact} stacked={row} />)}
     </div>
   );

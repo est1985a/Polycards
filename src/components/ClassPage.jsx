@@ -749,7 +749,7 @@ export default function ClassPage({
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ flex: wide ? "0 1 480px" : "1 1 100%" }}>
           <SegmentedSwitch
-            label={t("classView.label")} value={view} onChange={onView} fit={!wide}
+            label={t("classView.label")} value={view} onChange={onView} fit={!wide} rows={!wide}
             options={[
               { value: "overview", label: t("classView.overview") },
               { value: "roster", label: t("classView.roster") },

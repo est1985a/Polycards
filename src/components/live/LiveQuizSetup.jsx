@@ -91,6 +91,9 @@ export default function LiveQuizSetup({
       <div>
         <h2 style={{ margin: 0, fontFamily: fontDisplay, fontSize: 26, fontWeight: 700, color: colors.text }}>{t("live.title")}</h2>
         <p style={{ margin: "6px 0 0", fontSize: 14, color: colors.muted }}>{t("live.intro")}</p>
+        {/* Phones: this note sits here instead of in the sticky bar, so the bar stays small and covers
+            less of the switches and the Word Packs list while scrolling. */}
+        {!wide && <p style={{ margin: "6px 0 0", fontSize: 12, color: colors.muted }}>{t("live.noStudy")}</p>}
       </div>
 
       {resumeQuizId && (
@@ -117,6 +120,7 @@ export default function LiveQuizSetup({
             label={t("live.setup.direction")}
             value={direction}
             onChange={setDirection}
+            rows={!wide}
             options={["jp2en", "en2jp", "mixed"].map((d) => ({ value: d, label: t(`live.direction.${d}`) }))}
           />
         </div>
@@ -127,7 +131,7 @@ export default function LiveQuizSetup({
             label={t("live.setup.goal")}
             value={goal}
             onChange={setGoal}
-            fit={!wide}
+            rows={!wide}
             options={[
               ...LIVE_GOALS.map((g) => ({ value: String(g), label: t("live.goal.points", { n: g, count: g }) })),
               { value: "clear", label: t("live.goal.clear") },
@@ -173,7 +177,7 @@ export default function LiveQuizSetup({
           style={{ ...btnPrimary, minHeight: 52, fontSize: 18, fontFamily: fontDisplay, opacity: ready ? 1 : 0.5 }}>
           {busy ? t("live.creating") : t("live.create")}
         </button>
-        <p style={{ margin: 0, fontSize: 12, color: colors.muted, textAlign: "center" }}>{t("live.noStudy")}</p>
+        {wide && <p style={{ margin: 0, fontSize: 12, color: colors.muted, textAlign: "center" }}>{t("live.noStudy")}</p>}
       </div>
     </div>
   );

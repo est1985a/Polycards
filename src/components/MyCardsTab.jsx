@@ -184,21 +184,27 @@ function DeckRow({ deck, due, loading, removing, onReview, onRemove, onGames = n
         onClick={() => onReview(deck)}
         disabled={loading || due === 0}
         style={{
-          flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+          flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px 12px",
           padding: "14px 4px 14px 16px", background: "transparent", border: "none", borderRadius: 16,
           textAlign: "left", color: colors.text, cursor: due > 0 && !loading ? "pointer" : "default",
         }}
       >
-        <span style={{ minWidth: 0 }}>
-          {source && <span style={{ display: "block", fontSize: 12, color: colors.muted }}>{source}</span>}
-          <span style={{ display: "block", fontSize: 18, fontWeight: 700, overflowWrap: "normal", hyphens: "none" }}>{deck.name}</span>
+        {/* flexWrap: when the pack name and the due pill don't both fit on one line (a long name, a big
+            count, a narrow phone), the pill moves onto its own line under the name (marginLeft auto keeps
+            it on the right), so the row never gets wider than the screen and the name never breaks inside
+            a word. The source line has width min-content + minWidth 100%: it fills the name's width, but
+            only its longest word counts when the row decides whether name + pill fit, so a long
+            textbook name wraps between words instead of pushing the pill down. */}
+        <span style={{ flex: "1 1 auto", minWidth: 0 }}>
+          {source && <span style={{ display: "block", width: "min-content", minWidth: "100%", fontSize: 12, color: colors.muted }}>{source}</span>}
+          <span style={{ display: "block", fontSize: 18, fontWeight: 700, overflowWrap: "break-word" }}>{deck.name}</span>
         </span>
         {due > 0 ? (
-          <span className="deck-due" style={{ flexShrink: 0, fontSize: 14, fontWeight: 700, padding: "4px 12px", borderRadius: 999, background: colors.surface2, whiteSpace: "nowrap" }}>
+          <span className="deck-due" style={{ flexShrink: 0, marginLeft: "auto", fontSize: 14, fontWeight: 700, padding: "4px 12px", borderRadius: 999, background: colors.surface2, whiteSpace: "nowrap" }}>
             {tx("myCards.deckDue", { n: <span style={{ fontFamily: fontDisplay }}>{due}</span>, count: due })}
           </span>
         ) : (
-          <span className="deck-due" style={{ flexShrink: 0, fontSize: 12, color: colors.muted, whiteSpace: "nowrap" }}>{t("myCards.deckNothingDue")}</span>
+          <span className="deck-due" style={{ flexShrink: 0, marginLeft: "auto", fontSize: 12, color: colors.muted, whiteSpace: "nowrap" }}>{t("myCards.deckNothingDue")}</span>
         )}
       </button>
       <button
@@ -246,7 +252,7 @@ export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar =
   );
 
   const myDecks = (
-    <div style={{ display: "grid", gap: 10, alignContent: "start", }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 10, alignContent: "start" }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, margin: wide ? 0 : "8px 0 0", color: colors.text, gridColumn: "1 / -1" }}>{t("myCards.myDecks")}</h2>
       {rows.length === 0 ? (
         <div style={{ ...panel, padding: 24, textAlign: "center", gridColumn: "1 / -1" }}>
@@ -287,7 +293,10 @@ export default function MyCardsTab({ decks, dueRows, nextReview, stats, avatar =
 
   if (!wide) {
     return (
-      <div style={{ display: "grid", gap: 16, textAlign: "left" }}>
+      // minmax(0, 1fr): the one column is exactly as wide as the screen allows. Without it the column
+      // grows to the widest card's minimum width, and one card that can't shrink (e.g. a pack row with a
+      // long name and a big due count) made every card wider than a 360 px phone.
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, textAlign: "left" }}>
         {about}
         {overview}
         {myDecks}
