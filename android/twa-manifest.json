@@ -1,0 +1,52 @@
+{
+  "packageId": "com.polyvocards.app",
+  "host": "www.polyvocards.com",
+  "name": "Polyvo",
+  "launcherName": "Polyvo",
+  "display": "standalone",
+  "themeColor": "#15122B",
+  "themeColorDark": "#15122B",
+  "navigationColor": "#15122B",
+  "navigationColorDark": "#15122B",
+  "navigationDividerColor": "#15122B",
+  "navigationDividerColorDark": "#15122B",
+  "backgroundColor": "#15122B",
+  "enableNotifications": false,
+  "startUrl": "/?app=android",
+  "iconUrl": "https://www.polyvocards.com/icon-512.png",
+  "maskableIconUrl": "https://www.polyvocards.com/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "../../polyvo-keys/polyvo-upload.keystore",
+    "alias": "polyvo-upload"
+  },
+  "appVersionName": "0.1.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://www.polyvocards.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://www.polyvocards.com/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [
+    {
+      "name": "upload key (USB test builds)",
+      "value": "2C:92:82:ED:9C:01:E0:2C:14:C8:64:68:BA:9D:6B:3F:14:10:29:CB:98:AD:D4:0C:28:EE:56:A8:9E:24:8D:5C"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "0.1.0"
+}

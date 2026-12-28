@@ -21,4 +21,34 @@ describe('assetlinks.json', () => {
     expect(new Set(prints).size).toBe(prints.length);
   });
 
+  it("matches the upload key's fingerprint in android/twa-manifest.json", () => {
+    const twa = JSON.parse(readFileSync(new URL('../android/twa-manifest.json', import.meta.url), 'utf8'));
+    const prints = links[0].target.sha256_cert_fingerprints;
+    for (const { value } of twa.fingerprints || []) expect(prints).toContain(value);
+  });
+});
+
+describe('android/twa-manifest.json', () => {
+  const twa = JSON.parse(readFileSync(new URL('../android/twa-manifest.json', import.meta.url), 'utf8'));
+
+  it('opens www.polyvocards.com as com.polyvocards.app, with the Custom Tabs fallback', () => {
+    expect(twa).toMatchObject({
+      packageId: 'com.polyvocards.app', host: 'www.polyvocards.com', name: 'Polyvo', launcherName: 'Polyvo',
+      startUrl: '/?app=android', fallbackType: 'customtabs', enableNotifications: false, display: 'standalone',
+    });
+    expect(twa.features?.playBilling?.enabled ?? false).toBe(false);
+    expect(twa.features?.locationDelegation?.enabled ?? false).toBe(false);
+  });
+
+  it('uses Midnight (#15122b) for every bar and the splash', () => {
+    for (const key of ['themeColor', 'themeColorDark', 'navigationColor', 'navigationColorDark', 'backgroundColor']) {
+      expect(twa[key].toLowerCase(), key).toBe('#15122b');
+    }
+  });
+
+  it('keeps the signing key outside the repo, with no user name or password in the file', () => {
+    expect(twa.signingKey.path).toBe('../../polyvo-keys/polyvo-upload.keystore');
+    const text = JSON.stringify(twa).toLowerCase();
+    expect(text).not.toMatch(/\/users\/|password/);
+  });
 });
