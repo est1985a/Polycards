@@ -44,7 +44,7 @@ export default {
   "tabs.myCards": "My Deck",
   "tabs.cardSets": "Word Packs",
   "tabs.training": "Train & Play",
-  "tabs.class": "Class", // DRAFT
+  "tabs.class": "Class",
   "tabs.teacher": "Teacher",
 
   // My Cards dashboard: review button and My Decks list
@@ -71,12 +71,12 @@ export default {
   "myCards.empty.button": "Go to Word Packs",
 
   // Player card and level chart on My Cards
-  "stats.rankLabel": "Your rank",
+  "stats.rankLabel": "Your Rank",
   "stats.rank": "Rank {n}",
   "stats.points": "{n} EXP",
   "stats.spellingBonus": "Spelling bonus {n} EXP",
   "stats.openCollection": "Open Polyavatar Collection",
-  "stats.toNextRank": "Next rank",
+  "stats.toNextRank": "Next Rank",
   "stats.toNextRankLeft": "{value}",
   "stats.toNextRankValue": "{n} EXP more → Rank {rank}",
   "stats.chartTitle": "Cards by level",
@@ -86,30 +86,30 @@ export default {
   // Stats page
   "stats.open": "Open My Stats",
   "stats.openHint": "My Stats",
-  "dashStats.streak": "{n}-day streak", // DRAFT
-  "dashStats.today": plural("{n} review today", "{n} reviews today"), // DRAFT
-  "dashStats.notYetToday": "Not yet today", // DRAFT
-  "dashStats.start": "Start your streak today!", // DRAFT
-  "bestToast.day": "New personal best! (1 day)", // DRAFT
-  "bestToast.week": "New personal best! (1 week)", // DRAFT
-  "bestToast.both": "New personal best! (1 day, 1 week)", // DRAFT
+  "dashStats.streak": "{n}-day streak",
+  "dashStats.today": plural("{n} review today", "{n} reviews today"),
+  "dashStats.notYetToday": "No reviews yet today",
+  "dashStats.start": "Start your streak today!",
+  "bestToast.day": "New best day!",
+  "bestToast.week": "New best week!",
+  "bestToast.both": "New best day and week!",
   "stats.pageTitle": "My Stats",
   "stats.streakDays": "{n}-day streak",
   "stats.streakBest": plural("Best: {n} day", "Best: {n} days"),
   "stats.streakKeep": "Review today to keep your streak going!",
   "stats.streakStart": "Start a new streak today!",
-  "stats.bestsTitle": "Personal bests", // DRAFT
-  "stats.bestDay": "Day", // DRAFT
-  "stats.bestWeek": "Week", // DRAFT
-  "stats.bestMonth": "Month", // DRAFT
-  "stats.bestReviews": plural("{n} review", "{n} reviews"), // DRAFT
-  "stats.shortDate": ({ month, day } = {}) => `${MONTHS[Number(month) - 1] ?? month} ${day}`, // DRAFT
-  "stats.shortDateYear": ({ year, month, day } = {}) => `${MONTHS[Number(month) - 1] ?? month} ${day}, ${year}`, // DRAFT
-  "stats.bestWeekRange": "{start}–{end}", // DRAFT
-  "stats.currentDay": plural("Today: {n} review", "Today: {n} reviews"), // DRAFT
-  "stats.currentWeek": plural("This week: {n} review", "This week: {n} reviews"), // DRAFT
-  "stats.currentMonth": plural("This month: {n} review", "This month: {n} reviews"), // DRAFT
-  "stats.newBest": "Personal best!", // DRAFT
+  "stats.bestsTitle": "Personal bests",
+  "stats.bestDay": "Day",
+  "stats.bestWeek": "Week",
+  "stats.bestMonth": "Month",
+  "stats.bestReviews": plural("{n} review", "{n} reviews"),
+  "stats.shortDate": ({ month, day } = {}) => `${MONTHS[Number(month) - 1] ?? month} ${day}`,
+  "stats.shortDateYear": ({ year, month, day } = {}) => `${MONTHS[Number(month) - 1] ?? month} ${day}, ${year}`,
+  "stats.bestWeekRange": "{start}–{end}",
+  "stats.currentDay": plural("Today: {n} review", "Today: {n} reviews"),
+  "stats.currentWeek": plural("This week: {n} review", "This week: {n} reviews"),
+  "stats.currentMonth": plural("This month: {n} review", "This month: {n} reviews"),
+  "stats.newBest": "Personal best!",
   "stats.calendarTitle": "Study days",
   "stats.monthTitle": ({ year, month } = {}) =>
     new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.UTC(Number(year), Number(month) - 1, 1)),
@@ -185,14 +185,14 @@ export default {
   "review.previousCard": "Previous card",
   "review.undo": "Undo",
   "review.undoAria": "Undo your answer to the previous card",
-  "review.autoPlayOn": "Auto-play on", // DRAFT
-  "review.autoPlayOff": "Auto-play off", // DRAFT
-  "review.sfxOn": "Sound effects on", // DRAFT
-  "review.sfxOff": "Sound effects off", // DRAFT
+  "review.autoPlayOn": "Auto-play on",
+  "review.autoPlayOff": "Auto-play off",
+  "review.sfxOn": "Sound effects on",
+  "review.sfxOff": "Sound effects off",
   "review.allCleared": "All done!",
-  "review.continue": "Keep reviewing ({n})", // DRAFT
-  "review.moreDue": "Cards to review now: {n}", // DRAFT
-  "review.nothingMoreDue": "Nothing to review right now", // DRAFT
+  "review.continue": "Keep reviewing ({n})",
+  "review.moreDue": "Cards to review now: {n}",
+  "review.nothingMoreDue": "Nothing to review right now",
 
   // Handwriting answer mode (Apple Pencil) in reviews
   "handwriting.hint": "Write one letter in each box.",
@@ -201,12 +201,12 @@ export default {
   "handwriting.undo": "Undo",
   "handwriting.submit": "Answer",
   "handwriting.reading": "Reading…",
-  "handwriting.loading": "Getting ready…", // DRAFT
+  "handwriting.loading": "Getting ready…",
   "handwriting.read": "Read as: {answer}",
   "handwriting.lenient": "Your \"{target}\" looks like \"{read}\". Write carefully!",
   "handwriting.unavailable": "Handwriting isn't ready. Please type your answer this time.",
 
-  // Letter practice. "Practice?" and the title are Andre's; the rest are DRAFTS for Andre to check.
+  // Letter practice. "Practice?" and the title are Andre's; the rest reviewed by Andre 2026-12-28.
   "practice.chip": "Practice?",
   "practice.chipAria": "Practice \"{letter}\"",
   "practice.title": "Practice \"{letter}\"",
@@ -222,7 +222,7 @@ export default {
   "practice.again": "Again",
   "practice.nextLetter": "Next letter",
 
-  // Training tab. "Training" and "Write the ABCs" are Andre's; the rest are DRAFTS for Andre to check.
+  // Training tab. "Training" and "Write the ABCs" are Andre's; the rest reviewed by Andre 2026-12-28.
   "training.title": "Training",
   "training.abc.title": "Write the ABCs",
   "training.abc.description": "Practice writing the alphabet",
@@ -234,7 +234,7 @@ export default {
   "training.prev": "Previous letter",
   "training.next": "Next letter",
 
-  // Practice games: Andre's wording; lines marked DRAFT are Claude's (Andre to check)
+  // Practice games: reviewed by Andre 2026-12-28
   "games.title": "Games",
   "games.subtitle": "Practice with games",
   "games.button": "Games",
@@ -244,40 +244,40 @@ export default {
   "games.listening.description": "Listen and choose the right meaning!",
   "games.scramble.name": "Scramble",
   "games.scramble.description": "Put the letters in order to spell the word!",
-  "games.memory.name": "Memory", // DRAFT
-  "games.memory.description": "Turn over the cards and find the English and Japanese pairs!", // DRAFT
-  "games.memory.pairs": "Pairs {n} / {total}", // DRAFT
-  "games.memory.cardAria": "Card {n} (face down)", // DRAFT
-  "games.speed.name": "Speed Quiz", // DRAFT
-  "games.speed.description": "Choose the meanings of as many English words as you can in 60 seconds!", // DRAFT
-  "games.timeLeft": "Time left", // DRAFT
-  "games.possort.name": "Part-of-Speech Sort", // DRAFT
-  "games.possort.description": "Sort the words into the right part-of-speech groups!", // DRAFT
-  "games.possort.help": "What are the parts of speech?", // DRAFT
-  "games.possort.binsLabel": "Part-of-speech groups", // DRAFT
-  "games.rain.name": "Word Rain", // DRAFT
-  "games.rain.description": "Answer with the English word before the meaning lands!", // DRAFT
-  "games.rain.modeLabel": "How to answer", // DRAFT
-  "games.rain.lives": plural("{n} life left", "{n} lives left"), // DRAFT
-  "games.rain.typeHere": "Type in English", // DRAFT
-  "games.gap.name": "Fill the Gap", // DRAFT
-  "games.gap.description": "Read the Japanese and find the English word that fills the gap!", // DRAFT
-  "games.gap.modeLabel": "How to answer", // DRAFT
-  "games.gap.typeHere": "Type the missing word", // DRAFT
-  "games.gap.close": "So close! Try again", // DRAFT
-  "games.gap.blank": "blank", // DRAFT
-  "games.gap.hint": "base form: {word}", // DRAFT
+  "games.memory.name": "Memory",
+  "games.memory.description": "Turn over the cards and find the English and Japanese pairs!",
+  "games.memory.pairs": "Pairs {n} / {total}",
+  "games.memory.cardAria": "Card {n} (face down)",
+  "games.speed.name": "Speed Quiz",
+  "games.speed.description": "Choose the meanings of as many English words as you can in 60 seconds!",
+  "games.timeLeft": "Time left",
+  "games.possort.name": "Part-of-Speech Sort",
+  "games.possort.description": "Sort the words into the right part-of-speech groups!",
+  "games.possort.help": "What are the parts of speech?",
+  "games.possort.binsLabel": "Part-of-speech groups",
+  "games.rain.name": "Word Rain",
+  "games.rain.description": "Answer with the English word before the meaning lands!",
+  "games.rain.modeLabel": "How to answer",
+  "games.rain.lives": plural("{n} life left", "{n} lives left"),
+  "games.rain.typeHere": "Type in English",
+  "games.gap.name": "Fill the Gap",
+  "games.gap.description": "Read the Japanese and find the English word that fills the gap!",
+  "games.gap.modeLabel": "How to answer",
+  "games.gap.typeHere": "Type the missing word",
+  "games.gap.close": "So close! Try again",
+  "games.gap.blank": "blank",
+  "games.gap.hint": "base form: {word}",
   "games.choose.title": "Choose your words",
   "games.choose.limit": "Up to 5 packs",
   "games.choose.count": "{n}/5",
   "games.choose.myPacks": "My Packs",
   "games.otherPacksTab": "Other Packs",
   "games.choose.randomPlay": "Play with random words from My Deck",
-  "games.choose.tabsLabel": "Which packs", // DRAFT
-  "games.choose.untickAria": "Remove {name}", // DRAFT
-  "games.choose.selected": "Selected", // DRAFT
-  "games.choose.noPacks": "You haven't added any packs yet.", // DRAFT
-  "games.choose.tickAria": "Choose {name}", // DRAFT
+  "games.choose.tabsLabel": "Which packs",
+  "games.choose.untickAria": "Remove {name}",
+  "games.choose.selected": "Selected",
+  "games.choose.noPacks": "You haven't added any packs yet.",
+  "games.choose.tickAria": "Choose {name}",
   "games.start": "Start",
   "games.notEnough": "Not enough words for this game",
   "games.bestNote": "Your best is only saved when you play one pack.",
@@ -289,24 +289,24 @@ export default {
   "games.newBest": "New best!",
   "games.again": "Play again",
   "games.back": "Back",
-  "games.seconds": "{n} sec", // DRAFT
-  "games.penalty": "+{n} sec", // DRAFT
+  "games.seconds": "{n} sec",
+  "games.penalty": "+{n} sec",
   "games.score": "{n} / {total}",
-  "games.wordCount": plural("{n} word", "{n} words"), // DRAFT
-  "games.board": "Board {n} / {total}", // DRAFT
+  "games.wordCount": plural("{n} word", "{n} words"),
+  "games.board": "Board {n} / {total}",
   "games.question": "{n} / {total}",
-  "games.replay": "Listen again", // DRAFT
-  "games.right": "Correct!", // DRAFT
-  "games.wrong": "Not quite…", // DRAFT
-  "games.next": "Next", // DRAFT
-  "games.scrambleWrong": "Not quite. Tap a tile to send it back.", // DRAFT
-  "games.loadFailed": "Couldn't load the words. Try again.", // DRAFT
-  "games.openFor": "Games with {name}", // DRAFT
+  "games.replay": "Listen again",
+  "games.right": "Correct!",
+  "games.wrong": "Not quite…",
+  "games.next": "Next",
+  "games.scrambleWrong": "Not quite. Tap a tile to send it back.",
+  "games.loadFailed": "Couldn't load the words. Try again.",
+  "games.openFor": "Games with {name}",
   "games.pickerTitle": "Practice with games",
-  "games.quit": "Quit", // DRAFT
+  "games.quit": "Quit",
   "games.source.random": "Random from My Deck",
-  "games.source.mix": plural("{n} pack", "{n} packs"), // DRAFT
-  // ABC ticket rewards: all English below is a DRAFT (Andre to check)
+  "games.source.mix": plural("{n} pack", "{n} packs"),
+  // ABC ticket rewards: English reviewed by Andre 2026-12-28
   "training.reward.locked": "Finish all 26 letters to win 1 gacha ticket!",
   "training.reward.ready": "You finished all 26 letters!",
   "training.reward.claim": "Get your gacha ticket",
@@ -327,7 +327,7 @@ export default {
   "practice.hint.capitalI": "Write capital I with a short line at the top and the bottom.",
   "practice.hint.dot": "Don't forget the dot on {letter}. Put it above line 2.",
   "practice.hint.erase": "To write it again, tap \"Erase.\"",
-  "practice.hint.retry": "Please write it again.", // DRAFT
+  "practice.hint.retry": "Please write it again.",
   "practice.stroke.down": "Straight down",
   "practice.stroke.across": "Left to right",
   "practice.stroke.barTop": "A short line on the top line",
@@ -410,11 +410,11 @@ export default {
   "cardSets.addAllOwned": "+ Add to My Deck (all owned)",
   "cardSets.adding": "Adding…",
   "cardSets.added": "✓ Added to My Deck",
-  "cardSets.goToMyDeck": "Go to My Deck ›", // DRAFT
+  "cardSets.goToMyDeck": "Go to My Deck ›",
   "cardSets.deckEmpty": "This pack has no cards yet.",
   "cardSets.signInToAdd": "Please sign in to add packs to My Deck.",
 
-  // Pack opening (DRAFT English, Andre to check)
+  // Pack opening (English reviewed by Andre 2026-12-28)
   "pack.dialog": "Opening the pack",
   "pack.tapToSkip": "Tap to skip",
   "pack.owned": "Owned",
@@ -441,7 +441,7 @@ export default {
 
   // Gacha screen and the pull result
   "gacha.title": "Gacha",
-  "gacha.collectionButtonAria": "Polyavatar Collection, {owned} of {total}", // DRAFT
+  "gacha.collectionButtonAria": "Polyavatar Collection, {owned} of {total}",
   "gacha.tickets": "Gacha tickets",
   "gacha.ticketCount": "× {n}",
   "gacha.pull": "Spin the gacha",
@@ -455,13 +455,13 @@ export default {
   "gacha.odds": "Chances",
   "gacha.percent": "{n}%",
   "gacha.noRepeats": "You never get the same Polyavatar twice. It's always a new one!",
-  "gacha.event.limited": "Limited time", // DRAFT
-  "gacha.event.sign.halloween2026": ({ month, day } = {}) => `Halloween Polyavatars are in the gacha until ${MONTHS[Number(month) - 1] ?? month} ${day}!`, // DRAFT
-  "gacha.event.sign.christmas2026": ({ month, day } = {}) => `Christmas Polyavatars are in the gacha until ${MONTHS[Number(month) - 1] ?? month} ${day}!`, // DRAFT
-  "gacha.event.shareTitle.halloween2026": "Halloween 2026", // DRAFT
-  "gacha.event.shareTitle.christmas2026": "Christmas 2026", // DRAFT
-  "gacha.event.shareNote.halloween2026": "Chance of a Halloween Polyavatar", // DRAFT
-  "gacha.event.shareNote.christmas2026": "Chance of a Christmas Polyavatar", // DRAFT
+  "gacha.event.limited": "Limited time",
+  "gacha.event.sign.halloween2026": ({ month, day } = {}) => `Halloween Polyavatars are in the gacha until ${MONTHS[Number(month) - 1] ?? month} ${day}!`,
+  "gacha.event.sign.christmas2026": ({ month, day } = {}) => `Christmas Polyavatars are in the gacha until ${MONTHS[Number(month) - 1] ?? month} ${day}!`,
+  "gacha.event.shareTitle.halloween2026": "Halloween 2026",
+  "gacha.event.shareTitle.christmas2026": "Christmas 2026",
+  "gacha.event.shareNote.halloween2026": "Chance of a Halloween Polyavatar",
+  "gacha.event.shareNote.christmas2026": "Chance of a Christmas Polyavatar",
   "gacha.result": "Gacha result",
   "gacha.tapToSkip": "Tap to skip",
   "gacha.new": "NEW!",
@@ -486,24 +486,24 @@ export default {
   "collection.equipLabel": "Wear {nameEn}",
   "collection.tapToEnlarge": "Tap to enlarge",
   "collection.viewLarge": "See {nameEn} bigger",
-  "collection.viewerLabel": "Polyavatar", // DRAFT
+  "collection.viewerLabel": "Polyavatar",
   "collection.obtainedOn": ({ year, month, day } = {}) => `Unlocked: ${MONTHS[Number(month) - 1] ?? month} ${day}, ${year}`,
-  "collection.specialSeries": "Special", // DRAFT
-  "collection.specialIntro": "One every 10 Ranks from Rank 80", // DRAFT
-  "collection.specialHow": "Reach Rank {n} to unlock", // DRAFT
-  "collection.series.halloween2026": "Halloween 2026", // DRAFT
-  "collection.series.christmas2026": "Christmas 2026", // DRAFT
-  "collection.eventEnded": "Event ended", // DRAFT
-  "collection.seriesOwned": plural("{n} Polyavatar", "{n} Polyavatars"), // DRAFT
-  "collection.eventMarkLabel.halloween2026": "Halloween 2026 event Polyavatar", // DRAFT
-  "collection.eventMarkLabel.christmas2026": "Christmas 2026 event Polyavatar", // DRAFT
+  "collection.specialSeries": "Special",
+  "collection.specialIntro": "One every 10 Ranks from Rank 80",
+  "collection.specialHow": "Reach Rank {n} to unlock",
+  "collection.series.halloween2026": "Halloween 2026",
+  "collection.series.christmas2026": "Christmas 2026",
+  "collection.eventEnded": "Event ended",
+  "collection.seriesOwned": plural("{n} Polyavatar", "{n} Polyavatars"),
+  "collection.eventMarkLabel.halloween2026": "Halloween 2026 event Polyavatar",
+  "collection.eventMarkLabel.christmas2026": "Christmas 2026 event Polyavatar",
 
   // Rarity names
   "rarity.normal": "Normal",
   "rarity.rare": "Rare",
   "rarity.superRare": "Super Rare",
   "rarity.secret": "Secret",
-  "rarity.special": "Special", // DRAFT
+  "rarity.special": "Special",
 
   // Settings screen
   "settings.back": "Back",
@@ -515,11 +515,11 @@ export default {
   "settings.sessionSize": "Cards per review",
   "settings.sessionSizeOption": "{n} cards", // always 10, 20 or 30
   "settings.sessionSizeNote": "How many cards come up in one review",
-  "settings.penReset": "Let fingers write again",
-  "settings.penResetNote": "If a pen is used again, fingers stop writing again.", // DRAFT
-  "settings.penResetDone": "Fingers can write again.", // DRAFT
+  "settings.penReset": "Turn finger writing back on",
+  "settings.penResetNote": "If you write with a pen again, finger writing turns off again.",
+  "settings.penResetDone": "You can write with your finger again.",
   "settings.display": "Display",
-  // DRAFT (Andre to check): settings.classes*, teacher.*, joinClass.*, the class errors.*
+  // reviewed by Andre 2026-12-28: settings.classes*, teacher.*, joinClass.*, the class errors.*
   "settings.classes": "Classes",
   "settings.noClasses": "You're not in a class yet.",
   "settings.classesFailed": "Couldn't load your classes",
@@ -551,7 +551,7 @@ export default {
   "themes.useNow": "Use it now",
   "themes.saving": "Saving…",
   "themes.later": "Later",
-  // Rank-up pop-up (RankUpSheet.jsx); DRAFT
+  // Rank-up pop-up (RankUpSheet.jsx); English reviewed by Andre 2026-12-28
   "rankUp.title": "Rank Up!",
   "rankUp.congrats": "Congratulations! Your Rank went up.",
   "rankUp.newTheme": "You got a new theme!",
@@ -570,7 +570,7 @@ export default {
   "about.title": "What is Polyvo?",
   "about.subtitle": "How Polyvo works",
   "about.wordListSource": "Word list source", // label above the CEFR-J citation at the bottom of the pop-up
-  // DRAFT (Andre to check): every about.* key below except the ladder, forgetting and science ones.
+  // reviewed by Andre 2026-12-28: every about.* key below.
   "about.intro.p1": "Learn English words with cards. Collect packs and build your own deck!",
   "about.packs.heading": "Choose packs",
   "about.packs.p1": "Choose word packs in the Word Packs tab. Textbook Packs follow your textbook's units. Select Packs are words for a theme or a goal.",
@@ -578,7 +578,7 @@ export default {
   "about.review.heading": "Review in My Deck",
   "about.review.before": "Review in My Deck every day. When you tap \"I knew it,\" the card goes up one level, and you wait longer before you see it again.",
   "about.review.after": "When you tap \"Still learning,\" the card goes down a little and comes back sooner. Mistakes are OK. Trying to remember is studying!",
-  "about.review.keys": "You can also review with a keyboard: ↵ or Space flips the card, ← or 1 is \"Still learning,\" → or 2 is \"I knew it,\" ⌫ or ⌘Z (Ctrl+Z) undoes, and P plays the word.", // DRAFT
+  "about.review.keys": "You can also review with a keyboard: ↵ or Space flips the card, ← or 1 is \"Still learning,\" → or 2 is \"I knew it,\" ⌫ or ⌘Z (Ctrl+Z) undoes, and P plays the word.",
   "about.ladderLabel": "Levels and the time until the next review",
   "about.ladderLevel": "Lv{n}",
   "about.ladderMastered": "Mastered!",
@@ -590,7 +590,7 @@ export default {
   "about.modes.typing": "Typing: type the English word",
   "about.modes.handwriting": "Handwriting: write the English word by hand. Write with a pen or your finger (once a pen has been used on a device, only the pen writes there). Tap \"Practice?\" to practice a letter.",
   "about.modes.p2": "Spell it right for a +1 EXP bonus! Tap 🔊 to hear the word.",
-  "about.modes.keys": "When typing, ↵ answers, Shift+↵ is \"I don't know,\" and ↵ or → goes to the next card.", // DRAFT
+  "about.modes.keys": "When typing, ↵ answers, Shift+↵ is \"I don't know,\" and ↵ or → goes to the next card.",
   "about.exp.heading": "EXP and Rank",
   "about.exp.p1": "When your cards level up, you get EXP and your Rank goes up. Your Rank never goes down.",
   "about.exp.p2": "A higher Rank unlocks new themes (change them in Settings → Themes).",
@@ -598,9 +598,9 @@ export default {
   "about.tickets.p1": "You get a gacha ticket every 100 reviews (up to 1 a day), every 150 spelling bonus EXP, and every 10 Ranks. Your teacher can give you tickets too. Spin the gacha and collect Polyavatars!",
   "about.tickets.p2": "Special Polyavatars unlock every 10 Ranks from Rank 80.",
   "about.training.heading": "Train & Play",
-  "about.training.p1": "Practice writing the alphabet in the Train & Play tab.", // DRAFT (tab renamed)
-  "about.training.p2": "Write all 26 capital letters and all 26 small letters, and you get 1 gacha ticket for each.", // DRAFT
-  "about.training.p3": "Practice your pack words with games (Match Rush, Listening Pick, Scramble, Memory, Speed Quiz, Fill the Gap, Part-of-Speech Sort and Word Rain). Games don't change your My Deck levels.", // DRAFT
+  "about.training.p1": "Practice writing the alphabet in the Train & Play tab.", // tab renamed
+  "about.training.p2": "Write all 26 capital letters and all 26 small letters, and you get 1 gacha ticket for each.",
+  "about.training.p3": "Practice your pack words with games (Match Rush, Listening Pick, Scramble, Memory, Speed Quiz, Fill the Gap, Part-of-Speech Sort and Word Rain). Games don't change your My Deck levels.",
   "about.class.heading": "Class",
   "about.class.p1": "To join your teacher's class, open the menu, tap \"Join a class,\" and enter the join code from your teacher.",
   "about.class.p2": "In the Class tab, you can see this week's class ranking (words answered correctly by typing and handwriting, with nicknames, reset every Monday) and assignments from your teacher.",
@@ -618,7 +618,7 @@ export default {
   "about.science.spaced": "Spaced repetition: Review a few times, with breaks in between. You remember better than when you study a lot at once.",
   "about.science.retrieval": "Retrieval practice: Try to remember the answer before you look. You remember more than when you only read.",
 
-  // Teacher Guide (only for teacher accounts). DRAFT (Andre to check).
+  // Teacher Guide (only for teacher accounts). English reviewed by Andre 2026-12-28.
   "teacherGuide.title": "Teacher Guide",
   "teacherGuide.subtitle": "Only teacher accounts can see this",
   "teacherGuide.open": "Teacher Guide",
@@ -637,7 +637,7 @@ export default {
   "teacherGuide.roster.p1": "In \"Roster,\" tap \"Edit\" on a student to change their real name, student number or nickname. \"Remove\" takes them out of the class.",
   "teacherGuide.roster.p2": "Only the class's teachers can see student numbers. Other teachers at your school can also see real names, under \"School\" → \"Students.\" Classmates only see nicknames.",
   "teacherGuide.roster.p3": "A gold \"!\" next to a number means two students have the same number.",
-  "teacherGuide.paste.heading": "Paste a roster: students join when they sign in", // DRAFT (whole paste section)
+  "teacherGuide.paste.heading": "Paste a roster: students join when they sign in", // whole paste section
   "teacherGuide.paste.1": "In \"Roster,\" tap \"+ Paste roster.\"",
   "teacherGuide.paste.2": "Copy three columns from Excel or Google Sheets (student number, name, email), paste them, and tap \"Check.\"",
   "teacherGuide.paste.3": "Check the status of each row (\"Joins automatically,\" \"Added now,\" \"Invite,\" \"Error,\" …), then tap \"Add to roster.\"",
@@ -667,7 +667,7 @@ export default {
   "teacherGuide.assign.3": "Tap an assignment to see each student's status: Not added, Learning (%), or Done.",
   "teacherGuide.assign.p1": "The assignment appears in the students' Class tab, with a dot on the tab. Students go ① Add to My Deck → ② Review in My Deck → ③ Done. \"Done\" means every card was answered correctly at least once; it does not mean the words are learned.",
   "teacherGuide.award.heading": "Give gacha tickets",
-  "teacherGuide.award.1": "In \"Roster,\" tick the students (or \"Select all\") → \"Give tickets.\" You can also give from a student's page.",
+  "teacherGuide.award.1": "In \"Roster,\" check the boxes next to the students (or tap \"Select all\") → \"Give tickets.\" You can also give from a student's page.",
   "teacherGuide.award.2": "Choose 1 to 10 tickets and a message (up to 60 characters, optional) → \"Next\" → \"Give.\"",
   "teacherGuide.award.3": "Students see a pop-up with your message the next time they open the app. Your gifts are listed under \"Recent tickets\" on the class page.",
   "teacherGuide.ranking.heading": "Class ranking",
@@ -701,7 +701,7 @@ export default {
   "time.waitTwoWeeks": "2 weeks",
   "time.waitMonths": plural("{n} month", "{n} months"),
 
-  // Teacher tab (teacher accounts only): class list. DRAFT
+  // Teacher tab (teacher accounts only): class list. English reviewed by Andre 2026-12-28.
   "teacher.title": "My classes",
   "teacher.createClass": "+ New class",
   "teacher.className": "Class name",
@@ -717,7 +717,7 @@ export default {
   "teacher.archivedBadge": "Archived",
   "teacher.backToClasses": "My classes",
 
-  // Teacher tab: one class. DRAFT
+  // Teacher tab: one class. English reviewed by Andre 2026-12-28.
   "teacher.roster": "Students",
   "teacher.addStudent": "+ Add student",
   "teacher.noStudents": "No students yet. Give students the join code, or tap \"+ Add student.\"",
@@ -747,7 +747,7 @@ export default {
   "teacher.close": "Close",
   "teacher.teachers": "Teachers",
   "teacher.you": "(you)",
-  // DRAFT (Andre to check): co-teacher removal and the same-number mark
+  // reviewed by Andre 2026-12-28: co-teacher removal and the same-number mark
   "teacher.removeTeacher": "Remove {name} as a teacher",
   "teacher.removeTeacherConfirm": "Remove {name} from this class? No student data will be deleted.",
   "teacher.leaveClassConfirm": "Leave this class? You won't be able to see it anymore.",
@@ -765,7 +765,7 @@ export default {
   "teacher.unarchive": "Unarchive",
   "teacher.archivedNote": "This class is archived. Students can't join it.",
 
-  // Teacher tab: the search pop-up. DRAFT
+  // Teacher tab: the search pop-up. English reviewed by Andre 2026-12-28.
   "teacher.searchStudentTitle": "Add a student",
   "teacher.searchTeacherTitle": "Add a teacher",
   "teacher.searchLabel": "Search by username, name or email",
@@ -781,7 +781,7 @@ export default {
   "teacher.addingStudent": "Add {name}",
   "teacher.backToSearch": "Back to search",
 
-  // Join a class (students, from the account menu). DRAFT
+  // Join a class (students, from the account menu). English reviewed by Andre 2026-12-28.
   "joinClass.title": "Join a class",
   "joinClass.codeLabel": "Join code (6 characters)",
   "joinClass.codeHint": "Enter the code from your teacher.",
@@ -802,7 +802,7 @@ export default {
   "joinClass.done": "You joined \"{name}\"!",
   "joinClass.ok": "OK",
 
-  // Class tab. DRAFT (Andre to check); "Class" too.
+  // Class tab. English reviewed by Andre 2026-12-28.
   "joinClass.nicknameStep": "Choose a nickname for this class",
   "joinClass.confirmNickname": "Nickname: {name}",
   "nickname.label": "Nickname (up to 12 characters)",
@@ -815,7 +815,7 @@ export default {
   "nickname.cancel": "Cancel",
   "classTab.noClassTitle": "You're not in a class yet",
   "classTab.noClassText": "When your teacher gives you a join code, you can join a class here.",
-  "classTab.noClassSchoolAccount": "Please check that you signed in with your school Google account.", // DRAFT
+  "classTab.noClassSchoolAccount": "Please check that you signed in with your school Google account.",
   "classTab.join": "+ Join a class",
   "classTab.pickerLabel": "Choose a class",
   "classTab.teachers": "Teacher: {names}",
@@ -861,7 +861,7 @@ export default {
   "teacher.noNickname": "No nickname yet",
   "teacher.leaversTitle": "Students who left",
   "teacher.leaverLine": "{name} — left on {date}",
-  // Pre-filled rosters. DRAFT (Andre to check): teacher.pasteRoster … teacher.removePendingConfirm, rosterPaste.*
+  // Pre-filled rosters. English reviewed by Andre 2026-12-28: teacher.pasteRoster … teacher.removePendingConfirm, rosterPaste.*
   "teacher.pasteRoster": "+ Paste roster",
   "teacher.rosterTitlePending": "{title} ({n} + {p} not signed in)",
   "teacher.studentCountPending": plural("{n} student + {p} not signed in", "{n} students + {p} not signed in"),
@@ -920,7 +920,7 @@ export default {
   "rosterPaste.reason.duplicateEmail": "The same email appears more than once",
   "rosterPaste.reason.alreadyClaimed": "This student's account was deleted. Ask them to sign in again and then paste again, or give them the join code",
   "rosterPaste.reason.other": "Can't be added",
-  "rosterPaste.reason.outsideSchool": "Not a school address ({domains}), so it can't be added", // DRAFT
+  "rosterPaste.reason.outsideSchool": "Not a school address ({domains}), so it can't be added",
   "rosterPaste.errorsSkipped": "Rows with an error won't be added.",
   "rosterPaste.edit": "Edit the paste",
   "rosterPaste.save": "Add to roster ({n})",
@@ -935,7 +935,7 @@ export default {
   "invites.status.declined": "Declined",
   "invites.status.accepted": "Joined",
   "invites.quotaLeft": plural("Invites left today: {n}", "Invites left today: {n}"),
-  // Joined through a pre-filled roster (student pop-up). DRAFT (Andre to check)
+  // Joined through a pre-filled roster (student pop-up). English reviewed by Andre 2026-12-28.
   "rosterJoin.label": "You joined a class",
   "rosterJoin.title": "You're in {name}!",
   "rosterJoin.text": "Your teacher added you to the class. Only teachers can see your real name and student number.",
@@ -958,7 +958,7 @@ export default {
   "errors.nicknameTaken": "That nickname is already taken. Please choose another one",
   "errors.badNickname": "A nickname must be 1 to 12 characters",
 
-  // Teacher tab: one student's page. DRAFT
+  // Teacher tab: one student's page. English reviewed by Andre 2026-12-28.
   "studentPage.open": "Open {name}'s page",
   "studentPage.number": "No. {n}",
   "studentPage.lastStudied": "Last studied: {when}",
@@ -974,7 +974,7 @@ export default {
   "studentPage.statsTitle": "Study record",
   "studentPage.noStudy": "No study record yet",
 
-  // Teacher tab: giving tickets. DRAFT
+  // Teacher tab: giving tickets. English reviewed by Andre 2026-12-28.
   "award.give": "Give tickets",
   "award.giveCount": "Give tickets ({n})",
   "award.selectAll": "Select all",
@@ -1002,7 +1002,7 @@ export default {
   "award.studentCount": plural("{n} student", "{n} students"),
   "award.andMore": "+{n} more",
 
-  // Pop-up for the student when a teacher gave tickets. DRAFT
+  // Pop-up for the student when a teacher gave tickets. English reviewed by Andre 2026-12-28.
   "awardPopup.label": "Tickets from your teacher",
   "awardPopup.title": plural("{name} gave you {n} ticket!", "{name} gave you {n} tickets!"),
   "awardPopup.titleMany": plural("Your teachers gave you {n} ticket!", "Your teachers gave you {n} tickets!"),
@@ -1010,7 +1010,7 @@ export default {
   "awardPopup.toGacha": "Go to the gacha",
   "awardPopup.close": "Close",
 
-  // Teacher tab, Phase 3: class overview, class trouble words, honesty hint. DRAFT (Andre to check)
+  // Teacher tab, Phase 3: class overview, class trouble words, honesty hint. English reviewed by Andre 2026-12-28.
   "classView.label": "View",
   "classView.overview": "Overview",
   "classView.roster": "Roster",
@@ -1056,7 +1056,7 @@ export default {
   "honesty.noFlag": "Nothing stands out",
   "honesty.note": "This is a hint, not proof. Spelling a word is harder than knowing it, so a small gap is normal. If something worries you, talk with the student.",
 
-  // Card reports. The reason names are Andre's; the rest is a DRAFT.
+  // Card reports. The reason names are Andre's; the rest reviewed by Andre 2026-12-28.
   "report.flag": "Report a problem with this card",
   "report.title": "Report a problem",
   "report.reasonLabel": "What is wrong?",
@@ -1084,13 +1084,13 @@ export default {
 
   // Error messages
   "errors.saveFailed": "Couldn't save",
-  "errors.trainingRewardNotComplete": "Not all 26 letters are saved yet. Wait a moment and try again.", // DRAFT
-  "errors.trainingRewardFailed": "Couldn't get the gacha ticket. Please try again.", // DRAFT
-  "errors.reportLimit": "You can't send more reports today. Please try again tomorrow!", // DRAFT
-  "errors.reportFailed": "The report couldn't be sent. Please try again.", // DRAFT
-  "errors.reportOpenFailed": "The report screen couldn't open. Please try again.", // DRAFT
+  "errors.trainingRewardNotComplete": "Not all 26 letters are saved yet. Wait a moment and try again.",
+  "errors.trainingRewardFailed": "Couldn't get the gacha ticket. Please try again.",
+  "errors.reportLimit": "You can't send more reports today. Please try again tomorrow!",
+  "errors.reportFailed": "The report couldn't be sent. Please try again.",
+  "errors.reportOpenFailed": "The report screen couldn't open. Please try again.",
   "errors.cardNotFound": "Couldn't find this card",
-  "errors.wordNotFound": "Couldn't find this word", // DRAFT
+  "errors.wordNotFound": "Couldn't find this word",
   "errors.notSignedIn": "Please sign in",
   "errors.noTickets": "You have no gacha tickets",
   "errors.collectionComplete": "You have them all! Watch for new Polyavatars.",
@@ -1160,7 +1160,7 @@ export default {
   "pos.desc.number": "A word for a number or an order.",
   "pos.desc.phrase": "Two or more words that work together.",
 
-  // Teacher area, Phase 4: assigned packs and CSV files. All DRAFT (Andre to check).
+  // Teacher area, Phase 4: assigned packs and CSV files. All English reviewed by Andre 2026-12-28.
   "classView.assignments": "Assignments",
   "tabs.classDot": "New assignment",
   "errors.alreadyAssigned": "This pack is already an assignment in this class",
@@ -1168,36 +1168,36 @@ export default {
   "errors.deckNotFound": "This pack was not found",
   "errors.noteTooLong": "The note can be up to 60 characters",
   "errors.badDueDate": "The due date is not valid",
-  // Pre-filled roster errors. DRAFT (Andre to check)
+  // Pre-filled roster errors. English reviewed by Andre 2026-12-28.
   "errors.tooManyRosterRows": "You can add up to 200 rows at a time",
   "errors.noRosterRows": "There are no rows to add",
   "errors.badRosterRows": "The pasted text couldn't be read",
   "errors.badEmail": "This email address doesn't look right",
   "errors.rosterEntryNotFound": "This row is gone (the student may have signed in)",
   "errors.rosterEmailTaken": "This email address is already on the roster",
-  // Schools (supabase/polyvo-schools-phase1.sql): all DRAFT
-  "errors.googleOnly": "To register as a teacher, sign in with a Google account.", // DRAFT
-  "errors.alreadyInSchool": "You're already in a school, or a request is waiting.", // DRAFT
-  "errors.schoolNotFound": "School not found.", // DRAFT
-  "errors.schoolExists": "A school with this name already exists in this prefecture. Search for it and request to join.", // DRAFT
-  "errors.badSchoolName": "Enter a school name of 2 to 60 characters.", // DRAFT
-  "errors.badSchoolKana": "Write the reading in hiragana or katakana (up to 60 characters).", // DRAFT
-  "errors.badPrefecture": "Choose a prefecture.", // DRAFT
-  "errors.badSchoolType": "Choose a type of school.", // DRAFT
-  "errors.badDisplayName": "Enter a display name of 1 to 20 characters.", // DRAFT
-  "errors.noRequest": "There is no request to cancel.", // DRAFT
-  "errors.requestNotFound": "This request is no longer there.", // DRAFT
-  "errors.notSchoolAdmin": "Only a school admin can do this.", // DRAFT
-  "errors.teacherNotInSchool": "This teacher is no longer in this school.", // DRAFT
-  "errors.lastAdmin": "You can't remove the last admin. Make another teacher an admin first.", // DRAFT
-  "errors.notPlatformAdmin": "Only a Polyvo admin can do this.", // DRAFT
-  "errors.schoolNotPending": "This school has already been approved or declined.", // DRAFT
-  "errors.badDomain": "This domain doesn't look right (for example: school.ed.jp).", // DRAFT
-  "errors.freeMailDomain": "Free email and phone company domains (like Gmail) can't be a school domain.", // DRAFT
-  "errors.domainTaken": "Another school already uses this domain.", // DRAFT
+  // Schools (supabase/polyvo-schools-phase1.sql): English reviewed by Andre 2026-12-28
+  "errors.googleOnly": "To register as a teacher, sign in with a Google account.",
+  "errors.alreadyInSchool": "You're already in a school, or a request is waiting.",
+  "errors.schoolNotFound": "School not found.",
+  "errors.schoolExists": "A school with this name already exists in this prefecture. Search for it and request to join.",
+  "errors.badSchoolName": "Enter a school name of 2 to 60 characters.",
+  "errors.badSchoolKana": "Write the reading in hiragana or katakana (up to 60 characters).",
+  "errors.badPrefecture": "Choose a prefecture.",
+  "errors.badSchoolType": "Choose a type of school.",
+  "errors.badDisplayName": "Enter a display name of 1 to 20 characters.",
+  "errors.noRequest": "There is no request to cancel.",
+  "errors.requestNotFound": "This request is no longer there.",
+  "errors.notSchoolAdmin": "Only a school admin can do this.",
+  "errors.teacherNotInSchool": "This teacher is no longer in this school.",
+  "errors.lastAdmin": "You can't remove the last admin. Make another teacher an admin first.",
+  "errors.notPlatformAdmin": "Only a Polyvo admin can do this.",
+  "errors.schoolNotPending": "This school has already been approved or declined.",
+  "errors.badDomain": "This domain doesn't look right (for example: school.ed.jp).",
+  "errors.freeMailDomain": "Free email and phone company domains (like Gmail) can't be a school domain.",
+  "errors.domainTaken": "Another school already uses this domain.",
   "errors.schoolNotVerified": "This school has no verified domain, so this setting can't be turned on.",
   "errors.studentNotInSchool": "You can only add students who are already in a class at this school. New students can join with the join code.",
-  "errors.outsideSchoolDomain": "This isn't an email address on the school's domain.", // DRAFT
+  "errors.outsideSchoolDomain": "This isn't an email address on the school's domain.",
   "errors.inviteNotFound": "This invite is no longer available.",
   "errors.inviteExpired": "This invite has expired. Ask your teacher to invite you again.",
   "errors.inviteLimit": "Your school has reached today's limit of 100 invites. You can invite more students tomorrow.",
@@ -1298,7 +1298,7 @@ export default {
   "csv.no": "no",
   "csv.nameSeparator": ", ",
 
-  // Dictionary: the search box in the header and the word pop-up. DRAFT (Andre to check)
+  // Dictionary: the search box in the header and the word pop-up. English reviewed by Andre 2026-12-28.
   "dictionary.open": "Dictionary",
   "dictionary.label": "Search the dictionary",
   "dictionary.placeholder": "Search words (English or Japanese)",
@@ -1316,7 +1316,7 @@ export default {
   "dictionary.inMyDeck": "In My Deck",
   "dictionary.notInMyDeck": "Not in My Deck yet",
   "dictionary.previous": "Previous word",
-  // Dictionary phase 2: adding one word to My Deck. DRAFT (Andre to check)
+  // Dictionary phase 2: adding one word to My Deck. English reviewed by Andre 2026-12-28.
   "dictionary.adding": "Adding…",
   "dictionary.singleTag": "Added from the dictionary",
   "dictionary.removeWord": "Remove",
@@ -1326,7 +1326,7 @@ export default {
   "myCards.singleWords": "Added words",
   "myCards.singleWordsCount": plural("{n} word from the dictionary", "{n} words from the dictionary"),
   "myCards.removeSingleWordsConfirm": plural("Remove your {n} added word from My Deck? Words that aren't in one of your packs will lose their review progress.", "Remove all {n} added words from My Deck? Words that aren't in one of your packs will lose their review progress."),
-  // Dictionary phase 3: countable / uncountable nouns and verb forms. DRAFT (Andre to check)
+  // Dictionary phase 3: countable / uncountable nouns and verb forms. English reviewed by Andre 2026-12-28.
   "countable.label.countable": "countable",
   "countable.label.uncountable": "uncountable",
   "countable.label.both": "countable & uncountable",
@@ -1348,7 +1348,7 @@ export default {
   "verbForm.pp": "Past participle",
   "verbForm.ing": "-ing form",
   "verbForm.third": "-s form",
-  // Schools (supabase/polyvo-schools-phase1.sql): prefectures and school types. English: DRAFT
+  // Schools (supabase/polyvo-schools-phase1.sql): prefectures and school types. English reviewed by Andre 2026-12-28
   "schools.pref.hokkaido": "Hokkaido",
   "schools.pref.aomori": "Aomori",
   "schools.pref.iwate": "Iwate",
@@ -1397,78 +1397,78 @@ export default {
   "schools.pref.kagoshima": "Kagoshima",
   "schools.pref.okinawa": "Okinawa",
   "schools.pref.overseas_other": "Overseas / other",
-  "schools.type.jhs": "Junior high school", // DRAFT
-  "schools.type.hs": "High school", // DRAFT
-  "schools.type.jhs_hs": "Junior and senior high school", // DRAFT
-  "schools.type.elementary": "Elementary school", // DRAFT
-  "schools.type.other": "Other", // DRAFT
-  // Schools Phase 1: account menu, 先生として登録, 学校 page, Polyvo管理 (English: DRAFT)
-  "menu.registerTeacher": "Register as a teacher", // DRAFT
-  "menu.pendingSchool": "Waiting for approval: {name}", // DRAFT
-  "menu.cancelRequest": "Cancel", // DRAFT
-  "menu.cancelRequestConfirm": "Cancel your request?", // DRAFT
-  "menu.cancelRequestYes": "Cancel request", // DRAFT
-  "menu.back": "Back", // DRAFT
-  "menu.admin": "Polyvo admin", // DRAFT
-  "signup.title": "Register as a teacher", // DRAFT
-  "signup.intro": "Find your school and request to join. When you're approved, the Teacher tab appears.", // DRAFT
-  "signup.schoolSearch": "School name", // DRAFT
-  "signup.searchPlaceholder": "e.g. ABC Junior High School", // DRAFT
-  "signup.prefecture": "Prefecture", // DRAFT
-  "signup.anyPrefecture": "All prefectures", // DRAFT
-  "signup.search": "Search", // DRAFT
-  "signup.searching": "Searching…", // DRAFT
-  "signup.results": "Schools found", // DRAFT
-  "signup.noResults": "No schools found.", // DRAFT
-  "signup.choose": "Choose", // DRAFT
-  "signup.notFound": "Can't find your school?", // DRAFT
-  "signup.registerNew": "Register a new school", // DRAFT
-  "signup.schoolLine": "{prefecture} · {type}", // DRAFT
-  "signup.displayName": "Display name", // DRAFT
+  "schools.type.jhs": "Junior high school",
+  "schools.type.hs": "High school",
+  "schools.type.jhs_hs": "Junior and senior high school",
+  "schools.type.elementary": "Elementary school",
+  "schools.type.other": "Other",
+  // Schools Phase 1: account menu, 先生として登録, 学校 page, Polyvo管理 (English reviewed by Andre 2026-12-28)
+  "menu.registerTeacher": "Register as a teacher",
+  "menu.pendingSchool": "Waiting for approval: {name}",
+  "menu.cancelRequest": "Cancel",
+  "menu.cancelRequestConfirm": "Cancel your request?",
+  "menu.cancelRequestYes": "Cancel request",
+  "menu.back": "Back",
+  "menu.admin": "Polyvo admin",
+  "signup.title": "Register as a teacher",
+  "signup.intro": "Find your school and request to join. When you're approved, the Teacher tab appears.",
+  "signup.schoolSearch": "School name",
+  "signup.searchPlaceholder": "e.g. ABC Junior High School",
+  "signup.prefecture": "Prefecture",
+  "signup.anyPrefecture": "All prefectures",
+  "signup.search": "Search",
+  "signup.searching": "Searching…",
+  "signup.results": "Schools found",
+  "signup.noResults": "No schools found.",
+  "signup.choose": "Choose",
+  "signup.notFound": "Can't find your school?",
+  "signup.registerNew": "Register a new school",
+  "signup.schoolLine": "{prefecture} · {type}",
+  "signup.displayName": "Display name",
   "signup.displayNameHint": "The name students see (e.g. Ms. Yamada). Up to 20 characters.",
   "signup.displayNamePlaceholder": "e.g. Ms. Yamada",
-  "signup.request": "Request to join", // DRAFT
-  "signup.sending": "Sending…", // DRAFT
-  "signup.back": "Back", // DRAFT
-  "signup.schoolName": "School name", // DRAFT
-  "signup.schoolNameHint": "Use the official name (e.g. ABC City Junior High School).", // DRAFT
-  "signup.schoolKana": "Reading in kana (optional)", // DRAFT
-  "signup.schoolType": "Type of school", // DRAFT
+  "signup.request": "Request to join",
+  "signup.sending": "Sending…",
+  "signup.back": "Back",
+  "signup.schoolName": "School name",
+  "signup.schoolNameHint": "Use the official name (e.g. ABC City Junior High School).",
+  "signup.schoolKana": "Reading in kana (optional)",
+  "signup.schoolType": "Type of school",
   "signup.choosePlaceholder": "Choose one",
-  "signup.next": "Next", // DRAFT
-  "signup.similarTitle": "Is it one of these schools?", // DRAFT
-  "signup.similarNone": "None of these: register a new school", // DRAFT
-  "signup.registerSubmit": "Register the school", // DRAFT
-  "signup.newSchoolNote": "A new school can be used once a Polyvo admin has checked it. You become the school's admin.", // DRAFT
-  "signup.requestSent": "Request sent. When you're approved, the Teacher tab appears.", // DRAFT
-  "signup.approved": "You're now a teacher at {school}!", // DRAFT
+  "signup.next": "Next",
+  "signup.similarTitle": "Is it one of these schools?",
+  "signup.similarNone": "None of these: register a new school",
+  "signup.registerSubmit": "Register the school",
+  "signup.newSchoolNote": "A new school can be used once a Polyvo admin has checked it. You become the school's admin.",
+  "signup.requestSent": "Request sent. When you're approved, the Teacher tab appears.",
+  "signup.approved": "You're now a teacher at {school}!",
   "signup.schoolSent": "Your new school has been sent for checking. A Polyvo admin will look at it, and when it's approved, the Teacher tab appears.",
-  "signup.close": "Close", // DRAFT
-  "school.switchLabel": "Teacher screens", // DRAFT
-  "school.tabClasses": "Classes", // DRAFT
-  "school.tabSchool": "School", // DRAFT
-  "school.tabSchoolRequests": "School ({n})", // DRAFT
-  "school.domains": "Verified domain: {domains}", // DRAFT
+  "signup.close": "Close",
+  "school.switchLabel": "Teacher screens",
+  "school.tabClasses": "Classes",
+  "school.tabSchool": "School",
+  "school.tabSchoolRequests": "School ({n})",
+  "school.domains": "Verified domain: {domains}",
   "school.noDomains": "Verified domain: none (every pasted address becomes an invite)",
-  "school.autoApprove": "Approve teachers on the school's domain automatically", // DRAFT
+  "school.autoApprove": "Approve teachers on the school's domain automatically",
   "school.autoApproveNote": "⚠ Don't turn this on if students have email addresses on the same domain. If you do, any student could become a teacher by tapping \"Register as a teacher\" and see the name of every student at the school.",
   "school.autoApproveConfirm": "Have you checked that no students have email addresses on this domain?",
   "school.autoApproveYes": "Turn on",
-  "school.requests": "Join requests", // DRAFT
-  "school.noRequests": "No requests waiting.", // DRAFT
-  "school.requestedOn": "Requested {date}", // DRAFT
-  "school.approve": "Approve", // DRAFT
-  "school.decline": "Decline", // DRAFT
-  "school.declineConfirm": "Decline {name}'s request?", // DRAFT
-  "school.teachers": "Teachers ({n})", // DRAFT
-  "school.adminBadge": "Admin", // DRAFT
-  "school.me": "You", // DRAFT
-  "school.classCount": "Classes: {n}", // DRAFT
-  "school.makeAdmin": "Make admin", // DRAFT
-  "school.removeAdmin": "Remove admin", // DRAFT
-  "school.remove": "Remove from school", // DRAFT
+  "school.requests": "Join requests",
+  "school.noRequests": "No requests waiting.",
+  "school.requestedOn": "Requested {date}",
+  "school.approve": "Approve",
+  "school.decline": "Decline",
+  "school.declineConfirm": "Decline {name}'s request?",
+  "school.teachers": "Teachers ({n})",
+  "school.adminBadge": "Admin",
+  "school.me": "You",
+  "school.classCount": "Classes: {n}",
+  "school.makeAdmin": "Make admin",
+  "school.removeAdmin": "Remove admin",
+  "school.remove": "Remove from school",
   "school.removeConfirm": "Remove {name} from the school? They will no longer see their classes or the school's student list.",
-  "school.adminNote": "Admins approve join requests and manage teachers.", // DRAFT
+  "school.adminNote": "Admins approve join requests and manage teachers.",
   "school.requestsNote": "Once approved, a teacher can see the name, class and last study day of every student at this school.",
   // School student list (Schools Phase 3). Approved by Andre (2026-12-27).
   "school.viewLabel": "School page",
@@ -1485,28 +1485,28 @@ export default {
   "school.students.openInfo": "See {name}'s details",
   "school.students.teachers": "Teachers",
   "school.students.popupNote": "Only the teachers of this student's classes can see detailed study records.",
-  "admin.title": "Polyvo admin", // DRAFT
-  "admin.pending": "Schools waiting for approval", // DRAFT
-  "admin.noPending": "No schools waiting.", // DRAFT
-  "admin.all": "All schools", // DRAFT
-  "admin.registeredBy": "Registered by: {name}", // DRAFT
-  "admin.registeredOn": "Registered {date}", // DRAFT
-  "admin.domainsLabel": "Verified domains (optional)", // DRAFT
-  "admin.domainsHint": "e.g. school.ed.jp. Separate several with commas. Free email and phone domains can't be used.", // DRAFT
-  "admin.badDomains": "These domains don't look right: {list}", // DRAFT
-  "admin.approve": "Approve", // DRAFT
-  "admin.decline": "Decline", // DRAFT
-  "admin.declineConfirm": "Decline the school \"{name}\"?", // DRAFT
-  "admin.status.pending": "Waiting", // DRAFT
-  "admin.status.approved": "Approved", // DRAFT
-  "admin.status.declined": "Declined", // DRAFT
-  "admin.counts": "Teachers {teachers} · Classes {classes} · Requests {requests}", // DRAFT
-  "admin.editDomains": "Edit domains", // DRAFT
-  "admin.save": "Save", // DRAFT
-  "admin.noAdmin": "No admin", // DRAFT
+  "admin.title": "Polyvo admin",
+  "admin.pending": "Schools waiting for approval",
+  "admin.noPending": "No schools waiting.",
+  "admin.all": "All schools",
+  "admin.registeredBy": "Registered by: {name}",
+  "admin.registeredOn": "Registered {date}",
+  "admin.domainsLabel": "Verified domains (optional)",
+  "admin.domainsHint": "e.g. school.ed.jp. Separate several with commas. Free email and phone domains can't be used.",
+  "admin.badDomains": "These domains don't look right: {list}",
+  "admin.approve": "Approve",
+  "admin.decline": "Decline",
+  "admin.declineConfirm": "Decline the school \"{name}\"?",
+  "admin.status.pending": "Waiting",
+  "admin.status.approved": "Approved",
+  "admin.status.declined": "Declined",
+  "admin.counts": "Teachers {teachers} · Classes {classes} · Requests {requests}",
+  "admin.editDomains": "Edit domains",
+  "admin.save": "Save",
+  "admin.noAdmin": "No admin",
   "teacher.searchSchoolOnly": "Only students already in a class at this school can be found. New students can join with the join code.",
   // ライブクイズ / Live Quiz (Andre's wording: title, create, start, end, join, enterCode, waiting, joined,
-  // goalPoints, goalClear, right, wrong, combo, winner, place, giveTicket; the rest DRAFT)
+  // goalPoints, goalClear, right, wrong, combo, winner, place, giveTicket; the rest reviewed by Andre 2026-12-28)
   "live.title": "Live Quiz",
   "live.create": "Create Live Quiz",
   "live.start": "Start",
@@ -1589,52 +1589,52 @@ export default {
   "live.correctLabel": "Correct",
   "live.bestCombo": "Best combo",
 
-  // Course (all DRAFT)
-  "course.title": "Course", // DRAFT
-  "course.chooseTitle": "Choose a course", // DRAFT
-  "course.inviteTitle": "New: Courses", // DRAFT
-  "course.inviteBody": "Take the level check to find the right course for you.", // DRAFT
-  "course.tryIt": "Try it", // DRAFT
-  "course.levelCheck": "Level check", // DRAFT
-  "course.showTour": "Show the tour", // DRAFT
-  "course.close": "Close", // DRAFT
+  // Course (reviewed by Andre 2026-12-28)
+  "course.title": "Course",
+  "course.chooseTitle": "Choose a course",
+  "course.inviteTitle": "New: Courses",
+  "course.inviteBody": "Take the level check to find the right course for you.",
+  "course.tryIt": "Try it",
+  "course.levelCheck": "Level check",
+  "course.showTour": "Show the tour",
+  "course.close": "Close",
   "course.packPosition": "{pack} / {total}",
-  "course.toNext": "Next pack: {n}%", // DRAFT
-  "course.toNextAria": "Progress to the next pack", // DRAFT
-  "course.addNow": "Add the next pack now", // DRAFT
-  "course.readyTitle": "Your next pack is here!", // DRAFT
-  "course.add": "+ Add", // DRAFT
-  "course.adding": "Adding…", // DRAFT
-  "course.blocked": plural("Review first ({n} card waiting)", "Review first ({n} cards waiting)"), // DRAFT
-  "course.paused": "Paused", // DRAFT
-  "course.resume": "Resume", // DRAFT
-  "course.complete": "Course complete! You have added every pack there is. We'll tell you when new packs arrive.", // DRAFT
-  "course.readdBody": "\"{pack}\" isn't in My Deck. You can add it again.", // DRAFT
-  "course.levelClear": "{level} cleared!", // DRAFT
-  "course.levelNext": "Next up: {level}.", // DRAFT
-  "course.skipOne": "You already have every word in {pack}, so we skipped it.", // DRAFT
-  "course.skipMany": plural("You already have every word in {packs} and {n} more pack, so we skipped them.", "You already have every word in {packs} and {n} more packs, so we skipped them."), // DRAFT
+  "course.toNext": "Next pack: {n}%",
+  "course.toNextAria": "Progress to the next pack",
+  "course.addNow": "Add the next pack now",
+  "course.readyTitle": "Your next pack is here!",
+  "course.add": "+ Add",
+  "course.adding": "Adding…",
+  "course.blocked": plural("Review first ({n} card waiting)", "Review first ({n} cards waiting)"),
+  "course.paused": "Paused",
+  "course.resume": "Resume",
+  "course.complete": "Course complete! You have added every pack there is. We'll tell you when new packs arrive.",
+  "course.readdBody": "\"{pack}\" isn't in My Deck. You can add it again.",
+  "course.levelClear": "{level} cleared!",
+  "course.levelNext": "Next up: {level}.",
+  "course.skipOne": "You already have every word in {pack}, so we skipped it.",
+  "course.skipMany": plural("You already have every word in {packs} and {n} more pack, so we skipped them.", "You already have every word in {packs} and {n} more packs, so we skipped them."),
   "course.listSeparator": ", ",
-  "course.offerTitle": "Your next pack is ready!", // DRAFT
-  "course.offerBody": "Add {pack} to My Deck?", // DRAFT
-  "course.later": "Later", // DRAFT
-  "course.levelSheetTitle": "Choose a level", // DRAFT
-  "course.recommended": "Recommended", // DRAFT
-  "course.currentLevel": "Current", // DRAFT
-  "course.packCount": plural("{n} pack", "{n} packs"), // DRAFT
-  "course.levelDesc.beginner": "Common words for elementary school to 1st year of JHS", // DRAFT
-  "course.levelDesc.intermediate": "Words for 2nd and 3rd year of JHS", // DRAFT
-  "course.levelDesc.advanced": "High school words", // DRAFT
-  "course.levelDesc.expert": "Advanced high school words", // DRAFT
-  "course.changeConfirm": "You'll start from pack 1 of {level}. Your cards and packs in My Deck stay. OK?", // DRAFT
-  "course.startLevel": "Choose this level", // DRAFT
-  "settings.course": "Course", // DRAFT
-  "settings.courseNone": "You haven't chosen a course yet.", // DRAFT
-  "settings.courseChangeLevel": "Change level", // DRAFT
-  "settings.courseChooseLevel": "Choose a level", // DRAFT
-  "settings.coursePause": "Pause", // DRAFT
-  "settings.courseRetest": "Take the level check again", // DRAFT
-  "settings.courseNote": "Changing the level or pausing never removes cards or packs from My Deck.", // DRAFT
+  "course.offerTitle": "Your next pack is ready!",
+  "course.offerBody": "Add {pack} to My Deck?",
+  "course.later": "Later",
+  "course.levelSheetTitle": "Choose a level",
+  "course.recommended": "Recommended",
+  "course.currentLevel": "Current",
+  "course.packCount": plural("{n} pack", "{n} packs"),
+  "course.levelDesc.beginner": "Common words from elementary school to 1st year of junior high",
+  "course.levelDesc.intermediate": "Words for 2nd and 3rd year of junior high",
+  "course.levelDesc.advanced": "High school words",
+  "course.levelDesc.expert": "Advanced high school words",
+  "course.changeConfirm": "You'll start from pack 1 of {level}. Your cards and packs in My Deck stay. OK?",
+  "course.startLevel": "Choose this level",
+  "settings.course": "Course",
+  "settings.courseNone": "You haven't chosen a course yet.",
+  "settings.courseChangeLevel": "Change level",
+  "settings.courseChooseLevel": "Choose a level",
+  "settings.coursePause": "Pause",
+  "settings.courseRetest": "Take the level check again",
+  "settings.courseNote": "Changing the level or pausing never removes cards or packs from My Deck.",
 
   // Account deletion (Settings → Account, DeleteAccountSheet). Reviewed by Andre (2026-12-05).
   "settings.account": "Account",
@@ -1660,78 +1660,78 @@ export default {
   "deleteAccount.done": "Your account has been deleted. Thank you for using Polyvo.",
   "deleteAccount.ok": "OK",
   "deleteAccount.failed": "Couldn't delete your account. Please try again.",
-  "errors.courseFailed": "Something went wrong with the course. Please try again.", // DRAFT
-  "errors.courseNotStarted": "You haven't started a course yet.", // DRAFT
-  "errors.coursePaused": "Your course is paused.", // DRAFT
-  "errors.courseNotNextPack": "This pack can't be added right now. Please reload.", // DRAFT
-  "errors.courseBacklog": "You have a lot of cards waiting. Review them first.", // DRAFT
+  "errors.courseFailed": "Something went wrong with the course. Please try again.",
+  "errors.courseNotStarted": "You haven't started a course yet.",
+  "errors.coursePaused": "Your course is paused.",
+  "errors.courseNotNextPack": "This pack can't be added right now. Please reload.",
+  "errors.courseBacklog": "You have a lot of cards waiting. Review them first.",
 
-  // First-run flow and the level check (all DRAFT)
-  "onboarding.welcomeTitle": "Welcome to Polyvo!", // DRAFT
-  "onboarding.welcomeBody": "Polyvo helps you learn English words with cards. First, let's find the right course for you.", // DRAFT
-  "onboarding.begin": "Start", // DRAFT
-  "onboarding.endTitle": "Let's do your first review!", // DRAFT
-  "onboarding.review": "Review", // DRAFT
-  "onboarding.later": "Later", // DRAFT
-  "placement.title": "Level check", // DRAFT
+  // First-run flow and the level check (reviewed by Andre 2026-12-28)
+  "onboarding.welcomeTitle": "Welcome to Polyvo!",
+  "onboarding.welcomeBody": "Polyvo helps you learn English words with cards. First, let's find the right course for you.",
+  "onboarding.begin": "Start",
+  "onboarding.endTitle": "Let's do your first review!",
+  "onboarding.review": "Review",
+  "onboarding.later": "Later",
+  "placement.title": "Level check",
   "placement.intro": "Choose the meaning of each English word. If you don't know, tap \"I don't know.\" This is not a test and doesn't affect your grades. (About 2 minutes)",
-  "placement.start": "Start", // DRAFT
-  "placement.pickSelf": "Choose a level myself", // DRAFT
-  "placement.question": "What does this word mean?", // DRAFT
-  "placement.dontKnow": "I don't know", // DRAFT
+  "placement.start": "Start",
+  "placement.pickSelf": "Choose a level myself",
+  "placement.question": "What does this word mean?",
+  "placement.dontKnow": "I don't know",
   "placement.progress": "{level}  {n} / {total}",
-  "placement.optionsLabel": "Answer choices", // DRAFT
-  "placement.loading": "Getting the questions ready…", // DRAFT
-  "placement.loadFailed": "The questions couldn't be loaded.", // DRAFT
-  "placement.retry": "Try again", // DRAFT
-  "placement.resultTitle": "Your recommended course", // DRAFT
-  "placement.startCourse": "Start this course", // DRAFT
-  "placement.otherLevel": "Choose another level", // DRAFT
-  "placement.later": "Later", // DRAFT
-  "pack.continue": "Next", // DRAFT
-  "about.course.heading": "Course", // DRAFT
-  "about.course.p1": "Choose a course, and a new pack arrives each time you've learned enough. You can change the level or pause it in Settings.", // DRAFT
+  "placement.optionsLabel": "Answer choices",
+  "placement.loading": "Getting the questions ready…",
+  "placement.loadFailed": "The questions couldn't be loaded.",
+  "placement.retry": "Try again",
+  "placement.resultTitle": "Your recommended course",
+  "placement.startCourse": "Start this course",
+  "placement.otherLevel": "Choose another level",
+  "placement.later": "Later",
+  "pack.continue": "Next",
+  "about.course.heading": "Course",
+  "about.course.p1": "Choose a course, and a new pack arrives each time you've learned enough. You can change the level or pause it in Settings.",
 
-  // Tour (all DRAFT)
-  "tour.review": "Start your review here! A little every day is the best way to learn.", // DRAFT
-  "tour.course": "This is your course. As you learn the cards, new packs arrive.", // DRAFT
-  "tour.cardSets": "Textbook words and theme packs are here. You can add any pack you like.", // DRAFT
+  // Tour (reviewed by Andre 2026-12-28)
+  "tour.review": "Start your review here! A little every day is the best way to learn.",
+  "tour.course": "This is your course. As you learn the cards, new packs arrive.",
+  "tour.cardSets": "Textbook words and theme packs are here. You can add any pack you like.",
   "tour.player": "Reviewing earns EXP, and your Rank goes up.",
-  "tour.training": "Practice words with games.", // DRAFT
+  "tour.training": "Practice words with games.",
   "tour.class": "Your class's assignments and ranking are here.",
-  "tour.about": "If you're not sure about something, look here.", // DRAFT
-  "tour.gachaHint": "You got a gacha ticket! Spin the gacha here to get a Polyavatar.", // DRAFT
-  "tour.next": "Next", // DRAFT
-  "tour.skip": "Skip", // DRAFT
-  "tour.finish": "Let's go!", // DRAFT
-  "tour.ok": "OK", // DRAFT
-  "tour.label": "Tour", // DRAFT
-  "tour.stepOf": "Step {n} of {total}", // DRAFT
-  "menu.replayTour": "Show the tour again", // DRAFT
+  "tour.about": "If you're not sure about something, look here.",
+  "tour.gachaHint": "You got a gacha ticket! Spin the gacha here to get a Polyavatar.",
+  "tour.next": "Next",
+  "tour.skip": "Skip",
+  "tour.finish": "Let's go!",
+  "tour.ok": "OK",
+  "tour.label": "Tour",
+  "tour.stepOf": "Step {n} of {total}",
+  "menu.replayTour": "Show the tour again",
 
   // Sign-in box (LoginScreen.jsx, on the landing page)
-  "login.title": "Sign in to get started", // DRAFT
+  "login.title": "Sign in to get started",
   "login.google": "Sign in with Google", // Google's own label for its button
-  "login.note": "Sign in with your school account or a personal one.", // DRAFT
+  "login.note": "Sign in with your school account or a personal one.",
   "login.terms": "By signing in, you agree to the {terms} and the {privacy}.",
   "login.termsLink": "Terms of Use",
   "login.privacyLink": "Privacy Policy",
-  "login.testLogin": "Test login", // DRAFT
-  "login.username": "Username", // DRAFT
-  "login.password": "Password", // DRAFT
-  "login.submit": "Sign in", // DRAFT
-  "login.submitting": "Signing in…", // DRAFT
-  "login.failed": "Incorrect username or password.", // DRAFT
-  "login.sessionExpired": "You've been signed out. Please sign in again.", // DRAFT
-  "login.oauth.expired.title": "Your sign-in timed out", // DRAFT
-  "login.oauth.expired.body": "This happens if the sign-in page stays open too long or you go back a page. Tap \"Sign in with Google\" below to try again.", // DRAFT
-  "login.oauth.cancelled.title": "Sign-in was canceled", // DRAFT
-  "login.oauth.cancelled.body": "To try again, tap \"Sign in with Google\" below.", // DRAFT
-  "login.oauth.other.title": "We couldn't sign you in", // DRAFT
-  "login.oauth.other.body": "Tap \"Sign in with Google\" to try again. If it still doesn't work, tell your teacher.", // DRAFT
+  "login.testLogin": "Test login",
+  "login.username": "Username",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.submitting": "Signing in…",
+  "login.failed": "Incorrect username or password.",
+  "login.sessionExpired": "You've been signed out. Please sign in again.",
+  "login.oauth.expired.title": "Your sign-in timed out",
+  "login.oauth.expired.body": "This happens if the sign-in page stays open too long or you go back a page. Tap \"Sign in with Google\" below to try again.",
+  "login.oauth.cancelled.title": "Sign-in was canceled",
+  "login.oauth.cancelled.body": "To try again, tap \"Sign in with Google\" below.",
+  "login.oauth.other.title": "We couldn't sign you in",
+  "login.oauth.other.body": "Tap \"Sign in with Google\" to try again. If it still doesn't work, tell your teacher.",
 
   // Landing page (src/components/landing/)
-  "landing.liveLogin": "Sign in to join the Live Quiz.", // DRAFT
+  "landing.liveLogin": "Sign in to join the Live Quiz.",
   // /delete-account (DeleteAccountPage). Reviewed by Andre (2026-12-05).
   "deletePage.title": "Delete your Polyvo account",
   "deletePage.howTitle": "How to delete your account",
@@ -1742,88 +1742,88 @@ export default {
   "deletePage.what2": "Class roster details entered by your teacher (name, student number and email address) are school records and stay until your teacher removes them.",
   "deletePage.contactTitle": "Can't sign in, or have a teacher account?",
   "deletePage.contact": "Email {email} and include the email address you use with Polyvo. Once we've confirmed it's you, we'll delete the account within 30 days.",
-  "landing.loadFailed": "Something went wrong while loading the page.", // DRAFT
-  "landing.reload": "Reload", // DRAFT
-  "landing.nav.label": "On this page", // DRAFT
-  "landing.nav.features": "Features", // DRAFT
-  "landing.nav.how": "How it works", // DRAFT
-  "landing.nav.teachers": "For teachers", // DRAFT
-  "landing.beta": "Beta", // DRAFT
-  "landing.hero.line1": "Learn English words", // DRAFT
-  "landing.hero.line2": "{em}, every day.", // DRAFT
-  "landing.hero.em": "the fun way", // DRAFT
-  "landing.hero.body": "Polyvo is a flashcard app for learning English words. Open word packs to build your own deck, review a little every day to rank up, and collect Polyavatars along the way!", // DRAFT
-  "landing.mock.label": "An example Polyvo screen", // DRAFT
-  "landing.mock.reviewBar": "My Deck · Review", // DRAFT
+  "landing.loadFailed": "Something went wrong while loading the page.",
+  "landing.reload": "Reload",
+  "landing.nav.label": "On this page",
+  "landing.nav.features": "Features",
+  "landing.nav.how": "How it works",
+  "landing.nav.teachers": "For teachers",
+  "landing.beta": "Beta",
+  "landing.hero.line1": "Learn English words",
+  "landing.hero.line2": "{em}, every day.",
+  "landing.hero.em": "the fun way",
+  "landing.hero.body": "Polyvo is a flashcard app for learning English words. Open word packs to build your own deck, review a little every day to rank up, and collect Polyavatars along the way!",
+  "landing.mock.label": "An example Polyvo screen",
+  "landing.mock.reviewBar": "My Deck · Review",
   "landing.mock.direction": "English → 日本語",
   "landing.mock.answer": "覚えている、思い出す", // card content: Japanese in both languages
-  "landing.mock.notYet": "Still learning", // DRAFT
-  "landing.mock.gotIt": "I knew it", // DRAFT
-  "landing.mock.rank": "Rank {n}", // DRAFT
+  "landing.mock.notYet": "Still learning",
+  "landing.mock.gotIt": "I knew it",
+  "landing.mock.rank": "Rank {n}",
   "landing.features.label": "FEATURES",
-  "landing.features.title": "What you can do with Polyvo", // DRAFT
-  "landing.f1.title": "Level up with daily reviews", // DRAFT
-  "landing.f1.body": "Tap \"I knew it\" and the card levels up, so you'll see it less often. Tap \"Still learning\" and it comes back sooner. Each card returns just before you'd forget it, so the words really stick.", // DRAFT
-  "landing.f2.title": "Open packs and grow your deck", // DRAFT
-  "landing.f2.body": "Choose Textbook Packs that follow your textbook unit by unit, or Select Packs for core vocabulary and test prep. Words you already have are never added twice.", // DRAFT
+  "landing.features.title": "What you can do with Polyvo",
+  "landing.f1.title": "Level up with daily reviews",
+  "landing.f1.body": "Tap \"I knew it\" and the card levels up, so you'll see it less often. Tap \"Still learning\" and it comes back sooner. Each card returns just before you'd forget it, so the words really stick.",
+  "landing.f2.title": "Open packs and grow your deck",
+  "landing.f2.body": "Choose Textbook Packs that follow your textbook unit by unit, or Select Packs for core vocabulary and test prep. Words you already have are never added twice.",
   "landing.f2.new": "NEW",
-  "landing.f2.owned": "Owned", // DRAFT
-  "landing.f3.title": "A course made for your level", // DRAFT
-  "landing.f3.body": "A quick level check finds the right place to start. When you've learned enough words, your next pack is ready.", // DRAFT
-  "landing.f3.course": "Your course", // DRAFT
-  "landing.f3.checked": "Level check done", // DRAFT
-  "landing.f3.toNext": "{n}% to the next pack", // DRAFT
-  "landing.f4.title": "Three ways to answer", // DRAFT
-  "landing.f4.body": "Tap, type, or write your answer by hand. Spell a word correctly for bonus EXP, and tap the speaker to hear how it's said.", // DRAFT
+  "landing.f2.owned": "Owned",
+  "landing.f3.title": "A course made for your level",
+  "landing.f3.body": "A quick level check finds the right place to start. When you've learned enough words, your next pack is ready.",
+  "landing.f3.course": "Your course",
+  "landing.f3.checked": "Level check done",
+  "landing.f3.toNext": "Next pack: {n}%",
+  "landing.f4.title": "Three ways to answer",
+  "landing.f4.body": "Tap, type, or write your answer by hand. Spell a word correctly for bonus EXP, and tap the speaker to hear how it's said.",
   "landing.f4.prompt": "りんご", // card content: Japanese in both languages
-  "landing.f4.hint": "Your \"l\" looks like a \"1\".", // DRAFT
-  "landing.f5.title": "Collect Polyavatars with gacha tickets", // DRAFT
-  "landing.f5.body": "You earn gacha tickets by reviewing, not by getting answers right, so it always pays to be honest. Look out for limited-time seasonal Polyavatars, too.", // DRAFT
-  "landing.f5.tickets": "Gacha ticket ×{n}", // DRAFT
-  "landing.f6.title": "Train & Play", // DRAFT
-  "landing.f6.body": "Practice your words with 8 games, including Match Rush, Listening Pick and Word Rain. You can practice writing the alphabet, too.", // DRAFT
+  "landing.f4.hint": "Your \"l\" looks like a \"1\".",
+  "landing.f5.title": "Collect Polyavatars with gacha tickets",
+  "landing.f5.body": "You earn gacha tickets by reviewing, not by getting answers right, so it always pays to be honest. Look out for limited-time seasonal Polyavatars, too.",
+  "landing.f5.tickets": "Gacha ticket ×{n}",
+  "landing.f6.title": "Train & Play",
+  "landing.f6.body": "Practice your words with 8 games, including Match Rush, Listening Pick and Word Rain. You can practice writing the alphabet, too.",
   "landing.f6.game": "Match Rush",
   "landing.f6.run": "走る", // card content: Japanese in both languages
   "landing.f6.cat": "ねこ", // card content
   "landing.f6.river": "川", // card content
-  "landing.extras.label": "And more", // DRAFT
-  "landing.extras.1": "Study calendar and stats", // DRAFT
-  "landing.extras.2": "Built-in English–Japanese dictionary", // DRAFT
-  "landing.extras.3": "Pronunciation audio", // DRAFT
-  "landing.extras.4": "New themes to unlock as you rank up", // DRAFT
+  "landing.extras.label": "And more",
+  "landing.extras.1": "Study calendar and stats",
+  "landing.extras.2": "Built-in English–Japanese dictionary",
+  "landing.extras.3": "Pronunciation audio",
+  "landing.extras.4": "New themes to unlock as you rank up",
   "landing.extras.5": "Weekly class ranking",
-  "landing.extras.6": "Works on iPads, computers and phones", // DRAFT
+  "landing.extras.6": "Works on iPads, computers and phones",
   "landing.how.label": "HOW IT WORKS",
-  "landing.how.title": "Get started in 3 steps", // DRAFT
-  "landing.how.1.title": "Sign in", // DRAFT
-  "landing.how.1.body": "Use your school account or a personal one. Pick a nickname, and you're all set.", // DRAFT
-  "landing.how.2.title": "Choose your packs", // DRAFT
-  "landing.how.2.body": "Open a pack from your course or any pack you like, then tap \"+ Add to My Deck.\"", // DRAFT
-  "landing.how.3.title": "Review a little every day", // DRAFT
-  "landing.how.3.body": "Just 10 to 30 cards at a time. Keep it up to earn EXP and climb the ranks.", // DRAFT
-  "landing.how.science": "Polyvo is built on spaced repetition and retrieval practice, two research-backed ways to remember more.", // DRAFT
+  "landing.how.title": "Get started in 3 steps",
+  "landing.how.1.title": "Sign in",
+  "landing.how.1.body": "Use your school account or a personal one. Pick a nickname, and you're all set.",
+  "landing.how.2.title": "Choose your packs",
+  "landing.how.2.body": "Open a pack from your course or any pack you like, then tap \"+ Add to My Deck.\"",
+  "landing.how.3.title": "Review a little every day",
+  "landing.how.3.body": "Just 10 to 30 cards at a time. Keep it up to earn EXP and climb the ranks.",
+  "landing.how.science": "Polyvo is built on spaced repetition and retrieval practice, two research-backed ways to remember more.",
   "landing.teachers.label": "FOR TEACHERS",
-  "landing.teachers.title": "Polyvo in the classroom", // DRAFT
-  "landing.teachers.body": "Teacher accounts come with a Teacher tab, so you can set up classes and keep track of your students' progress.", // DRAFT
-  "landing.teachers.1": "Classes and rosters: paste in your class list, and students are added automatically", // DRAFT
-  "landing.teachers.2": "Assignments: choose a pack and set a due date", // DRAFT
-  "landing.teachers.3": "Class overview: see who's studying and which words your class finds hardest", // DRAFT
-  "landing.teachers.4": "Reward hard work with gacha tickets", // DRAFT
-  "landing.teachers.5": "Live Quiz: an in-class quiz students join by scanning a QR code", // DRAFT
-  "landing.teachers.guide": "Full teacher guide (coming soon)", // DRAFT
-  "landing.teachers.mockTitle": "2026 JHS 1-A · Overview", // DRAFT
-  "landing.teachers.days7": "Last 7 days", // DRAFT
-  "landing.teachers.days30": "Last 30 days", // DRAFT
-  "landing.teachers.colNumber": "No.", // DRAFT
-  "landing.teachers.colName": "Name", // DRAFT
-  "landing.teachers.colReviews": "Reviews", // DRAFT
-  "landing.teachers.colRank": "Rank", // DRAFT
-  "landing.teachers.colLast": "Last studied", // DRAFT
-  "landing.teachers.student": "Student {x}", // DRAFT
-  "landing.teachers.today": "Today", // DRAFT
-  "landing.teachers.daysAgo": plural("{n} day ago", "{n} days ago"), // DRAFT
+  "landing.teachers.title": "Polyvo in the classroom",
+  "landing.teachers.body": "Teacher accounts come with a Teacher tab, so you can set up classes and keep track of your students' progress.",
+  "landing.teachers.1": "Classes and rosters: paste in your class list, and students are added automatically",
+  "landing.teachers.2": "Assignments: choose a pack and set a due date",
+  "landing.teachers.3": "Class overview: see who's studying and which words your class finds hardest",
+  "landing.teachers.4": "Reward hard work with gacha tickets",
+  "landing.teachers.5": "Live Quiz: an in-class quiz students join by scanning a QR code",
+  "landing.teachers.guide": "Full teacher guide (coming soon)",
+  "landing.teachers.mockTitle": "2026 JHS 1-A · Overview",
+  "landing.teachers.days7": "Last 7 days",
+  "landing.teachers.days30": "Last 30 days",
+  "landing.teachers.colNumber": "No.",
+  "landing.teachers.colName": "Name",
+  "landing.teachers.colReviews": "Reviews",
+  "landing.teachers.colRank": "Rank",
+  "landing.teachers.colLast": "Last studied",
+  "landing.teachers.student": "Student {x}",
+  "landing.teachers.today": "Today",
+  "landing.teachers.daysAgo": plural("{n} day ago", "{n} days ago"),
   "landing.teachers.notStudied": "No study",
-  "landing.teachers.trouble": "Your class's hardest words: borrow · through · weather", // DRAFT
+  "landing.teachers.trouble": "Your class's hardest words: borrow · through · weather",
   "landing.beta.title": "Polyvo is in beta",
   "landing.beta.body": "We're improving Polyvo all the time. Tell us what you think, or let us know if something isn't working: tap \"Contact\" at the bottom of this page.",
   "landing.beta.bodyNoContact": "We're improving Polyvo all the time, and we'd love to hear what you think!",

@@ -77,7 +77,7 @@ export default {
   "stats.openHint": "記録を見る", // small hint at the bottom right of the player card, followed by ›
   // My Deck: the streak strip in the player card (StreakStrip.jsx) and the personal-best toast.
   "dashStats.streak": "{n}日連続",
-  "dashStats.today": "今日 {n} 復習",
+  "dashStats.today": "今日 {n}回",
   "dashStats.notYetToday": "今日まだ",
   "dashStats.start": "今日から連続記録をスタート！",
   "bestToast.day": "自己ベスト更新！（1日）",
@@ -218,12 +218,12 @@ export default {
   "training.abc.pencil": "1マスに1文字ずつ書こう",
   "training.abc.capitals": "大文字",
   "training.abc.small": "小文字",
-  "training.abc.doneCount": "{n} / 26 できた", // DRAFT: letters completed this visit
+  "training.abc.doneCount": "{n} / 26 できた", // letters completed this visit
   "training.abc.doneAria": "{letter}（できた）", // read aloud for a completed letter
   "training.prev": "前の文字",
   "training.next": "次の文字",
 
-  // 練習＆ゲーム: the practice games (Andre's wording; lines marked DRAFT are Claude's)
+  // 練習＆ゲーム: the practice games (reviewed by Andre 2026-12-28)
   "games.title": "ゲーム",
   "games.subtitle": "ゲームで練習",
   "games.button": "ゲーム", // small button on a pack's word list, next to おためしドリル
@@ -233,39 +233,39 @@ export default {
   "games.listening.description": "音声を聞いて、正しい意味を選ぼう！",
   "games.scramble.name": "並べかえ",
   "games.scramble.description": "文字を並べかえて英単語をつくろう！",
-  "games.memory.name": "神経衰弱", // DRAFT
-  "games.memory.description": "カードをめくって、英語と日本語のペアを見つけよう！", // DRAFT
-  "games.memory.pairs": "ペア {n} / {total}", // DRAFT: Memory progress
-  "games.memory.cardAria": "カード {n}（うら）", // DRAFT: read aloud for a face-down card
-  "games.speed.name": "スピードクイズ", // DRAFT
-  "games.speed.description": "60秒で、英単語の意味をできるだけたくさん答えよう！", // DRAFT
-  "games.timeLeft": "のこり時間", // DRAFT: read aloud for Speed Quiz's countdown
-  "games.possort.name": "品詞ソート", // DRAFT
-  "games.possort.description": "単語を正しい品詞のグループに分けよう！", // DRAFT
-  "games.possort.help": "品詞の説明を見る", // DRAFT: aria-label of the (?) button
-  "games.possort.binsLabel": "品詞のグループ", // DRAFT: read aloud for the bins
-  "games.rain.name": "ワードレイン", // DRAFT
-  "games.rain.description": "落ちてくる意味に合う英単語を答えよう！", // DRAFT
-  "games.rain.modeLabel": "答え方", // DRAFT: タップ / タイピング switch on the ready screen
-  "games.rain.lives": "ライフ {n}", // DRAFT: read aloud for the hearts
-  "games.rain.typeHere": "英語でタイプ", // DRAFT: placeholder of the typing box
-  "games.gap.name": "穴うめ", // DRAFT
-  "games.gap.description": "日本語訳を見て、例文の空らんに入る英単語を答えよう！", // DRAFT
-  "games.gap.modeLabel": "答え方", // DRAFT: タップ / タイピング switch on the ready screen
-  "games.gap.typeHere": "空らんの英語をタイプ", // DRAFT: placeholder of the typing box
-  "games.gap.close": "おしい！もう一度", // DRAFT: a close spelling, one more try
-  "games.gap.blank": "空らん", // DRAFT: read aloud for the gap in the sentence
-  "games.gap.hint": "もとの形：{word}", // DRAFT: read aloud for the small (run) under the gap
+  "games.memory.name": "神経衰弱",
+  "games.memory.description": "カードをめくって、英語と日本語のペアを見つけよう！",
+  "games.memory.pairs": "ペア {n} / {total}", // Memory progress
+  "games.memory.cardAria": "カード {n}（うら）", // read aloud for a face-down card
+  "games.speed.name": "スピードクイズ",
+  "games.speed.description": "60秒で、英単語の意味をできるだけたくさん答えよう！",
+  "games.timeLeft": "のこり時間", // read aloud for Speed Quiz's countdown
+  "games.possort.name": "品詞ソート",
+  "games.possort.description": "単語を正しい品詞のグループに分けよう！",
+  "games.possort.help": "品詞の説明を見る", // aria-label of the (?) button
+  "games.possort.binsLabel": "品詞のグループ", // read aloud for the bins
+  "games.rain.name": "ワードレイン",
+  "games.rain.description": "落ちてくる意味に合う英単語を答えよう！",
+  "games.rain.modeLabel": "答え方", // タップ / タイピング switch on the ready screen
+  "games.rain.lives": "ライフ {n}", // read aloud for the hearts
+  "games.rain.typeHere": "英語でタイプ", // placeholder of the typing box
+  "games.gap.name": "穴うめ",
+  "games.gap.description": "日本語訳を見て、例文の空らんに入る英単語を答えよう！",
+  "games.gap.modeLabel": "答え方", // タップ / タイピング switch on the ready screen
+  "games.gap.typeHere": "空らんの英語をタイプ", // placeholder of the typing box
+  "games.gap.close": "おしい！もう一度", // a close spelling, one more try
+  "games.gap.blank": "空らん", // read aloud for the gap in the sentence
+  "games.gap.hint": "もとの形：{word}", // read aloud for the small (run) under the gap
   "games.choose.title": "単語を選ぶ",
   "games.choose.limit": "パックは5つまで",
   "games.choose.count": "{n}/5",
   "games.choose.myPacks": "追加したパック",
   "games.otherPacksTab": "他のパック",
   "games.choose.randomPlay": "マイデッキからランダムで遊ぶ",
-  "games.choose.tabsLabel": "パックの種類", // DRAFT: read aloud for the 追加したパック | 他のパック switch
-  "games.choose.untickAria": "{name}をはずす", // DRAFT: × on a ticked-pack chip
-  "games.choose.selected": "選択中", // DRAFT: badge on a ticked pack while browsing
-  "games.choose.noPacks": "まだパックを追加していません", // DRAFT
+  "games.choose.tabsLabel": "パックの種類", // read aloud for the 追加したパック | 他のパック switch
+  "games.choose.untickAria": "{name}をはずす", // × on a ticked-pack chip
+  "games.choose.selected": "選択中", // badge on a ticked pack while browsing
+  "games.choose.noPacks": "まだパックを追加していません",
   "games.choose.tickAria": "{name}を選ぶ", // checkbox label
   "games.start": "スタート",
   "games.notEnough": "単語が足りません",
@@ -278,23 +278,23 @@ export default {
   "games.newBest": "ベスト更新！",
   "games.again": "もう一度",
   "games.back": "戻る",
-  "games.seconds": "{n}秒", // DRAFT: a time, e.g. 42.3秒
-  "games.penalty": "+{n}秒", // DRAFT: Match Rush wrong pair / Scramble hint
+  "games.seconds": "{n}秒", // a time, e.g. 42.3秒
+  "games.penalty": "+{n}秒", // Match Rush wrong pair / Scramble hint
   "games.score": "{n} / {total}", // correct answers out of the questions
-  "games.wordCount": "{n}語", // DRAFT: how many words the game uses
-  "games.board": "ボード {n} / {total}", // DRAFT: Match Rush board number
+  "games.wordCount": "{n}語", // how many words the game uses
+  "games.board": "ボード {n} / {total}", // Match Rush board number
   "games.question": "{n} / {total}", // question number
-  "games.replay": "もう一度聞く", // DRAFT: Listening Pick replay button
-  "games.right": "正解！", // DRAFT
-  "games.wrong": "ざんねん…", // DRAFT
-  "games.next": "次へ", // DRAFT
+  "games.replay": "もう一度聞く", // Listening Pick replay button
+  "games.right": "正解！",
+  "games.wrong": "ざんねん…",
+  "games.next": "次へ",
   "games.scrambleWrong": "ちがうみたい。タイルをタップして戻そう",
   "games.loadFailed": "単語を読み込めませんでした。もう一度ためしてね",
-  "games.openFor": "{name}でゲーム", // DRAFT: aria-label of the game button on a My Deck pack row
+  "games.openFor": "{name}でゲーム", // aria-label of the game button on a My Deck pack row
   "games.pickerTitle": "ゲームで練習",
-  "games.quit": "やめる", // DRAFT: leave a game before it ends
+  "games.quit": "やめる", // leave a game before it ends
   "games.source.random": "マイデッキからランダム",
-  "games.source.mix": "{n}つのパック", // DRAFT: a mix of packs
+  "games.source.mix": "{n}つのパック", // a mix of packs
   // ABC ticket rewards (supabase/polycards-training-rewards.sql): one for A–Z, one for a–z
   "training.reward.locked": "26文字ぜんぶできたら ガチャ券1枚！",
   "training.reward.ready": "26文字ぜんぶできた！",
@@ -448,11 +448,11 @@ export default {
   "gacha.event.limited": "期間限定", // pill on the event sign by the gacha machine
   // One set of keys per event (the key from EVENT_SERIES in gacha.js).
   "gacha.event.sign.halloween2026": "ハロウィンのポリアバターが{month}月{day}日までガチャに登場中！", // event sign; {month} is 1–12, the last day (Japan time)
-  "gacha.event.sign.christmas2026": "クリスマスのポリアバターが{month}月{day}日までガチャに登場中！", // DRAFT (same pattern as Halloween)
+  "gacha.event.sign.christmas2026": "クリスマスのポリアバターが{month}月{day}日までガチャに登場中！", // same pattern as Halloween
   "gacha.event.shareTitle.halloween2026": "ハロウィン 2026", // odds box: chance the Polyavatar comes from the event set
   "gacha.event.shareTitle.christmas2026": "クリスマス 2026",
   "gacha.event.shareNote.halloween2026": "ハロウィンのポリアバターが出る確率", // under that box
-  "gacha.event.shareNote.christmas2026": "クリスマスのポリアバターが出る確率", // DRAFT (same pattern as Halloween)
+  "gacha.event.shareNote.christmas2026": "クリスマスのポリアバターが出る確率", // same pattern as Halloween
   "gacha.result": "ガチャの結果", // read aloud for the result pop-up
   "gacha.tapToSkip": "タップでスキップ", // under the capsule animation
   "gacha.new": "NEW!",
@@ -488,7 +488,7 @@ export default {
   "collection.seriesOwned": "{n}体", // count of an ended event section: only how many the student owns
   // read aloud for the small event mark next to 入手日 in the large view
   "collection.eventMarkLabel.halloween2026": "ハロウィン 2026 イベントのポリアバター",
-  "collection.eventMarkLabel.christmas2026": "クリスマス 2026 イベントのポリアバター", // DRAFT (same pattern as Halloween)
+  "collection.eventMarkLabel.christmas2026": "クリスマス 2026 イベントのポリアバター", // same pattern as Halloween
 
   // Rarity names (gacha screen, result, collection)
   "rarity.normal": "ノーマル",
@@ -509,8 +509,8 @@ export default {
   "settings.sessionSizeNote": "1回の復習で出てくるカードの数",
   // only on a device where a pen has written in a letter box (from then on fingers only select a box)
   "settings.penReset": "指でも書けるようにする",
-  "settings.penResetNote": "もう一度ペンで書くと、また指では書けなくなります。", // DRAFT
-  "settings.penResetDone": "指でも書けるようになりました。", // DRAFT
+  "settings.penResetNote": "もう一度ペンで書くと、また指では書けなくなります。",
+  "settings.penResetDone": "指でも書けるようになりました。",
   "settings.display": "表示", // section with reduce motion
   "settings.classes": "クラス", // section listing the classes the student is in
   "settings.noClasses": "まだクラスに入っていません",
@@ -569,7 +569,7 @@ export default {
   "about.review.heading": "マイデッキで復習",
   "about.review.before": "毎日「マイデッキ」で復習しよう。「わかった」をタップするとカードのレベルが上がり、次に出てくるまでの時間がのびます。", // above the level chips
   "about.review.after": "「まだ」をタップするとレベルが少し下がって、早めにまた出てきます。まちがえても大丈夫。思い出そうとすること自体が勉強です。", // below the level chips
-  "about.review.keys": "キーボードでも復習できます：↵ か スペースでめくる、← か 1 で「まだ」、→ か 2 で「わかった」、⌫ か ⌘Z（Ctrl+Z）で元に戻す、P で発音。", // DRAFT (keyboard shortcuts, src/lib/reviewKeys.js)
+  "about.review.keys": "キーボードでも復習できます：↵ か スペースでめくる、← か 1 で「まだ」、→ か 2 で「わかった」、⌫ か ⌘Z（Ctrl+Z）で元に戻す、P で発音。", // keyboard shortcuts, src/lib/reviewKeys.js
   "about.ladderLabel": "レベルと次の復習まで", // read aloud for the row of level chips
   "about.ladderLevel": "Lv{n}", // one level chip (followed by its wait, a time.wait* text)
   "about.ladderMastered": "Mastered!", // last chip
@@ -581,7 +581,7 @@ export default {
   "about.modes.typing": "タイピング：英語をタイプして答える",
   "about.modes.handwriting": "手書き：英語を書いて答える。ペンでも指でもOK（一度ペンで書くと、その端末ではペンだけで書けます）。「れんしゅう？」で文字の練習もできます",
   "about.modes.p2": "スペルが正しいとボーナス +1 EXP！🔊 をタップすると発音が聞けます。",
-  "about.modes.keys": "タイピングでは、↵ で答える、Shift+↵ で「わからない」、↵ か → で「次へ」。", // DRAFT (keyboard shortcuts)
+  "about.modes.keys": "タイピングでは、↵ で答える、Shift+↵ で「わからない」、↵ か → で「次へ」。", // keyboard shortcuts
   "about.exp.heading": "EXPとランク",
   "about.exp.p1": "復習してカードのレベルが上がると、EXPがたまってランクが上がります。ランクは下がりません。",
   "about.exp.p2": "ランクが上がると、新しいテーマが使えるようになります（設定 → テーマで変更）。",
@@ -594,7 +594,7 @@ export default {
   "about.training.heading": "練習＆ゲーム", // was トレーニング (tab renamed 2026-11-30)
   "about.training.p1": "「練習＆ゲーム」タブで、アルファベットの書き方を練習できます。",
   "about.training.p2": "大文字・小文字をそれぞれ26文字ぜんぶ書けたら、ガチャ券が1枚ずつもらえます。",
-  "about.training.p3": "ゲーム（マッチラッシュ・リスニング・並べかえ・神経衰弱・スピードクイズ・穴うめ・品詞ソート・ワードレイン）で、パックの単語を楽しく練習できます。ゲームの結果はマイデッキのレベルに影響しません。", // DRAFT
+  "about.training.p3": "ゲーム（マッチラッシュ・リスニング・並べかえ・神経衰弱・スピードクイズ・穴うめ・品詞ソート・ワードレイン）で、パックの単語を楽しく練習できます。ゲームの結果はマイデッキのレベルに影響しません。",
   "about.class.heading": "クラス",
   "about.class.p1": "メニューの「クラスに参加」で、先生から聞いた参加コードを入力すると、先生のクラスに入れます。",
   "about.class.p2": "「クラス」タブで、今週のクラスランキング（タイピング・手書きで正しく答えた数、ニックネームで表示、月曜日にリセット）や、先生からの課題が見られます。",
@@ -1052,7 +1052,7 @@ export default {
   "honesty.note": "これはヒントで、証拠ではありません。スペルは「わかる」より難しいので、少しの差はふつうです。気になるときは本人と話してみてください。",
 
   // Card reports (ReportFlag.jsx, ReportHost.jsx): the flag on a card and the report pop-up.
-  // The reason names are Andre's; the rest is a DRAFT.
+  // The reason names are Andre's; the rest reviewed by Andre 2026-12-28.
   "report.flag": "このカードの問題を報告", // read aloud for the flag button
   "report.title": "問題を報告",
   "report.reasonLabel": "どんな問題？",
@@ -1325,7 +1325,7 @@ export default {
   "myCards.singleWords": "追加した単語", // the My Deck row for words added from the dictionary
   "myCards.singleWordsCount": "{n}語・辞書から追加",
   "myCards.removeSingleWordsConfirm": "追加した単語（{n}語）をすべてマイデッキから外しますか？追加したパックに入っていない単語は、復習の記録が消えます。", // browser confirm
-  // Dictionary phase 3: countable / uncountable nouns and verb forms (CountableChip.jsx, WordSheet.jsx). DRAFT
+  // Dictionary phase 3: countable / uncountable nouns and verb forms (CountableChip.jsx, WordSheet.jsx). Text reviewed by Andre 2026-12-28.
   "countable.label.countable": "数えられる",
   "countable.label.uncountable": "数えられない",
   "countable.label.both": "数えられる・数えられない",
@@ -1505,7 +1505,7 @@ export default {
   "admin.noAdmin": "管理者がいません",
   "teacher.searchSchoolOnly": "この学校のクラスにいる生徒だけが見つかります。新しい生徒には参加コードで参加してもらってください。",
   // ライブクイズ / Live Quiz (Andre's wording: title, create, start, end, join, enterCode, waiting, joined,
-  // goalPoints, goalClear, right, wrong, combo, winner, place, giveTicket, awardMessage; the rest DRAFT)
+  // goalPoints, goalClear, right, wrong, combo, winner, place, giveTicket, awardMessage; the rest reviewed by Andre 2026-12-28)
   "live.title": "ライブクイズ",
   "live.create": "ライブクイズを作る",
   "live.start": "スタート",
@@ -1589,7 +1589,7 @@ export default {
   "live.bestCombo": "ベストコンボ",
 
   // Course (コース): the card on My Deck, the next-pack pop-up, the level picker, Settings → コース
-  // (supabase/polyvo-course.sql). Lines marked DRAFT are Claude's wording (Andre to check).
+  // (supabase/polyvo-course.sql). Text reviewed by Andre 2026-12-28.
   "course.title": "コース",
   "course.chooseTitle": "コースを選ぼう",
   "course.inviteTitle": "新機能：コース",
@@ -1600,16 +1600,16 @@ export default {
   "course.close": "閉じる",
   "course.packPosition": "{pack} / {total}", // "Intermediate 7 / 56"
   "course.toNext": "次のパックまで {n}%",
-  "course.toNextAria": "次のパックまでの進み具合", // DRAFT (read aloud for the bar)
+  "course.toNextAria": "次のパックまでの進み具合", // read aloud for the bar
   "course.addNow": "今すぐ次のパックを追加",
   "course.readyTitle": "次のパックが届きました！",
   "course.add": "＋ 追加する",
-  "course.adding": "追加中…", // DRAFT
+  "course.adding": "追加中…",
   "course.blocked": "先に復習しよう（復習待ち {n}枚）",
   "course.paused": "一時停止中",
   "course.resume": "再開",
   "course.complete": "コース完了！今あるパックはすべて追加しました。新しいパックが届いたらお知らせします。",
-  "course.readdBody": "「{pack}」がマイデッキにありません。もう一度追加できます。", // DRAFT (the current pack was removed)
+  "course.readdBody": "「{pack}」がマイデッキにありません。もう一度追加できます。", // the current pack was removed
   "course.levelClear": "{level} クリア！",
   "course.levelNext": "次は {level} です。",
   "course.skipOne": "{pack} の単語はもう全部持っているので、とばしました。",
@@ -1618,23 +1618,23 @@ export default {
   "course.offerTitle": "次のパックの準備ができました！",
   "course.offerBody": "{pack} をマイデッキに追加しますか？",
   "course.later": "あとで",
-  "course.levelSheetTitle": "レベルを選ぶ", // DRAFT
-  "course.recommended": "おすすめ", // DRAFT (tag on the level the level check picked)
-  "course.currentLevel": "いまのレベル", // DRAFT (tag on the level of the running course)
-  "course.packCount": "{n}パック", // DRAFT
+  "course.levelSheetTitle": "レベルを選ぶ",
+  "course.recommended": "おすすめ", // tag on the level the level check picked
+  "course.currentLevel": "いまのレベル", // tag on the level of the running course
+  "course.packCount": "{n}パック",
   "course.levelDesc.beginner": "小学校〜中1レベルのよく使う単語",
   "course.levelDesc.intermediate": "中2〜中3レベルの単語",
   "course.levelDesc.advanced": "高校レベルの単語",
   "course.levelDesc.expert": "高校上級レベルの単語",
   "course.changeConfirm": "{level} のパック1から始めます。マイデッキのカードやパックは消えません。いいですか？",
-  "course.startLevel": "このレベルにする", // DRAFT
+  "course.startLevel": "このレベルにする",
   "settings.course": "コース",
-  "settings.courseNone": "コースはまだ選んでいません。", // DRAFT
+  "settings.courseNone": "コースはまだ選んでいません。",
   "settings.courseChangeLevel": "レベルを変える",
-  "settings.courseChooseLevel": "レベルを選ぶ", // DRAFT
+  "settings.courseChooseLevel": "レベルを選ぶ",
   "settings.coursePause": "一時停止",
   "settings.courseRetest": "レベルチェックをもう一度",
-  "settings.courseNote": "レベルを変えたり一時停止したりしても、マイデッキのカードやパックは消えません。", // DRAFT
+  "settings.courseNote": "レベルを変えたり一時停止したりしても、マイデッキのカードやパックは消えません。",
 
   // Account deletion (Settings → アカウント, DeleteAccountSheet). Reviewed by Andre (2026-12-05).
   "settings.account": "アカウント", // section with the email and アカウントを削除
@@ -1661,12 +1661,12 @@ export default {
   "deleteAccount.ok": "OK",
   "deleteAccount.failed": "削除できませんでした。もう一度試してね。",
   "errors.courseFailed": "コースの操作ができませんでした。もう一度ためしてね。",
-  "errors.courseNotStarted": "コースがまだ始まっていません。", // DRAFT
-  "errors.coursePaused": "コースは一時停止中です。", // DRAFT
+  "errors.courseNotStarted": "コースがまだ始まっていません。",
+  "errors.coursePaused": "コースは一時停止中です。",
   "errors.courseNotNextPack": "このパックは今は追加できません。画面を更新してね。",
-  "errors.courseBacklog": "復習待ちのカードが多いので、先に復習しよう。", // DRAFT
+  "errors.courseBacklog": "復習待ちのカードが多いので、先に復習しよう。",
 
-  // First-run flow and the level check (src/components/Onboarding.jsx). Lines marked DRAFT are Claude's.
+  // First-run flow and the level check (src/components/Onboarding.jsx). Text reviewed by Andre 2026-12-28.
   "onboarding.welcomeTitle": "Polyvoへようこそ！",
   "onboarding.welcomeBody": "英単語をカードで覚えるアプリです。まず、あなたにぴったりのコースを見つけよう。",
   "onboarding.begin": "はじめる",
@@ -1680,19 +1680,19 @@ export default {
   "placement.question": "この単語の意味は？",
   "placement.dontKnow": "わからない",
   "placement.progress": "{level}  {n} / {total}", // e.g. 基本の単語 2 / 5 (the question number within the level)
-  "placement.optionsLabel": "答えの選択肢", // DRAFT (read aloud)
-  "placement.loading": "問題を用意しています…", // DRAFT
-  "placement.loadFailed": "問題を読み込めませんでした。", // DRAFT
-  "placement.retry": "もう一度", // DRAFT
+  "placement.optionsLabel": "答えの選択肢", // read aloud
+  "placement.loading": "問題を用意しています…",
+  "placement.loadFailed": "問題を読み込めませんでした。",
+  "placement.retry": "もう一度",
   "placement.resultTitle": "あなたにおすすめのコース",
   "placement.startCourse": "このコースではじめる",
   "placement.otherLevel": "ほかのレベルにする",
   "placement.later": "あとで",
   "pack.continue": "次へ", // the pack opening's only button during the first-run flow
-  "about.course.heading": "コース", // DRAFT
+  "about.course.heading": "コース",
   "about.course.p1": "コースを選ぶと、覚えた分だけ次のパックが届きます。設定からレベルを変えたり、一時停止したりできます。",
 
-  // Spotlight tour of the dashboard (SpotlightTour.jsx) and the gacha hint. Lines marked DRAFT are Claude's.
+  // Spotlight tour of the dashboard (SpotlightTour.jsx) and the gacha hint. Text reviewed by Andre 2026-12-28.
   "tour.review": "ここから復習！毎日少しずつ続けるのが、いちばんの近道です。",
   "tour.course": "コースの進み具合です。カードを覚えてくると、次のパックが届きます。",
   "tour.cardSets": "教科書の単語やテーマ別のパックはここ。好きなパックも追加できます。",
@@ -1704,8 +1704,8 @@ export default {
   "tour.next": "次へ",
   "tour.skip": "スキップ",
   "tour.finish": "はじめよう！",
-  "tour.ok": "OK", // DRAFT (the gacha hint's only button)
-  "tour.label": "ツアー", // DRAFT (read aloud: the bubble's name)
+  "tour.ok": "OK", // the gacha hint's only button
+  "tour.label": "ツアー", // read aloud: the bubble's name
   "tour.stepOf": "{n} / {total}", // read aloud for the step dots
   "menu.replayTour": "ツアーをもう一度",
 
