@@ -21,6 +21,13 @@ describe('manifest.webmanifest', () => {
     });
   });
 
+  it('has an id and a description (Android app / install prompts)', () => {
+    expect(manifest.id).toBe('/');
+    expect(manifest.description).toMatch(/Polyvo/);
+    // Orientation stays open: iPads are used in landscape, phones in portrait.
+    expect(manifest.orientation).toBeUndefined();
+  });
+
   it('has 192 and 512 icons plus a maskable 512', () => {
     const icons = manifest.icons.map((i) => `${i.sizes} ${i.purpose}`);
     expect(icons).toEqual(['192x192 any', '512x512 any', '512x512 maskable']);
