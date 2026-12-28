@@ -39,4 +39,4 @@ alter table public.words add constraint words_countable_check
 -- from public.words;
 --
 -- B. Fix one word by hand:
--- update public.words set countable = 'both', plural = 'papers' where english = 'paper' and japanese = '紙';
+-- update public.words set countable = 'both', plural = 'papers' where english = 'paper' and japanese = '紙' and school_id is null;

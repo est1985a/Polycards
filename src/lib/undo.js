@@ -33,6 +33,18 @@ export function restoreState(undo) {
   return { ...takeSnapshot(undo.snapshot), revealed: true, checking: false };
 }
 
+// The pile without these cards (a Set of card ids), except the one on top: that card is on screen,
+// and it must not be swapped under the student's finger. Used when a card turns out to be gone
+// (recordAnswer returned { removed: true }).
+export function pileWithout(pile, ids) {
+  return pile.filter((id, i) => i === 0 || !ids.has(id));
+}
+
+// The same for a held answer's Undo, so undoing can't bring a removed card back (null stays null).
+export function undoWithout(undo, ids) {
+  return undo && { ...undo, snapshot: { ...undo.snapshot, pile: pileWithout(undo.snapshot.pile, ids) } };
+}
+
 // i18n key prefix of the pressed button's label (review.gotIt.en / .ja, review.notYet.en / .ja).
 export function chipLabelKey(knew) {
   return knew ? "review.gotIt" : "review.notYet";

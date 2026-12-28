@@ -15,7 +15,7 @@ import {
 } from '../lib/reviewKeys';
 import KeyHint from './KeyHint';
 import { recordAnswer, checkOtherMeaning, holdAnswer, flushHeldAnswer, dropHeldAnswer } from '../lib/api';
-import { takeSnapshot, makeUndo, restoreState, chipLabelKey, questionShowing } from '../lib/undo';
+import { takeSnapshot, makeUndo, restoreState, chipLabelKey, questionShowing, pileWithout, undoWithout } from '../lib/undo';
 import AddDeckButton from './AddDeckButton';
 import { ownedCounts } from '../lib/library';
 import FlipCard from './FlipCard';
@@ -313,6 +313,7 @@ export default function StudySession({
   const [levelUp, setLevelUp] = useState(null); // SRS: { id, label, mastered } of the level-up float
   const [sessionId] = useState(newSessionId); // SRS: made once, when the session starts
   const [reportSaveError] = useState(() => saveErrorReporter()); // SRS: one save-error pop-up per session
+  const removedWords = useRef(new Set()); // SRS: word ids the student no longer has (skipRemovedWord)
   const [typed, setTyped] = useState("");          // typing mode: what the student typed
   const [typedResult, setTypedResult] = useState(null); // typing mode: { spelling, next, again } once answered
   const [spellBonus, setSpellBonus] = useState(null);   // typing mode: { id } of the "+1 スペル" float
@@ -541,11 +542,30 @@ export default function StudySession({
   function send(result, typedText = null, localSpelling = null, extra = answerExtra()) {
     recordAnswer(card, result, sessionId, typedText, extra)
       .then((saved) => {
+        if (saved?.removed) {
+          skipRemovedWord(card.wordId);
+          return;
+        }
         if (typedText !== null && saved && saved.spelling !== localSpelling) {
           console.warn("Spelling check differs from the database:", { typed: typedText, app: localSpelling, database: saved.spelling });
         }
       })
       .catch(reportSaveError);
+  }
+
+  // The student no longer has this word (e.g. a teacher took it out of a school pack during the
+  // review): both its cards leave the rest of the session with no message. A card of that word already
+  // on screen stays until it is answered; its answer isn't saved either, and it doesn't come back.
+  function skipRemovedWord(wordId) {
+    removedWords.current.add(wordId);
+    const ids = new Set(activeSet.cards.filter((c) => c.wordId === wordId).map((c) => c.id));
+    setPile((p) => pileWithout(p, ids));
+    setUndo((u) => undoWithout(u, ids));
+  }
+
+  // A missed card goes back into the pile, unless its word is gone.
+  function putBack(nextPile) {
+    return removedWords.current.has(card.wordId) ? nextPile : reinsert(nextPile, card.id);
   }
 
   // 効果音 for an answer (played inside the tap, before the next card's word starts; sfx.js skips
@@ -580,7 +600,7 @@ export default function StudySession({
     let nextPile = pile.slice(1);
     if (answer.again) {
       setWrongCounts({ ...wrongCounts, [card.id]: answer.wrongs });
-      nextPile = reinsert(nextPile, card.id);
+      nextPile = putBack(nextPile);
     }
     finishAnswer(nextPile, knew ? 1 : 0);
   }
@@ -668,7 +688,7 @@ export default function StudySession({
   function handleNext() {
     if (!card || !typedResult?.next) return;
     let nextPile = pile.slice(1);
-    if (typedResult.again) nextPile = reinsert(nextPile, card.id);
+    if (typedResult.again) nextPile = putBack(nextPile);
     finishAnswer(nextPile, typedResult.again ? 0 : 1);
   }
 

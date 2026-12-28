@@ -88,7 +88,7 @@ begin
       order by w.n
     loop
       -- The Japanese gets this run's tag (店zz3f9a1c): the library already has store 店, cat 猫…, and
-      -- each english + japanese pair is unique (words_unique_pair). The made-up words still clash with
+      -- each english + japanese pair is unique (words_library_pair). The made-up words still clash with
       -- each other exactly as planned, because they all share the tag.
       insert into public.words (english, japanese, pos, alt_answers) values (v_word.en, v_word.ja || v_tag, v_word.pos, v_word.alts)
         returning id into v_wid;

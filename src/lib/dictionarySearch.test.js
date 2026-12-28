@@ -168,6 +168,12 @@ describe('index cache', () => {
     expect(loadCachedIndex(s, 2000)).toEqual(WORDS);
   });
 
+  it('ignores a copy saved before school packs (it held every word the last student could see)', () => {
+    const s = store();
+    s.setItem('polycards.dictionaryIndex', JSON.stringify({ v: 1, at: 1000, words: WORDS }));
+    expect(loadCachedIndex(s, 2000)).toBe(null);
+  });
+
   it('ignores an old or broken copy, and storage that throws', () => {
     const s = store();
     saveCachedIndex(s, WORDS, 0);

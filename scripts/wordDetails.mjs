@@ -26,7 +26,7 @@ async function fetchWords() {
     if (!res.ok) throw new Error(`Could not read the words: ${res.status} ${await res.text()}`);
     const page = await res.json();
     rows.push(...page);
-    if (page.length < 1000) return rows;
+    if (page.length < 1000) return rows.filter((w) => !w.school_id); // library words only, never a school's own
   }
 }
 

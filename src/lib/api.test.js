@@ -266,8 +266,6 @@ describe('saving review answers (record_answer)', () => {
 
   it('turns database error codes into friendly Japanese messages', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    result = { data: null, error: { message: 'card_not_found' } };
-    await expect(recordAnswer(card, 'got_it', SESSION)).rejects.toThrow('このカードは見つかりませんでした');
     result = { data: null, error: { message: 'not_signed_in' } };
     await expect(recordAnswer(card, 'got_it', SESSION)).rejects.toThrow('ログインしてください');
     result = { data: null, error: { message: 'bad_answer' } };
@@ -281,6 +279,17 @@ describe('saving review answers (record_answer)', () => {
     expect(await recordAnswer(card, 'got_it', SESSION)).toBeNull();
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('says quietly that a card is gone (a teacher took the word out of a school pack): no pop-up', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    result = { data: null, error: { message: 'card_not_found' } };
+    expect(await recordAnswer(card, 'not_yet', SESSION)).toEqual({ removed: true });
+    expect(warn).toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    warn.mockRestore();
+    error.mockRestore();
   });
 });
 
@@ -1163,6 +1172,34 @@ describe('dictionary', () => {
     expect(words).toHaveLength(7000); // 1 + 6 pages of the fake's 1,000 rows
     expect(pages()).toBe(7);
     expect(calls).toContainEqual(['range', 6000, 6999]);
+  });
+
+  it('the index is library words only, on every page (it is saved on the device)', async () => {
+    result = { data: Array.from({ length: 1000 }, (_, i) => ({ id: `w${i}` })), error: null, count: 2500 };
+    await api.fetchDictionaryIndex();
+    expect(calls.filter((c) => c[0] === 'range')).toHaveLength(3);
+    expect(calls.filter((c) => c[0] === 'is')).toEqual(Array(3).fill(['is', 'school_id', null]));
+  });
+
+  it('still loads every word while words.school_id does not exist (before the SQL, or after its rollback)', async () => {
+    const asked = () => calls.filter((c) => c[0] === 'is').length;
+    const selects = () => calls.filter((c) => c[0] === 'select').length;
+    result = { count: 1 };
+    Object.defineProperty(result, 'error', { get: () => (selects() === 1 ? { code: '42703', message: 'column words.school_id does not exist' } : null) });
+    Object.defineProperty(result, 'data', { get: () => (selects() === 1 ? null : [{ id: 'a' }]) });
+    expect(await api.fetchDictionaryIndex()).toEqual([{ id: 'a' }]);
+    expect(asked()).toBe(1);
+    expect(selects()).toBe(2);
+  });
+
+  it("reads the school's own words apart, and never fails the search because of them", async () => {
+    result = { data: [{ id: 's1', english: 'gym' }], error: null, count: 1 };
+    expect(await api.fetchSchoolDictionaryWords()).toEqual([{ id: 's1', english: 'gym' }]);
+    expect(calls).toContainEqual(['not', 'school_id', 'is', null]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    result = { data: null, error: { code: '42703', message: 'column words.school_id does not exist' } };
+    expect(await api.fetchSchoolDictionaryWords()).toEqual([]);
+    warn.mockRestore();
   });
 
   it('loads one word with its decks and only my own cards', async () => {

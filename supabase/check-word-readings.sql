@@ -5,5 +5,6 @@
 -- =====================================================================
 
 select english, japanese from public.words
-where reading is null or btrim(reading) = ''
+where school_id is null   -- library words only (needs polyvo-school-packs-1.sql)
+  and (reading is null or btrim(reading) = '')
 order by english;

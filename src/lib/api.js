@@ -176,7 +176,6 @@ let answerQueue = Promise.resolve();
 
 // Database error code → i18n key of the message.
 const ANSWER_ERRORS = {
-  card_not_found: "errors.cardNotFound",
   not_signed_in: "errors.notSignedIn",
 };
 
@@ -191,7 +190,9 @@ export function answerErrorMessage(error) {
 // sessionId: one id per review session. typed: what the student typed (typing mode), else null;
 // the database checks the spelling itself. extra: { mode, revealMs, answerMs } (how the card was
 // answered and how fast, for the teachers' honesty hint; each sent only when set). Resolves with
-// what the database returns (null for a card that is no longer due, which is only a console warning).
+// what the database returns. Two cases are only a console warning, never a pop-up: null for a card
+// that is no longer due, and { removed: true } for a card the student no longer has (e.g. a teacher
+// took the word out of a school pack during the review: StudySession then skips it quietly).
 export function recordAnswer(card, result, sessionId, typed = null, extra = null) {
   const save = answerQueue.then(() => sendAnswer(card, result, sessionId, typed, extra));
   answerQueue = save.catch(() => {}); // a failed answer doesn't hold up the next one
@@ -217,6 +218,10 @@ async function sendAnswer(card, result, sessionId, typed, extra) {
     if ((error.message || "").includes('not_due')) {
       console.warn("Answer not saved: card is not due", card.wordId, card.direction);
       return null;
+    }
+    if ((error.message || "").includes('card_not_found')) {
+      console.warn("Answer not saved: the student no longer has this card", card.wordId, card.direction);
+      return { removed: true };
     }
     console.error("record_answer failed:", error.message);
     throw new Error(answerErrorMessage(error));
@@ -1320,14 +1325,26 @@ export async function sendReportScreenshot(reportId, blob) {
 // Every library word, slim fields only (no examples or audio), for the search index. The first
 // page also gives the total; the other pages are then read at the same time (faster on a school
 // iPad than one after another). No fixed page count, so it keeps working as the library grows.
+// Library words only (school_id is empty): the result is kept in sessionStorage, which the next
+// student on a shared iPad could get, so school words are read apart (fetchSchoolDictionaryWords).
+const DICTIONARY_FIELDS = 'id, english, japanese, reading, pos, alt_answers';
+// Before polyvo-school-packs-1.sql is run (or after its rollback) words.school_id doesn't exist
+// (error 42703): then every word is a library word.
+const noSchoolColumn = (error) => error?.code === '42703';
 export async function fetchDictionaryIndex() {
   const PAGE = 1000;
-  const page = (from, withCount) => supabase
-    .from('words')
-    .select('id, english, japanese, reading, pos, alt_answers', withCount ? { count: 'exact' } : undefined)
-    .order('id', { ascending: true })
-    .range(from, from + PAGE - 1);
-  const first = await page(0, true);
+  let libraryOnly = true;
+  const page = (from, withCount) => {
+    const query = supabase.from('words').select(DICTIONARY_FIELDS, withCount ? { count: 'exact' } : undefined);
+    return (libraryOnly ? query.is('school_id', null) : query)
+      .order('id', { ascending: true })
+      .range(from, from + PAGE - 1);
+  };
+  let first = await page(0, true);
+  if (noSchoolColumn(first.error)) {
+    libraryOnly = false;
+    first = await page(0, true);
+  }
   if (first.error) throw new Error("Could not load the dictionary: " + first.error.message);
   const rows = [...(first.data || [])];
   const total = first.count ?? rows.length;
@@ -1339,6 +1356,25 @@ export async function fetchDictionaryIndex() {
     rows.push(...(r.data || []));
   }
   return rows;
+}
+
+// The words of the student's own school(s) that are not in the library, same fields (the database
+// only gives the ones this person may see). Never stored on the device. Never throws: the search
+// then just has the library.
+export async function fetchSchoolDictionaryWords() {
+  try {
+    return await fetchAllPages(
+      (withCount) => supabase
+        .from('words')
+        .select(DICTIONARY_FIELDS, withCount ? { count: 'exact' } : undefined)
+        .not('school_id', 'is', null)
+        .order('id', { ascending: true }),
+      "Could not load the school's words: ",
+    );
+  } catch (error) {
+    console.warn(error?.message || error);
+    return [];
+  }
 }
 
 // One word's example, audio and (dictionary phase 3) countable / plural / verb forms. Before

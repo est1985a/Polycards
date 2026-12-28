@@ -21,5 +21,5 @@ alter table public.words add constraint words_pos_check check (
 );
 
 -- Filling it in (example, run separately):
--- update public.words set pos = 'noun' where english = 'dog';
--- update public.words set pos = 'phrase' where english = 'thank you';
+-- update public.words set pos = 'noun' where english = 'dog' and school_id is null;
+-- update public.words set pos = 'phrase' where english = 'thank you' and school_id is null;

@@ -4,6 +4,10 @@
 -- (the preview shares the live database). Safe to run twice. Then run
 -- check-live-quiz-security.sql: every row should say PASS.
 --
+-- NOTE (2026-12-28): once polyvo-school-packs-1.sql has been run, don't run this file again on its own:
+-- it would put back the old live_quiz_create(), without the check that a teacher only uses library
+-- packs and their own school's packs. If you do run it, run polyvo-school-packs-1.sql again right after.
+--
 -- A teacher-led race: the teacher picks a class and up to 5 packs, students join with a
 -- 6-character code, answer 4-option questions at their own pace, and the first to the goal wins.
 --
