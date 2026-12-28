@@ -48,7 +48,7 @@ export default function TrainingTab({ onOpen, onGame = () => {}, wide = false, a
       {activities.length > 0 && (
         <section style={{ display: "grid", gap: 16 }}>
           <h2 style={heading}>{t("training.title")}</h2>
-          <div style={{ display: "grid", gap: 12, gridTemplateColumns: wide ? "repeat(2, minmax(0, 1fr))" : "1fr" }}>
+          <div style={{ display: "grid", gap: 12, gridTemplateColumns: wide ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)" }}>
             {activities.map((a) => (
               <button
                 key={a.id}

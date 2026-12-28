@@ -527,13 +527,6 @@ p {
 :root[data-reduce-motion="true"] .live-pop { animation-name: polycards-live-fade-in; }
 :root[data-reduce-motion="true"] .live-bar { transition: none; }
 
-/* My Deck pack rows: on very narrow phones (320 px) the due pill may wrap onto two lines
-   ("6 to / review"), so a pack name never has to break inside a word and the page never
-   gets wider than the screen. !important beats the row's inline nowrap / flex-shrink. */
-@media (max-width: 359px) {
-  .deck-due { white-space: normal !important; flex-shrink: 1 !important; text-align: center; padding-left: 8px !important; padding-right: 8px !important; }
-}
-
 /* Review launch with reduce motion (StudySession, src/lib/reviewLaunch.js): instead of the deal-in,
    the review fades in over 150 ms. Only ever applied when motion is reduced, so it needs no
    reduce-motion copy. The deal-in itself is Web Animations in ReviewLaunch.jsx. */

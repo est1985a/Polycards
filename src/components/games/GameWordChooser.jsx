@@ -148,14 +148,14 @@ export default function GameWordChooser({
     : null;
 
   return (
-    <div style={{ display: "grid", gap: 12, textAlign: "left", width: "100%", maxWidth: 720, margin: "0 auto" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12, textAlign: "left", width: "100%", maxWidth: 720, margin: "0 auto" }}>
       <div><BackButton label={t("games.title")} onClick={onBack} /></div>
 
       <div ref={headRef} style={{ ...frosted, top: 0, zIndex: 6, display: "flex", alignItems: "center", gap: 12 }}>
         <span style={{ flex: "none", color: colors.gold }}><GameIcon game={game} size={wide ? 36 : 30} /></span>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 13, color: colors.muted }}>{t(`games.${game}.name`)}</div>
-          <h2 style={{ margin: 0, fontFamily: fontDisplay, fontSize: wide ? 24 : 20, fontWeight: 700, color: colors.text, whiteSpace: "nowrap" }}>{t("games.choose.title")}</h2>
+          <h2 style={{ margin: 0, fontFamily: fontDisplay, fontSize: wide ? 24 : 20, fontWeight: 700, color: colors.text }}>{t("games.choose.title")}</h2>
         </div>
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 }}>
           {why && <span style={{ fontSize: 13, fontWeight: 700, maxWidth: wide ? 200 : 96, textAlign: "right", lineHeight: 1.3 }}>{why}</span>}

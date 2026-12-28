@@ -72,7 +72,9 @@ describe('wide screens', () => {
 
   it('keeps one column on phones', () => {
     const html = tab(false);
-    expect(html).not.toContain('grid-template-columns');
+    // one column, exactly as wide as the screen (minmax(0, 1fr)); the wide layout's 440 px column is absent
+    expect(html).toContain('grid-template-columns:minmax(0, 1fr)');
+    expect(html).not.toContain('440px');
     expect(html).toContain('min-height:64px');
   });
 });
