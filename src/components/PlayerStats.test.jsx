@@ -69,7 +69,7 @@ describe('PlayerStats', () => {
       expect(html).toContain('data-flame="lit"');
       expect(html).toContain('flame-flicker');
       expect(html).toMatch(/>7<\/span>日連続/);
-      expect(html).toMatch(/今日 <span[^>]*>24<\/span> 復習/);
+      expect(html).toMatch(/今日 <span[^>]*>24<\/span>回/);
       expect(html).toContain('aria-describedby="player-streak"');
       expect(html).toContain('記録を見る');
     });

@@ -17,7 +17,7 @@ describe('overviewCsv', () => {
 
   it('has Japanese headers with the period, roster order and Japan times', () => {
     const out = lines(overviewCsv(rows, 7));
-    expect(out[0]).toBe('番号,名前,ニックネーム,最終学習,レビュー（7日）,学習日数（7日）,連続,ランク,カード,ガチャ券,要確認');
+    expect(out[0]).toBe('番号,名前,ニックネーム,最終学習,復習回数（7日）,学習日数（7日）,連続,ランク,カード,ガチャ券,要確認');
     expect(out[1]).toBe('1,佐藤,Sato,2026-10-30 18:05,42,3,2,4,120,1,いいえ');
     expect(out[2]).toBe("2,鈴木,'=evil,,0,0,0,1,0,0,いいえ");
     expect(out[3]).toBe(''); // the file ends with CRLF
@@ -25,7 +25,7 @@ describe('overviewCsv', () => {
 
   it('stays Japanese in English mode', () => {
     setLang('en');
-    expect(lines(overviewCsv(rows, 30))[0]).toBe('番号,名前,ニックネーム,最終学習,レビュー（30日）,学習日数（30日）,連続,ランク,カード,ガチャ券,要確認');
+    expect(lines(overviewCsv(rows, 30))[0]).toBe('番号,名前,ニックネーム,最終学習,復習回数（30日）,学習日数（30日）,連続,ランク,カード,ガチャ券,要確認');
   });
 });
 

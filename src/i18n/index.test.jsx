@@ -73,7 +73,7 @@ describe('tx()', () => {
   it('puts React elements in place of placeholders', () => {
     const parts = tx('gacha.toNextTicket', { n: <b>12</b>, count: 12 });
     expect(parts.some(isValidElement)).toBe(true);
-    expect(html(parts)).toBe('<span>次のガチャ券まで あと <b>12</b> レビュー</span>');
+    expect(html(parts)).toBe('<span>次のガチャ券まで あと <b>12</b>回</span>');
   });
 
   it('picks the plural from count when {n} is an element', () => {

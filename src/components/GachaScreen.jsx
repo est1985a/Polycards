@@ -96,6 +96,15 @@ export function EventSign({ status }) {
 }
 
 // The big gold pull button, with a short note when there are no tickets.
+// A closing bracket part such as （1日1枚まで） / (1 a day max) never breaks across lines,
+// so a narrow phone moves it down whole instead of leaving "で）" alone on the next line.
+const FINAL_BRACKET = /[(\uFF08][^()\uFF08\uFF09]*[)\uFF09]$/;
+export function KeepBracket({ text }) {
+  const m = text.match(FINAL_BRACKET);
+  if (!m) return text;
+  return <>{text.slice(0, m.index)}<span style={{ whiteSpace: "nowrap" }}>{m[0]}</span></>;
+}
+
 export function PullButton({ tickets, pulling, onPull }) {
   const disabled = tickets < 1 || pulling;
   return (
@@ -168,7 +177,7 @@ export default function GachaScreen({ status, pulling, error, onPull, onOpenColl
         >
           <div style={{ width: `${(capped ? 1 : fraction) * 100}%`, height: "100%", borderRadius: 6, background: colors.gold }} />
         </div>
-        <div style={{ fontSize: 13, color: colors.muted }}>{t("gacha.perTicket", { n: per })}</div>
+        <div style={{ fontSize: 13, color: colors.muted }}><KeepBracket text={t("gacha.perTicket", { n: per })} /></div>
       </div>
 
       <div style={{ ...panel, display: "grid", gap: 8 }}>

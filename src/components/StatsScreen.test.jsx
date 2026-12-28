@@ -47,11 +47,11 @@ describe('StatsScreen', () => {
     expect(plain).toContain('多い');
     // The chart shows the same month: 31 bars, and no numbers until a day is tapped.
     expect(count(html, /data-bar="/g)).toBe(31);
-    expect(plain).toContain('レビュー数 2026年10月');
-    expect(plain).toContain('この月のレビュー：167');
-    expect(html).not.toContain('毎日のレビュー数');
+    expect(plain).toContain('復習回数 2026年10月');
+    expect(plain).toContain('この月の復習回数：167回');
+    expect(html).not.toContain('毎日の復習回数');
     // Totals: days studied comes from the days, the rest from the totals row.
-    expect(plain).toContain('レビュー1,234');
+    expect(plain).toContain('復習回数1,234');
     expect(plain).toContain('勉強した日4');
     expect(plain).toContain('スペル正解40');
     expect(plain).toContain('マスターしたカード1,500');
@@ -181,7 +181,7 @@ describe('MonthCalendar', () => {
   });
 
   it("shows the tapped day's reviews under the grid", () => {
-    expect(text(cal())).not.toContain('レビュー');
+    expect(text(cal())).not.toMatch(/\d+月\d+日：\d+回/);
     const html = cal({ selectedDay: '2026-10-19' });
     expect(html).toMatch(/role="status"[^>]*>10月19日：30回</);
     expect(html).toMatch(/data-day="2026-10-19"[^>]*aria-pressed="true"/);
@@ -221,7 +221,7 @@ describe('MonthChart', () => {
     const html = chart({ days: [...DATA.days, day(TODAY, 7)] });
     expect(html).toMatch(/data-bar="2026-10-21"[^>]*>(<span[^>]*>\d+<\/span>)?<span[^>]*background:var\(--accent\)/);
     expect(html).toMatch(/data-bar="2026-10-25"[^>]*><span[^>]*height:0/);
-    expect(text(html)).toContain('この月のレビュー：174');
+    expect(text(html)).toContain('この月の復習回数：174回');
   });
 
   it('uses English plurals', () => {
