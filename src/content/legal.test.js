@@ -59,10 +59,10 @@ describe('legal texts', () => {
   });
 
   it('one set of dates per document: the privacy policy is revised, the terms are not', () => {
-    expect(LEGAL_DATES.privacy).toEqual({ effective: '2026-12-07', revised: '2026-12-27' });
+    expect(LEGAL_DATES.privacy).toEqual({ effective: '2026-12-07', revised: '2026-12-28' });
     expect(LEGAL_DATES.terms).toEqual({ effective: '2026-12-07' });
-    expect(legalDateLine('privacy', 'ja')).toBe('制定日：2026年12月7日　改定日：2026年12月27日');
-    expect(legalDateLine('privacy', 'en')).toBe('Effective date: December 7, 2026 · Revised: December 27, 2026');
+    expect(legalDateLine('privacy', 'ja')).toBe('制定日：2026年12月7日　改定日：2026年12月28日');
+    expect(legalDateLine('privacy', 'en')).toBe('Effective date: December 7, 2026 · Revised: December 28, 2026');
     expect(legalDateLine('terms', 'ja')).toBe('制定日：2026年12月7日');
     expect(legalDateLine('terms', 'en')).toBe('Effective date: December 7, 2026');
   });
@@ -74,6 +74,21 @@ describe('legal texts', () => {
     };
     expect(last('ja')).toMatch(new RegExp(`^改定の記録：${legalDateText('ja', LEGAL_DATES.privacy.revised)}\u3000`));
     expect(last('en')).toMatch(new RegExp(`^Change history: ${legalDateText('en', LEGAL_DATES.privacy.revised)}: `));
+  });
+
+  it('backups: the last item of section 7, right after "30 days" in section 8, and in the change history', () => {
+    const sec = (lang, n) => LEGAL.privacy[lang].sections.find((s) => s.heading.startsWith(`${n}.`)).blocks;
+    expect(sec('ja', 7)[0].items.at(-1)).toBe('データが失われたときに備えて、データベースのバックアップ（控え）を週に1回作成し、暗号化して運営者のパソコンに保管します。');
+    expect(sec('en', 7)[0].items.at(-1)).toBe('In case data is lost, we make a backup copy of the database once a week and keep it, encrypted, on the operator\'s computer.');
+    expect(sec('ja', 8)[0].text).toContain('30日以内に削除します。削除した情報は、暗号化したバックアップに通常30日ほど残り、その後削除されます。バックアップは、失われたデータの復旧にだけ使います。なお、先生が');
+    expect(sec('en', 8)[0].text).toContain('delete it within 30 days. Deleted information usually stays in our encrypted backups for about 30 days and is then deleted. We use the backups only to recover lost data. Class roster');
+    const history = (lang) => sec(lang, 12).slice(1).map((b) => b.text);
+    expect(history('ja')).toHaveLength(2);
+    expect(history('ja')[0]).toMatch(/^改定の記録：2026年12月27日\u3000同じ学校の先生/);
+    expect(history('ja')[1]).toBe('改定の記録：2026年12月28日\u3000バックアップの作成と保管期間を追加しました（7、8）。');
+    expect(history('en')).toHaveLength(2);
+    expect(history('en')[0]).toMatch(/^Change history: December 27, 2026: added what teachers/);
+    expect(history('en')[1]).toBe('Change history: December 28, 2026: added how we make backups and how long we keep them (sections 7 and 8).');
   });
 
   it('section 4: the same rows in both languages, with the school teachers row', () => {
