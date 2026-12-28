@@ -8,7 +8,8 @@ import { isHwLettersPath, isHwTestPath } from './handwriting/config.js'
 import HwTestRoot from './handwriting/HwTestRoot.jsx'
 import { liveCodeFromPath, saveLiveCode } from './lib/liveQuiz.js'
 import { setSfxEnabled, unlockSfx } from './lib/sfx.js'
-import { rememberAndroidApp, withoutAppParam } from './lib/platform.js'
+import { isAndroidApp, rememberAndroidApp, withoutAppParam } from './lib/platform.js'
+import { noteSignInReturn } from './lib/backGuard.js'
 
 // Before the first screen draws: the theme saved on this device (a copy of the account's theme,
 // so it doesn't flash Midnight first; App applies the account's theme once gacha_status arrives)
@@ -37,6 +38,9 @@ for (const type of ['pointerup', 'touchend', 'keydown']) {
   rememberAndroidApp(tabStorage, { search: location.search, referrer: document.referrer })
   const cleaned = withoutAppParam(location.href)
   if (cleaned) history.replaceState(history.state, '', cleaned)
+  // Back from Google sign-in inside the app: App then keeps back from returning to Google's pages
+  // (lib/backGuard.js). Checked here, while the address still holds the token.
+  noteSignInReturn({ androidApp: isAndroidApp(tabStorage), href: location.href })
 }
 
 // /live/ABC234 (the QR code on the teacher's screen): keep the code for this tab and show the

@@ -17,6 +17,7 @@ import { openScreen, leaveScreen, reviewKept } from './lib/screens';
 import { navigate, tabDirection, cardSetsMove, trainingMove } from './lib/transitions';
 import { testLoginEmail, LOGIN_FAILED, SESSION_EXPIRED, authErrorText, oauthNotice, oauthErrorFromUrl, cleanOAuthErrorUrl } from './lib/login';
 import { authScreen, AUTH_WAIT_MS, legalPageFor, wantsSettings } from './lib/landing';
+import { armBackGuard } from './lib/backGuard';
 import { createSessionLostHandler, onSessionLost, isUnexpectedSignOut } from './lib/sessionWatch';
 import { applyReduceMotion, applyLang, loadThemeCache, saveThemeCache, clearThemeCache, devThemeOverride, loadSfx } from './lib/settings';
 import { setSfxSetting, sfxNewBest } from './lib/sfx';
@@ -369,6 +370,8 @@ function App() {
       if (oauthErrorFromUrl(window.location.href)) {
         window.history.replaceState(window.history.state, "", cleanOAuthErrorUrl(window.location.href));
       }
+      // Android app, right after Google sign-in: back stays on Polyvo instead of Google's pages.
+      armBackGuard();
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (isUnexpectedSignOut({ event, wasSignedIn: signedInRef.current, userChoseLogout: loggingOutRef.current })) {
