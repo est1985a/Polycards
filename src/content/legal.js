@@ -18,7 +18,7 @@
 // latest change went live; none = never revised). The privacy policy's revised date also appears in
 // its section 12 change history (a test checks they match), so change both together.
 export const LEGAL_DATES = {
-  privacy: { effective: '2026-12-07', revised: '2026-12-27' },
+  privacy: { effective: '2026-12-07', revised: '2026-12-28' },
   terms: { effective: '2026-12-07' },
 };
 
@@ -152,9 +152,10 @@ const privacyJa = {
       'データベースでは、本人と権限のある先生だけが情報を見られるようにアクセスを制限しています。',
       '管理者の権限は運営者に限り、作業の範囲を必要最小限にしています。',
       '外国にある事業者を利用するにあたり、その国の制度を把握したうえで安全管理を行っています。',
+      'データが失われたときに備えて、データベースのバックアップ（控え）を週に1回作成し、暗号化して運営者のパソコンに保管します。',
     )] },
     { heading: '8. 保存期間と削除', blocks: [p(
-      'アカウントがある間、情報を保存します。アカウントは、本サービスの「設定」→「アカウントを削除」から、いつでも削除できます。削除すると、アカウント、学習の記録、ポリアバター、報告のスクリーンショットなどがすぐに削除され、元に戻すことはできません。ログインできない場合や先生のアカウントの場合は、お問い合わせ先にご連絡ください。本人確認のうえ、30日以内に削除します。なお、先生が登録したクラス名簿の情報（氏名・出席番号・メールアドレス）は学校の情報として残り、先生が削除できます。くわしい解答の記録は、1年を過ぎたものから削除することがあります（日ごとの学習量や合計は残ります）。',
+      'アカウントがある間、情報を保存します。アカウントは、本サービスの「設定」→「アカウントを削除」から、いつでも削除できます。削除すると、アカウント、学習の記録、ポリアバター、報告のスクリーンショットなどがすぐに削除され、元に戻すことはできません。ログインできない場合や先生のアカウントの場合は、お問い合わせ先にご連絡ください。本人確認のうえ、30日以内に削除します。削除した情報は、暗号化したバックアップに通常30日ほど残り、その後削除されます。バックアップは、失われたデータの復旧にだけ使います。なお、先生が登録したクラス名簿の情報（氏名・出席番号・メールアドレス）は学校の情報として残り、先生が削除できます。くわしい解答の記録は、1年を過ぎたものから削除することがあります（日ごとの学習量や合計は残ります）。',
     )] },
     { heading: '9. 開示・訂正・削除などのご請求', blocks: [p(
       '本人（未成年の場合は保護者を含む）は、保有個人データの利用目的の通知、開示、訂正、追加、削除、利用の停止、第三者への提供の停止などを請求できます。お問い合わせ先までメールでご連絡ください。本人確認をしたうえで、遅滞なく対応します。生徒の方は、クラスの先生を通じてご相談いただくこともできます。',
@@ -169,6 +170,8 @@ const privacyJa = {
       '法令の改正やサービスの変更に合わせて、このポリシーを変更することがあります。大切な変更は、本サービスの中またはウェブサイトでお知らせします。',
     ), p(
       '改定の記録：2026年12月27日　同じ学校の先生が見られる情報を追加し、クラスの先生と学校の管理者が見られる情報の説明をくわしくしました（3、4）。',
+    ), p(
+      '改定の記録：2026年12月28日　バックアップの作成と保管期間を追加しました（7、8）。',
     )] },
     { heading: '13. お問い合わせ', blocks: [p(
       `このポリシーや個人情報の取り扱いについてのお問い合わせは、${MAIL} までご連絡ください。`,
@@ -244,9 +247,10 @@ const privacyEn = {
       'Access to the database is restricted so that only you and teachers with permission can see your information.',
       'Admin access is limited to the operator and kept to what each task needs.',
       'When using providers outside Japan, we take the laws of their countries into account in our security measures.',
+      'In case data is lost, we make a backup copy of the database once a week and keep it, encrypted, on the operator\'s computer.',
     )] },
     { heading: '8. How long we keep it', blocks: [p(
-      'We keep your information while your account exists. You can delete your account at any time in the Service under Settings → "Delete account." This immediately deletes your account, study records, Polyavatars, report screenshots and other data, and it cannot be undone. If you can\'t sign in, or for teacher accounts, email us; we will confirm your identity and delete it within 30 days. Class roster details entered by a teacher (name, student number, email address) are school records and stay until the teacher removes them. Detailed answer records older than one year may be deleted (daily and all-time totals are kept).',
+      'We keep your information while your account exists. You can delete your account at any time in the Service under Settings → "Delete account." This immediately deletes your account, study records, Polyavatars, report screenshots and other data, and it cannot be undone. If you can\'t sign in, or for teacher accounts, email us; we will confirm your identity and delete it within 30 days. Deleted information usually stays in our encrypted backups for about 30 days and is then deleted. We use the backups only to recover lost data. Class roster details entered by a teacher (name, student number, email address) are school records and stay until the teacher removes them. Detailed answer records older than one year may be deleted (daily and all-time totals are kept).',
     )] },
     { heading: '9. Your rights', blocks: [p(
       'You (or your guardian, if you are under 18) can ask us to tell you how your data is used, show it to you, correct or add to it, delete it, stop using it, or stop sharing it with third parties. Email us at the contact address. We will confirm your identity and respond without delay. Students can also ask through their class teacher.',
@@ -261,6 +265,8 @@ const privacyEn = {
       'We may change this policy when laws or the Service change. We will announce important changes in the Service or on the website.',
     ), p(
       'Change history: December 27, 2026: added what teachers at the same school can see, and described in more detail what class teachers and school admins can see (sections 3 and 4).',
+    ), p(
+      'Change history: December 28, 2026: added how we make backups and how long we keep them (sections 7 and 8).',
     )] },
     { heading: '13. Contact', blocks: [p(
       `For questions about this policy or how we handle personal information, email ${MAIL}.`,
